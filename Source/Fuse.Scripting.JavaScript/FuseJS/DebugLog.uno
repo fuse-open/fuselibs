@@ -82,10 +82,34 @@ namespace Fuse.Reactive
 		{
 			if (_toStringFunction == null)
 			{
+				// Like a browser console: errors print their stack, arrays and plain objects
+				// their contents as JSON, and other values (strings, Observables, dates)
+				// their own toString().
 				_toStringFunction = (Function) context.Evaluate("fuse-builtins",
 					"(function(obj) {" +
 					"	if (obj instanceof Error) return obj.stack;" +
-					"	return '' + obj;" +
+					"	if (typeof obj === 'function') return '[Function' + (obj.name ? ': ' + obj.name : '') + ']';" +
+					"	if (obj === null || typeof obj !== 'object') return '' + obj;" +
+					"	if (typeof ArrayBuffer !== 'undefined') {" +
+					"		if (obj instanceof ArrayBuffer) return '[ArrayBuffer ' + obj.byteLength + ' bytes]';" +
+					"		if (ArrayBuffer.isView && ArrayBuffer.isView(obj) && typeof obj.length === 'number')" +
+					"			return (obj.constructor ? obj.constructor.name + ' ' : '') + '[' + Array.prototype.join.call(obj, ',') + ']';" +
+					"	}" +
+					"	if (!Array.isArray(obj) && typeof obj.toString === 'function' && obj.toString !== Object.prototype.toString) return '' + obj;" +
+					"	var path = [];" +
+					"	try {" +
+					"		var json = JSON.stringify(obj, function(key, value) {" +
+					"			if (typeof value === 'function') return '[Function' + (value.name ? ': ' + value.name : '') + ']';" +
+					"			if (path.length > 0) {" +
+					"				var at = path.indexOf(this);" +
+					"				if (at >= 0) path.splice(at + 1); else path.push(this);" +
+					"				if (path.indexOf(value) >= 0) return '[Circular]';" +
+					"			} else path.push(value);" +
+					"			return value;" +
+					"		});" +
+					"		if (json !== undefined) return json;" +
+					"	} catch (e) {}" +
+					"	return Object.prototype.toString.call(obj);" +
 					"})"
 				);
 			}
