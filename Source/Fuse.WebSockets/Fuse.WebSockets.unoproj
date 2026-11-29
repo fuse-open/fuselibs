@@ -11,17 +11,12 @@
   "includes": [
     "WebSocketClient.uno",
     "WebSocketModule.uno",
-    "DotNet/WebSocketSharp/WebSocketClient.uno:source",
-    "DotNet/WebSocketSharp/WebSocket.uno:source",
-    "DotNet/WebSocketSharp/Dotnet.uxl:extensions",
-    "DotNet/WebSocketSharp/lib/websocket-sharp.dll:file",
-    "Android/Neovisionaries/WebSocketClient.uno:source",
-    "Android/Neovisionaries/Android.uxl:extensions",
-    "Android/Neovisionaries/nv-websocket-client.jar:file",
-    "iOS/SocketRocket/WebSocketClient.uno:source",
-    "iOS/SocketRocket/WebSocketClientObjc.h:objcheader:iOS",
-    "iOS/SocketRocket/WebSocketClientObjc.mm:objcsource:iOS",
-    "iOS/SocketRocket/SocketRocket-iOS.stuff",
-    "iOS/SocketRocket/include/SRWebSocket.h:file"
+    "DotNet/ClientWebSocket.uno:source",
+    "DotNet/WebSocketClient.uno:source",
+    "Android/WebSocketClient.uno:source",
+    "Android/WebSocket.java:java:Android",
+    "iOS/URLSession/WebSocketClient.uno:source",
+    "iOS/URLSession/WebSocketClientObjc.h:objcheader:iOS",
+    "iOS/URLSession/WebSocketClientObjc.mm:objcsource:iOS"
   ]
 }
