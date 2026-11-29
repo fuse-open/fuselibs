@@ -46,11 +46,11 @@ namespace Fuse.WebSocket
 		public WebSocketClient(string uri, string[] protocols)
 		{
 			if defined(iOS) {
-				_client = new SocketRocket.WebSocketClient();
+				_client = new URLSession.WebSocketClient();
 			} else if defined(Android) {
-				_client = new Neovisionaries.WebSocketClient();
+				_client = new AndroidNative.WebSocketClient();
 			} else if defined(DOTNET) {
-				_client = new WebSocketSharp.WebSocketClient();
+				_client = new DotNetNative.WebSocketClient();
 			} else {
 				throw new Exception("WebSocket is not supported on this platform");
 			}
