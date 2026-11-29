@@ -1,5 +1,5 @@
 <extensions backend="cplusplus">
-	<define USE_ICU="!Android" />
+	<define USE_ICU="!Android && (!iOS || USE_HARFBUZZ)" />
 	<require condition="WIN32" sharedLibrary="@('../icu/x64/bin64/icudt55.dll':path)" />
 	<require condition="WIN32" sharedLibrary="@('../icu/x64/bin64/icuin55.dll':path)" />
 	<require condition="WIN32" sharedLibrary="@('../icu/x64/bin64/icuio55.dll':path)" />

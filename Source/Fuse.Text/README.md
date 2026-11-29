@@ -2,6 +2,10 @@
 
 Text rendering using Harfbuzz
 
+Desktop builds (`dotnet`, `native`) render text with it. iOS and Android draw text with the
+platform's own renderer instead, so their apps leave out HarfBuzz, FreeType and ICU (the
+`USE_HARFBUZZ` define is not set). Build with `-DUSE_HARFBUZZ` to use this renderer there too.
+
 ## Making changes
 
 In the Implementation directory we make use of Foreign CPlusPlus. This is code

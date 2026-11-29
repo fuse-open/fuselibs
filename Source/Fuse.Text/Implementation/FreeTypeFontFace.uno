@@ -8,7 +8,7 @@ using Uno;
 
 namespace Fuse.Text.Implementation
 {
-	extern(DOTNET || CPlusPlus) class FreeTypeFontFace : FontFace
+	extern((DOTNET || CPlusPlus) && (!Mobile || USE_HARFBUZZ)) class FreeTypeFontFace : FontFace
 	{
 		readonly byte[] _faceBuffer;
 		extern(DOTNET) GCHandle _faceBufferHandle;
@@ -126,7 +126,7 @@ namespace Fuse.Text.Implementation
 		}
 	}
 
-	extern(DOTNET || CPlusPlus) class FreeTypeFont : HarfbuzzFont
+	extern((DOTNET || CPlusPlus) && (!Mobile || USE_HARFBUZZ)) class FreeTypeFont : HarfbuzzFont
 	{
 		readonly int _pixelSize;
 		public override int PixelSize { get { return _pixelSize; } }

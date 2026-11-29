@@ -1,4 +1,4 @@
-<extensions backend="cplusplus">
+<extensions backend="cplusplus" condition="!Mobile || USE_HARFBUZZ">
 	<type name="Fuse.Text.Implementation.Harfbuzz">
 		<copyFile sourceFile="hb-ft-cached.cc" />
 		<copyFile headerFile="hb-ft-cached.h" />

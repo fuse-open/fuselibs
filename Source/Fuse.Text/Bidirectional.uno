@@ -33,7 +33,8 @@ namespace Fuse.Text.Bidirectional
 				return Implementation.UBidiRuns.GetLogical(text);
 			else if defined(Android)
 				return Implementation.JavaRuns.GetLogical(text);
-			else build_error;
+			else
+				throw new NotSupportedException(FontFace.NotOnMobile);
 		}
 
 		public static List<ShapedRun> GetVisual(List<ShapedRun> runs)

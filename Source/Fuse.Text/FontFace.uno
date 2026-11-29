@@ -70,19 +70,27 @@ namespace Fuse.Text
 		// If index >= 0: The face with index `index` in the file.
 		public static FontFace Load(byte[] data, int index = -1, Predicate<string> stylePredicate = null)
 		{
-			if defined(DOTNET || CPlusPlus)
+			if defined(Mobile && !USE_HARFBUZZ)
+				throw new NotSupportedException(NotOnMobile);
+			else if defined(DOTNET || CPlusPlus)
 				return new Implementation.FreeTypeFontFace(data, index, stylePredicate);
 			else build_error;
 		}
 
 		public static FontFace Load(string fileName, int index = -1, Predicate<string> stylePredicate = null)
 		{
-			if defined(iOS)
+			if defined(Mobile && !USE_HARFBUZZ)
+				throw new NotSupportedException(NotOnMobile);
+			else if defined(iOS)
 				return new Implementation.CoreTextFontFace(fileName, index, stylePredicate);
 			else if defined(DOTNET || CPlusPlus)
 				return new Implementation.FreeTypeFontFace(fileName, index, stylePredicate);
 			else build_error;
 		}
+
+		// iOS and Android draw text with the platform's own renderer, so their apps leave out
+		// HarfBuzz, FreeType and ICU unless they are built with -DUSE_HARFBUZZ.
+		internal const string NotOnMobile = "Fuse.Text needs HarfBuzz, which iOS and Android apps include when built with -DUSE_HARFBUZZ";
 
 		abstract Font GetOfPixelSizeInternal(int size);
 
