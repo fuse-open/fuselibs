@@ -9,7 +9,7 @@ namespace Fuse.Text.Implementation
 {
 	[Require("source.include", "ft2build.h")]
 	[Require("source.declaration", "#include FT_FREETYPE_H")]
-	static extern(DOTNET || CPlusPlus || PInvoke) class FT_Error
+	static extern((DOTNET || CPlusPlus || PInvoke) && (!Mobile || USE_HARFBUZZ)) class FT_Error
 	{
 		public static void Check(int err)
 		{
@@ -43,7 +43,7 @@ namespace Fuse.Text.Implementation
 	[extern(PInvoke) Require("linkLibrary", "z")]
 	[extern(PInvoke) Require("linkLibrary", "png")]
 	[extern(PInvoke && OSX) Require("linkLibrary", "bz2")]
-	static extern(DOTNET || CPlusPlus || PInvoke) class FreeType
+	static extern((DOTNET || CPlusPlus || PInvoke) && (!Mobile || USE_HARFBUZZ)) class FreeType
 	{
 		static IntPtr _library;
 		static bool _initialized;

@@ -7,7 +7,7 @@ using Uno;
 namespace Fuse.Text.Implementation
 {
 	[ForeignInclude(Language.ObjC, "CoreText/CoreText.h")]
-	extern(iOS) class CoreTextFontFace : FontFace
+	extern(iOS && USE_HARFBUZZ) class CoreTextFontFace : FontFace
 	{
 		ObjC.Object _descriptor; // UIFontDescriptor*
 
@@ -45,7 +45,7 @@ namespace Fuse.Text.Implementation
 	}
 
 	[ForeignInclude(Language.ObjC, "CoreText/CoreText.h")]
-	extern(iOS) class CoreTextFont : HarfbuzzFont
+	extern(iOS && USE_HARFBUZZ) class CoreTextFont : HarfbuzzFont
 	{
 		readonly ObjC.Object _uiFont; // UIFont*
 		IntPtr _cgFont; // CGFontRef
