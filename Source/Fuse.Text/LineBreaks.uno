@@ -10,7 +10,8 @@ namespace Fuse.Text
 				return UBrk.GetSoftLineBreaks(text);
 			else if defined(Android)
 				return JavaLineBreaks.GetSoftLineBreaks(text);
-			else build_error;
+			else
+				throw new Uno.NotSupportedException(FontFace.NotOnMobile);
 		}
 	}
 }
