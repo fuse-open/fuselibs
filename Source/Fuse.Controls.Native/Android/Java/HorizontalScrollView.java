@@ -44,6 +44,16 @@ public class HorizontalScrollView extends android.widget.HorizontalScrollView {
 		initBounceScrollView(context);
 	}
 
+	// The content, which Fuse may add or replace at any time; null until there is some. Scrolls
+	// set from code (ScrollView.Goto) can come before any touch, so this is not left to
+	// onInterceptTouchEvent.
+	private View childView() {
+		View child = getChildCount() > 0 ? getChildAt(0) : null;
+		if (child != mChildView)
+			mChildView = child;
+		return mChildView;
+	}
+
 	private void initBounceScrollView(Context context) {
 		final DisplayMetrics metrics = context.getResources().getDisplayMetrics();
 		final float density = metrics.density;
@@ -55,7 +65,13 @@ public class HorizontalScrollView extends android.widget.HorizontalScrollView {
 									int scrollRangeX, int scrollRangeY,
 									int maxOverScrollX, int maxOverScrollY,
 									boolean isTouchEvent) {
-		int offset = mChildView.getMeasuredWidth() - getWidth();
+		View child = childView();
+		if (child == null)
+			return super.overScrollBy(deltaX, deltaY, scrollX, scrollY,
+										scrollRangeX, scrollRangeY,
+										maxOverScrollX, maxOverScrollY,
+										isTouchEvent);
+		int offset = child.getMeasuredWidth() - getWidth();
 		offset = Math.max(offset, 0);
 		int overScrollDistance = mMaxXOverscrollDistance;
 		if (deltaX < 0 && scrollX == 0 && mDisableBounceStart)
@@ -70,9 +86,7 @@ public class HorizontalScrollView extends android.widget.HorizontalScrollView {
 
 	@Override
 	public boolean onInterceptTouchEvent(MotionEvent ev) {
-		if (this.mChildView == null && getChildCount() > 0 || mChildView != getChildAt(0)) {
-			this.mChildView = getChildAt(0);
-		}
+		childView();
 		return super.onInterceptTouchEvent(ev) && isHorizontalScroll(ev);
 	}
 
@@ -86,7 +100,7 @@ public class HorizontalScrollView extends android.widget.HorizontalScrollView {
 
 	@Override
 	public boolean onTouchEvent(MotionEvent ev) {
-		if (this.mChildView == null)
+		if (childView() == null)
 			return super.onTouchEvent(ev);
 
 		switch (ev.getActionMasked()) {
@@ -156,7 +170,10 @@ public class HorizontalScrollView extends android.widget.HorizontalScrollView {
 	}
 
 	private boolean canMoveFromEnd() {
-		int offset = mChildView.getMeasuredWidth() - getWidth();
+		View child = childView();
+		if (child == null)
+			return false;
+		int offset = child.getMeasuredWidth() - getWidth();
 		offset = Math.max(offset, 0);
 		return getScrollX() == offset && !isDisableBounceEnd();
 	}

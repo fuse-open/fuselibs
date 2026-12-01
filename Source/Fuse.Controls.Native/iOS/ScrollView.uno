@@ -79,6 +79,10 @@ namespace Fuse.Controls.Native.iOS
 			[scrollView setOpaque:true];
 			scrollView.showsHorizontalScrollIndicator = false;
 			scrollView.showsVerticalScrollIndicator = false;
+			// Fuse lays the content out around the safe area itself (ClientPanel, SafeEdgePanel).
+			// Left to UIKit, the scroll view also insets its content by the part of the safe area
+			// it overlaps, which shifts the content when Fuse first places the view.
+			scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
 			return  scrollView;
 		@}
 
