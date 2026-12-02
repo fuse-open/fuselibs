@@ -1,3 +1,0 @@
-<extensions backend="cplusplus" condition="ANDROID">
-    <copyFile name="nv-websocket-client.jar" targetName="@(java.libsDirectory)/nv-websocket-client.jar" />
-</extensions>
