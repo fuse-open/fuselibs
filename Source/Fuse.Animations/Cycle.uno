@@ -85,11 +85,11 @@ namespace Fuse.Animations
 		public T Offset { get; set; }
 		
 		[UXConstructor]
-		public Cycle( Property<T> Target )
+		public Cycle([UXParameter("Target")] Property<T> target)
 		{
-			if (Target == null)
-				throw new ArgumentNullException( "Target" );
-			this.Target = Target;
+			if (target == null)
+				throw new ArgumentNullException( "target" );
+			Target = target;
 			var blender = Internal.BlenderMap.Get<T>();
 			Base = blender.One;
 			Offset = blender.Zero;
