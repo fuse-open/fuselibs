@@ -6,6 +6,13 @@ namespace Fuse.WebSocket
 	public class WebSocketClient
 	{
 		readonly IWebSocketClient _client;
+		readonly string _uri;
+		readonly string[] _protocols;
+
+		/** The address it connects to. */
+		public string Uri { get { return _uri; } }
+		/** The subprotocols asked for. */
+		public string[] Protocols { get { return _protocols; } }
 
 		public Action Opened;
 		public Action Closed;
@@ -15,36 +22,60 @@ namespace Fuse.WebSocket
 
 		void OnOpen()
 		{
+			if defined(PREVIEW)
+			{
+				var observer = WebSocketObserver.Current;
+				if (observer != null)
+					try { observer.Opened(this); } catch (Exception e) { Observed(e); }
+			}
 			if (Opened != null)
 				Opened();
 		}
 
 		void OnClose()
 		{
+			if defined(PREVIEW)
+			{
+				var observer = WebSocketObserver.Current;
+				if (observer != null)
+					try { observer.Closed(this); } catch (Exception e) { Observed(e); }
+			}
 			if (Closed != null)
 				Closed();
 		}
 
 		void OnReceiveMessage(string message)
 		{
+			if defined(PREVIEW)
+				ObserveMessage(false, message, null);
 			if (MessageReceived != null)
 				MessageReceived(message);
 		}
 
 		void OnReceiveData(byte[] data)
 		{
+			if defined(PREVIEW)
+				ObserveMessage(false, null, data);
 			if (DataReceived != null)
 				DataReceived(data);
 		}
 
 		void OnError(string error)
 		{
+			if defined(PREVIEW)
+			{
+				var observer = WebSocketObserver.Current;
+				if (observer != null)
+					try { observer.Failed(this, error); } catch (Exception e) { Observed(e); }
+			}
 			if (ErrorReceived != null)
 				ErrorReceived(error);
 		}
 
 		public WebSocketClient(string uri, string[] protocols)
 		{
+			_uri = uri;
+			_protocols = protocols ?? new string[0];
 			if defined(iOS) {
 				_client = new URLSession.WebSocketClient();
 			} else if defined(Android) {
@@ -59,22 +90,44 @@ namespace Fuse.WebSocket
 
 		public void Send(string data)
 		{
+			if defined(PREVIEW)
+				ObserveMessage(true, data, null);
 			_client.Send(data);
 		}
 
 		public void Send(byte[] data)
 		{
+			if defined(PREVIEW)
+				ObserveMessage(true, null, data);
 			_client.Send(data);
 		}
 
 		public void Connect()
 		{
+			if defined(PREVIEW)
+			{
+				var observer = WebSocketObserver.Current;
+				if (observer != null)
+					try { observer.Connecting(this); } catch (Exception e) { Observed(e); }
+			}
 			_client.Connect();
 		}
 
 		public void Close()
 		{
 			_client.Close();
+		}
+
+		void ObserveMessage(bool outgoing, string text, byte[] data)
+		{
+			var observer = WebSocketObserver.Current;
+			if (observer != null)
+				try { observer.Message(this, outgoing, text, data); } catch (Exception e) { Observed(e); }
+		}
+
+		static void Observed(Exception e)
+		{
+			Uno.Diagnostics.Log.Error("WebSocketObserver: " + e.Message);
 		}
 	}
 

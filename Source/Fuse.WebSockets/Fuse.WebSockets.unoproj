@@ -11,6 +11,7 @@
   "includes": [
     "WebSocketClient.uno",
     "WebSocketModule.uno",
+    "WebSocketObserver.uno",
     "DotNet/ClientWebSocket.uno:source",
     "DotNet/WebSocketClient.uno:source",
     "Android/WebSocketClient.uno:source",
