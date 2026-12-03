@@ -45,6 +45,16 @@ public class VerticalScrollView extends android.widget.ScrollView {
 		initBounceScrollView(context);
 	}
 
+	// The content, which Fuse may add or replace at any time; null until there is some. Scrolls
+	// set from code (ScrollView.Goto) can come before any touch, so this is not left to
+	// onInterceptTouchEvent.
+	private View childView() {
+		View child = getChildCount() > 0 ? getChildAt(0) : null;
+		if (child != mChildView)
+			mChildView = child;
+		return mChildView;
+	}
+
 	private void initBounceScrollView(Context context) {
 		final DisplayMetrics metrics = context.getResources().getDisplayMetrics();
 		final float density = metrics.density;
@@ -56,7 +66,13 @@ public class VerticalScrollView extends android.widget.ScrollView {
 									int scrollRangeX, int scrollRangeY,
 									int maxOverScrollX, int maxOverScrollY,
 									boolean isTouchEvent) {
-		int offset = mChildView.getMeasuredHeight() - getHeight();
+		View child = childView();
+		if (child == null)
+			return super.overScrollBy(deltaX, deltaY, scrollX, scrollY,
+										scrollRangeX, scrollRangeY,
+										maxOverScrollX, maxOverScrollY,
+										isTouchEvent);
+		int offset = child.getMeasuredHeight() - getHeight();
 		offset = Math.max(offset, 0);
 		int overScrollDistance = mMaxYOverscrollDistance;
 		if (deltaY < 0 && scrollY == 0 && mDisableBounceStart)
@@ -71,9 +87,7 @@ public class VerticalScrollView extends android.widget.ScrollView {
 
 	@Override
 	public boolean onInterceptTouchEvent(MotionEvent ev) {
-		if (this.mChildView == null && getChildCount() > 0 || mChildView != getChildAt(0)) {
-			this.mChildView = getChildAt(0);
-		}
+		childView();
 		return super.onInterceptTouchEvent(ev) && isVerticalScroll(ev);
 	}
 
@@ -87,7 +101,7 @@ public class VerticalScrollView extends android.widget.ScrollView {
 
 	@Override
 	public boolean onTouchEvent(MotionEvent ev) {
-		if (this.mChildView == null)
+		if (childView() == null)
 			return super.onTouchEvent(ev);
 
 		switch (ev.getActionMasked()) {
@@ -157,7 +171,10 @@ public class VerticalScrollView extends android.widget.ScrollView {
 	}
 
 	private boolean canMoveFromEnd() {
-		int offset = mChildView.getMeasuredHeight() - getHeight();
+		View child = childView();
+		if (child == null)
+			return false;
+		int offset = child.getMeasuredHeight() - getHeight();
 		offset = Math.max(offset, 0);
 		return getScrollY() == offset && !isDisableBounceEnd();
 	}
