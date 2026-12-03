@@ -380,7 +380,7 @@ namespace Fuse.Input
 
 			Pointer.Pressed.RemoveHandler(g.Target, g.OnPointerPressed);
 			Pointer.Released.RemoveHandler(g.Target, g.OnPointerReleased);
-			Pointer.Moved.AddHandler(g.Target, g.OnPointerMoved);
+			Pointer.Moved.RemoveHandler(g.Target, g.OnPointerMoved);
 			_gestures.Remove(handler);
 		}
 
