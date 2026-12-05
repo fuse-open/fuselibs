@@ -16,6 +16,7 @@ namespace Fuse.Scripting
 		readonly bool _queueEventsBeforeInit;
 		readonly object _mutex = new object(); // Guards _queuedEvents, _initialized and, _listeningCallbacks
 		readonly Queue<Action<Context, Scripting.Object>> _queuedEvents = new Queue<Action<Context, Scripting.Object>>();
+		bool _detached; // Guarded by _mutex
 
 		/** Create a new NativeEventEmitterModule.
 
@@ -44,7 +45,10 @@ namespace Fuse.Scripting
 
 		void ResetListenersJS(Scripting.Context context)
 		{
-			_this.CallMethod(context, "removeAllListeners");
+			var emitter = _this;
+			if (emitter == null)
+				return;
+			emitter.CallMethod(context, "removeAllListeners");
 			// Reconnect any callbacks set from native code
 			lock (_mutex)
 				foreach (var l in _listeningCallbacks)
@@ -67,11 +71,43 @@ namespace Fuse.Scripting
 			lock (_mutex)
 			{
 				_initialized = true;
+				var emitter = _this;
 				while (_queuedEvents.Count > 0)
 				{
-					_queuedEvents.Dequeue()(_context, _this);
+					var action = _queuedEvents.Dequeue();
+					if (emitter != null)
+						action(_context, emitter);
 				}
+				if (_detached)
+					ReleaseEmitter();
 			}
+		}
+
+		/** Stops emitting and lets go of the JavaScript EventEmitter, for an emitter made per object
+			(one per WebSocket, say) that is done.
+
+			The JavaScript object is kept from being collected while this has it, and its functions
+			(the members) keep this: neither collector can free that loop. Events already dispatched
+			still reach it; later ones are dropped. Queued events still run when the app is
+			initialized, after which it is let go of.
+		*/
+		protected void DetachEmitter()
+		{
+			Reset -= ResetListeners;
+			lock (_mutex)
+			{
+				_detached = true;
+				_listeningCallbacks.Clear();
+				if (_initialized)
+					ReleaseEmitter();
+			}
+		}
+
+		void ReleaseEmitter()
+		{
+			_queuedEvents.Clear();
+			_this = null;
+			_context = null;
 		}
 
 		/** Call `emit` with the given arguments on the underlying JS EventEmitter.
@@ -143,6 +179,8 @@ namespace Fuse.Scripting
 
 		void Dispatch(Action<Context, Scripting.Object> action, bool alwaysQueueEventBeforeInit = false)
 		{
+			Context context = null;
+			Scripting.Object emitter = null;
 			lock (_mutex)
 			{
 				if (!_initialized)
@@ -153,9 +191,15 @@ namespace Fuse.Scripting
 					}
 					return;
 				}
+				context = _context;
+				emitter = _this;
 			}
 
-			_context.ThreadWorker.Invoke(new ActionClosure(action, _this).Run);
+			// Detached
+			if (context == null || emitter == null)
+				return;
+
+			context.ThreadWorker.Invoke(new ActionClosure(action, emitter).Run);
 		}
 
 		/** Connect a @NativeEvent to an event.
