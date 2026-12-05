@@ -64,16 +64,28 @@ namespace Fuse.WebSocket
 
 		protected override object Create(Context context, object[] args)
 		{
-			return new WebSocketClientWrapper(args).EvaluateExports(context, null);
+			var wrapper = new WebSocketClientWrapper(args, context.ThreadWorker);
+			var exports = wrapper.EvaluateExports(context, null);
+			wrapper.ClearMembersOnceEvaluated();
+			return exports;
 		}
 	}
 
+	/*
+		One per socket. It keeps the JavaScript EventEmitter (which its functions keep it by), and
+		the client, whose callbacks keep it: loops that are only broken once the socket has closed
+		(Release). A socket that is still open stays, as in a browser.
+	*/
 	internal class WebSocketClientWrapper : NativeEventEmitterModule
 	{
-		WebSocketClient _client;
+		WebSocketClient _client; // Read and cleared on the JavaScript thread
+		readonly IThreadWorker _worker;
+		bool _released;
+		bool _closed; // Set by the native socket's callback (a flag: no ordering needed)
 
-		public WebSocketClientWrapper(object[] args) : base(true, "open", "error", "close", "receive")
+		public WebSocketClientWrapper(object[] args, IThreadWorker worker) : base(true, "open", "error", "close", "receive")
 		{
+			_worker = worker;
 			var uri = args.Length > 0 ? args[0] as string : null;
 
 			if (uri == null)
@@ -107,26 +119,42 @@ namespace Fuse.WebSocket
 			AddMember(new NativeFunction("close", Close));
 		}
 
+		internal void ClearMembersOnceEvaluated()
+		{
+			ClearMembers();
+		}
+
 		object Connect(Context c, object[] args)
 		{
-			_client.Connect();
+			// One connection per client (as the browser's WebSocket): once closed, it is released.
+			if (_closed)
+			{
+				Fuse.Diagnostics.UserError("A WebSocketClient cannot connect again after it has closed: make a new one", this);
+				return null;
+			}
+			var client = _client;
+			if (client != null)
+				client.Connect();
 			return null;
 		}
 
 		object Send(Context c, object[] args)
 		{
+			var client = _client;
+			if (client == null || _closed)
+				return null;
 			if (args != null && args.Length > 0)
 			{
 				var a = args[0];
 
 				if (a is string)
 				{
-					_client.Send(a as string);
+					client.Send(a as string);
 				}
 				else if (a is byte[])
 				{
 					var b = a as byte[];
-					_client.Send(b);
+					client.Send(b);
 				}
 				else
 				{
@@ -134,7 +162,7 @@ namespace Fuse.WebSocket
 					if (obj != null && obj["buffer"] != null)
 					{
 						var b = obj["buffer"] as byte[];
-						_client.Send(b);
+						client.Send(b);
 					}
 				}
 			}
@@ -143,7 +171,9 @@ namespace Fuse.WebSocket
 
 		object Close(Context c, object[] args)
 		{
-			_client.Close();
+			var client = _client;
+			if (client != null)
+				client.Close();
 			return null;
 		}
 
@@ -159,7 +189,24 @@ namespace Fuse.WebSocket
 
 		void Closed()
 		{
+			_closed = true;
 			Emit("close", "");
+			// "close" is the last event. Released on the JavaScript thread, after the event and
+			// with connect/send/close (which use the client there); and not from here, the native
+			// socket's callback, which the release lets go of.
+			_worker.Invoke(Release);
+		}
+
+		void Release(Context context)
+		{
+			if (_released)
+				return;
+			_released = true;
+			var client = _client;
+			_client = null;
+			if (client != null)
+				client.Dispose();
+			DetachEmitter();
 		}
 
 		void MessageReceived(string message)

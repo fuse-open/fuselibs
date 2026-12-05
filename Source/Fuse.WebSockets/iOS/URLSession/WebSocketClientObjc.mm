@@ -66,9 +66,10 @@ didCompleteWithError:(NSError *)error {
 
 @property (nonatomic, copy) NSURL *url;
 @property (nonatomic, copy) NSArray *protocols;
-@property (nonatomic, copy) void (^eventHandler)(NSString *, NSString *);
-@property (nonatomic, copy) void (^receivedMessage)(NSString *);
-@property (nonatomic, copy) void (^receivedData)(uint8_t *, NSUInteger);
+// Atomic: cleared by -dispose (on the JavaScript thread) while the session's queue may read them.
+@property (atomic, copy) void (^eventHandler)(NSString *, NSString *);
+@property (atomic, copy) void (^receivedMessage)(NSString *);
+@property (atomic, copy) void (^receivedData)(uint8_t *, NSUInteger);
 
 @property (nonatomic, assign) BOOL opened;
 @property (nonatomic, assign) BOOL closed;
@@ -121,8 +122,9 @@ didCompleteWithError:(NSError *)error {
 
 		[self.webSocketTask resume];
 	} else {
-		if (self.eventHandler != nil)
-			self.eventHandler(@"error", @"Native WebSockets require iOS 13.0 or later");
+		void (^handler)(NSString *, NSString *) = self.eventHandler;
+		if (handler != nil)
+			handler(@"error", @"Native WebSockets require iOS 13.0 or later");
 		[self handleClosed:nil];
 		return;
 	}
@@ -190,13 +192,16 @@ didCompleteWithError:(NSError *)error {
 }
 
 - (void)dispose {
-	// Silent teardown (Uno-side GC path): suppress events, tear everything down.
+	// Silent teardown: suppress events, tear everything down, and let go of the handlers
+	// (they keep the Uno client, which keeps this).
 	self.closed = YES;
-	[_webSocketTask cancel];
-	if (_session != nil)
-		[_session invalidateAndCancel];
-	self.webSocketTask = nil;
-	self.session = nil;
+	self.eventHandler = nil;
+	self.receivedMessage = nil;
+	self.receivedData = nil;
+	@synchronized (self) {
+		[_webSocketTask cancel];
+	}
+	[self invalidateSession];
 	self.sessionDelegate = nil;
 }
 
@@ -212,16 +217,18 @@ didCompleteWithError:(NSError *)error {
 	if (_opened)
 		return;
 	self.opened = YES;
-	if (self.eventHandler != nil)
-		self.eventHandler(@"open", nil);
+	void (^handler)(NSString *, NSString *) = self.eventHandler;
+	if (handler != nil)
+		handler(@"open", nil);
 }
 
 - (void)handleClosed:(NSString *)reason {
 	if (_closed)
 		return;
 	self.closed = YES;
-	if (self.eventHandler != nil)
-		self.eventHandler(@"close", reason);
+	void (^handler)(NSString *, NSString *) = self.eventHandler;
+	if (handler != nil)
+		handler(@"close", reason);
 	[self invalidateSession];
 }
 
@@ -230,15 +237,19 @@ didCompleteWithError:(NSError *)error {
 		return; // errors after close are teardown noise; the same transport failure reaches us via several task callbacks
 	self.errored = YES;
 	NSString *message = [error localizedDescription];
-	if (self.eventHandler != nil)
-		self.eventHandler(@"error", message != nil ? message : @"WebSocket error");
+	void (^handler)(NSString *, NSString *) = self.eventHandler;
+	if (handler != nil)
+		handler(@"error", message != nil ? message : @"WebSocket error");
 }
 
 - (void)invalidateSession {
-	if (_session != nil)
-		[_session invalidateAndCancel];
-	self.webSocketTask = nil;
-	self.session = nil;
+	// Also called by -dispose, on another thread than the session's queue.
+	@synchronized (self) {
+		if (_session != nil)
+			[_session invalidateAndCancel];
+		self.webSocketTask = nil;
+		self.session = nil;
+	}
 }
 
 #pragma mark - Receiving
@@ -274,16 +285,20 @@ didCompleteWithError:(NSError *)error {
 				NSString *text = nil;
 				NSData *data = nil;
 				switch ([message type]) {
-					case NSURLSessionWebSocketMessageTypeString:
+					case NSURLSessionWebSocketMessageTypeString: {
 						text = [message string];
-						if (text != nil && strongSelf.receivedMessage != nil)
-							strongSelf.receivedMessage(text);
+						void (^received)(NSString *) = strongSelf.receivedMessage;
+						if (text != nil && received != nil)
+							received(text);
 						break;
-					case NSURLSessionWebSocketMessageTypeData:
+					}
+					case NSURLSessionWebSocketMessageTypeData: {
 						data = [message data];
-						if (data != nil && strongSelf.receivedData != nil)
-							strongSelf.receivedData((uint8_t *)[data bytes], [data length]);
+						void (^received)(uint8_t *, NSUInteger) = strongSelf.receivedData;
+						if (data != nil && received != nil)
+							received((uint8_t *)[data bytes], [data length]);
 						break;
+					}
 					default:
 						break;
 				}

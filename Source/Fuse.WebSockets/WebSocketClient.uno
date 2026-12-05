@@ -3,9 +3,9 @@ using Uno.Collections;
 
 namespace Fuse.WebSocket
 {
-	public class WebSocketClient
+	public class WebSocketClient : IDisposable
 	{
-		readonly IWebSocketClient _client;
+		IWebSocketClient _client; // Used and cleared (Dispose) on one thread: the JavaScript thread
 		readonly string _uri;
 		readonly string[] _protocols;
 
@@ -88,34 +88,58 @@ namespace Fuse.WebSocket
 			_client.Create(uri, protocols, OnOpen, OnClose, OnError, OnReceiveMessage, OnReceiveData);
 		}
 
+		// (Not observed once disposed: the observer would keep this again.)
 		public void Send(string data)
 		{
+			var client = _client;
+			if (client == null)
+				return;
 			if defined(PREVIEW)
 				ObserveMessage(true, data, null);
-			_client.Send(data);
+			client.Send(data);
 		}
 
 		public void Send(byte[] data)
 		{
+			var client = _client;
+			if (client == null)
+				return;
 			if defined(PREVIEW)
 				ObserveMessage(true, null, data);
-			_client.Send(data);
+			client.Send(data);
 		}
 
 		public void Connect()
 		{
+			var client = _client;
+			if (client == null)
+				return;
 			if defined(PREVIEW)
 			{
 				var observer = WebSocketObserver.Current;
 				if (observer != null)
 					try { observer.Connecting(this); } catch (Exception e) { Observed(e); }
 			}
-			_client.Connect();
+			client.Connect();
 		}
 
 		public void Close()
 		{
-			_client.Close();
+			var client = _client;
+			if (client != null)
+				client.Close();
+		}
+
+		/** Tears the connection down without any more events. The native socket's callbacks keep
+			this, and the platform client, which this keeps: a client that is not disposed is never
+			freed. (The handlers are left as they are: native threads may be reading them.) */
+		public void Dispose()
+		{
+			var client = _client;
+			_client = null;
+			var disposable = client as IDisposable;
+			if (disposable != null)
+				disposable.Dispose();
 		}
 
 		void ObserveMessage(bool outgoing, string text, byte[] data)

@@ -81,19 +81,30 @@ namespace URLSession
 
 		void HandleEvent(string type, string message)
 		{
-			if (type == "open")
-				_open();
+			var open = _open;
+			var close = _close;
+			var error = _error;
+			if (type == "open" && open != null)
+				open();
 
-			if (type == "close")
-				_close();
+			if (type == "close" && close != null)
+				close();
 
-			if (type == "error")
-				_error(message);
+			if (type == "error" && error != null)
+				error(message);
 		}
 
 		public void Dispose()
 		{
+			if (_webSocket != null)
+				DisposeObjc(_webSocket);
 			_webSocket = null;
 		}
+
+		[Foreign(Language.ObjC)]
+		static void DisposeObjc(ObjC.Object webSocket)
+		@{
+			[(WebSocketClientObjc *)webSocket dispose];
+		@}
 	}
 }

@@ -27,6 +27,14 @@ namespace Fuse.Scripting
 			_members.Add(member);
 		}
 
+		/** Lets go of the members once they are in the exports object (which has its own reference
+			to each function): a member keeps the exports object, and its function this module. For
+			a module made per object (one per WebSocket, say), which is otherwise kept for good. */
+		protected void ClearMembers()
+		{
+			_members.Clear();
+		}
+
 		public override void Evaluate(Context c, ModuleResult result)
 		{
 			var module = result.GetObject(c);
