@@ -92,6 +92,19 @@ namespace Fuse.Elements.Test
 		}
 
 		[Test]
+		public void DisposeUnregisters()
+		{
+			var before = Fuse.Resources.DisposalManager.TestSoftDisposableCount;
+			var beforeSize = ElementAtlasFramebufferPool.TestAtlasSizeChangedCount;
+			var batcher = new ElementBatcher();
+			Assert.AreEqual(before + 1, Fuse.Resources.DisposalManager.TestSoftDisposableCount);
+			Assert.AreEqual(beforeSize + 1, ElementAtlasFramebufferPool.TestAtlasSizeChangedCount);
+			batcher.Dispose();
+			Assert.AreEqual(before, Fuse.Resources.DisposalManager.TestSoftDisposableCount);
+			Assert.AreEqual(beforeSize, ElementAtlasFramebufferPool.TestAtlasSizeChangedCount);
+		}
+
+		[Test]
 		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC")]
 		public void MoveAfterFirstDraw()
 		{

@@ -35,18 +35,19 @@ namespace Fuse
 		void OnTransformAdded(Transform t)
 		{
 			_transformCount++;
-			t.MatrixChanged += OnMatrixChanged;
-			OnMatrixChanged(t);
+			t.MatrixOwner = this;
+			OnTransformMatrixChanged(t);
 		}
 
 		void OnTransformRemoved(Transform t)
 		{
 			_transformCount--;
-			t.MatrixChanged -= OnMatrixChanged;
-			OnMatrixChanged(t);
+			if (t.MatrixOwner == this)
+				t.MatrixOwner = null;
+			OnTransformMatrixChanged(t);
 		}
 
-		void OnMatrixChanged(Transform t)
+		internal void OnTransformMatrixChanged(Transform t)
 		{
 			InvalidateLocalTransform();
 		}

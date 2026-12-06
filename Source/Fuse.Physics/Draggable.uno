@@ -40,7 +40,14 @@ namespace Fuse.Physics
 			}
 		}
 
-		public Element Bounds { get; set; }
+		[WeakReference]
+		Element _bounds;
+
+		public Element Bounds
+		{
+			get { return _bounds; }
+			set { _bounds = value; }
+		}
 
 		/**
 			Sets the draggable behavior to be locked to a single axis.

@@ -62,6 +62,7 @@ namespace Fuse.Gestures
 			{
 				_rootElement.Placed -= Update;
 				ReleaseElement();
+				_rootElement = null;
 			}
 
 			base.OnUnrooted();

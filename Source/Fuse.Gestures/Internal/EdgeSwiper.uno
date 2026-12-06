@@ -58,6 +58,7 @@ namespace Fuse.Gestures.Internal
 		float _edgeThreshold = 32.0f;
 		double _progress = 0.0;
 		Edge _edge = Edge.Left;
+		[WeakReference]
 		Element _target = null;
 
 		float2 _previousCoord = float2(0.0f);
@@ -85,6 +86,7 @@ namespace Fuse.Gestures.Internal
 			Pointer.Pressed.RemoveHandler(_element, OnPointerPressed);
 			Pointer.Moved.RemoveHandler(_element, OnPointerMoved);
 			Pointer.Released.RemoveHandler(_element, OnPointerReleased);
+			_element = null;
 		}
 
 		public bool IsEnabled

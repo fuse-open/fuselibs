@@ -26,6 +26,8 @@ namespace Fuse.Controls
 		readonly bool _isMultiline;
 		protected bool IsMultiline { get { return _isMultiline; } }
 
+		internal Visual FocusTarget() { return this; }
+
 		protected TextEdit(bool multiline)
 		{
 			_isMultiline = multiline;

@@ -29,8 +29,14 @@ namespace Fuse
 
 		internal event Action<Transform> MatrixChanged;
 
+		[WeakReference]
+		internal Visual MatrixOwner;
+
 		protected void OnMatrixChanged(object igoreSender = null, object ignoreArgs = null)
 		{
+			var owner = MatrixOwner;
+			if (owner != null)
+				owner.OnTransformMatrixChanged(this);
 			if (MatrixChanged != null)
 				MatrixChanged(this);
 		}
@@ -325,6 +331,7 @@ namespace Fuse
 	public abstract class RelativeTransform<TransformMode> : Transform, ITransformRelative
 		where TransformMode : ITransformMode
 	{
+		[WeakReference]
 		Visual _relativeNode;
 		public Visual RelativeNode
 		{

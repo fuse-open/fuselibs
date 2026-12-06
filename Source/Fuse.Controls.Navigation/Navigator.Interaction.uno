@@ -75,6 +75,11 @@ namespace Fuse.Controls
 
 		void UnrootInteraction()
 		{
+			if (_router != null)
+			{
+				_router.HistoryChanged -= OnHistoryChanged;
+				_router = null;
+			}
 		}
 
 		void OnHistoryChanged(object sender)

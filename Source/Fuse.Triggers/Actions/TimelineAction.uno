@@ -31,7 +31,13 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class TimelineAction : TriggerAction
 	{
-		public Timeline Target { get; set; }
+		[WeakReference]
+		Timeline _target;
+		public Timeline Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		public TimelineActionHow How { get; set; }
 

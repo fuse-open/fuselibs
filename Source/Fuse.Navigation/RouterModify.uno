@@ -90,8 +90,15 @@ namespace Fuse.Navigation
 	*/
 	public class RouterModify : TriggerAction, IListener
 	{
+		[WeakReference]
+		Router _router;
+
 		/** The router to use. If this is null (default) then it looks through the ancestor nodes to find the nearest router. */
-		public Router Router { get; set; }
+		public Router Router
+		{
+			get { return _router; }
+			set { _router = value; }
+		}
 
 		[Flags]
 		internal enum Flags

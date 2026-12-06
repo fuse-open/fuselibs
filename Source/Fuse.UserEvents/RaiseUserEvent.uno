@@ -1,3 +1,4 @@
+using Uno;
 using Uno.Collections;
 using Uno.UX;
 
@@ -55,7 +56,9 @@ namespace Fuse.Triggers.Actions
 		}
 
 		//caches found Event to avoid multiple lookups
+		[WeakReference]
 		Node _eventTarget;
+		[WeakReference]
 		UserEvent _event;
 
 		IList<UserEventArg> _args;

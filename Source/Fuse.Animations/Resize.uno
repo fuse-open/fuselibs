@@ -31,11 +31,25 @@ namespace Fuse.Animations
 	*/
 	public class Resize: TrackAnimator
 	{
+		[WeakReference]
+		Visual _target;
+
 		/** An alternate target for the resize, instead of the default: the parent of the animator */
-		public Visual Target { get; set; }
+		public Visual Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
+
+		[WeakReference]
+		Visual _relativeNode;
 
 		/** Relative to which node, used in combination with `RelativeTo` */
-		public Visual RelativeNode { get; set; }
+		public Visual RelativeNode
+		{
+			get { return _relativeNode; }
+			set { _relativeNode = value; }
+		}
 		
 		IResizeMode _resizeMode;
 		/**

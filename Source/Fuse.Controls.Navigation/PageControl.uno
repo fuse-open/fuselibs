@@ -112,9 +112,13 @@ namespace Fuse.Controls
 			_interaction = NavigationControlInteraction.Swipe;
 			_transition = NavigationControlTransition.Standard;
 
-			var nav = new DynamicLinearNavigation();
-			nav.AddPropertyListener(this);
-			SetNavigation( nav );
+			SetNavigation( new DynamicLinearNavigation() );
+		}
+
+		protected override void OnRootedPreChildren()
+		{
+			base.OnRootedPreChildren();
+			Navigation.AddPropertyListener(this);
 		}
 
 		protected override void OnRooted()
@@ -128,6 +132,7 @@ namespace Fuse.Controls
 		{
 			UnrootActivePage();
 			_pages.Unrooted();
+			Navigation.RemovePropertyListener(this);
 			base.OnUnrooted();
 		}
 

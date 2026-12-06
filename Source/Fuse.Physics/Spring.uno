@@ -1,3 +1,4 @@
+using Uno;
 
 namespace Fuse.Physics
 {
@@ -6,6 +7,7 @@ namespace Fuse.Physics
 	*/
 	public class Spring: Behavior, IRule
 	{
+		[WeakReference]
 		Visual _target;
 		Body _targetBody;
 		public Visual Target

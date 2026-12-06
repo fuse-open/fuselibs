@@ -20,7 +20,13 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class Pulse : TriggerAction
 	{
-		public IPulseTrigger Target { get; set; }
+		[WeakReference]
+		IPulseTrigger _target;
+		public IPulseTrigger Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node target)
 		{
@@ -35,7 +41,13 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class PulseBackward : TriggerAction
 	{
-		public Timeline Target { get; set; }
+		[WeakReference]
+		Timeline _target;
+		public Timeline Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node target)
 		{
@@ -50,7 +62,13 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class PulseForward : TriggerAction
 	{
-		public Timeline Target { get; set; }
+		[WeakReference]
+		Timeline _target;
+		public Timeline Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node target)
 		{

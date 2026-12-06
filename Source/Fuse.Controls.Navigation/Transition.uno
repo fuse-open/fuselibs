@@ -349,6 +349,7 @@ namespace Fuse.Triggers
 				_group.Navigator.PageProgressChanged -= OnPageProgressChanged;
 				_group.Navigator.SetTransitionState(this, false);
 				_group.Unroot(this);
+				_group = null;
 			}
 			base.OnUnrooted();
 		}

@@ -243,7 +243,9 @@ namespace Fuse.Triggers
 				_element.Placed -= OnPlaced;
 				_element.Preplacement -= OnPreplacement;
 				LayoutTransition.Transitioned.RemoveHandler(_element, OnTransitioned);
+				_element = null;
 			}
+			_oldParent = null;
 			base.OnUnrooted();
 		}
 
@@ -342,10 +344,25 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class TransitionLayout : TriggerAction
 	{
+		[WeakReference]
+		Element _target;
+
 		/** Explicit target that will be transitioned. If not specified the Element ancestor of the action will be used*/
-		public Element Target { get; set; }
+		public Element Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
+
+		[WeakReference]
+		Element _from;
+
 		/** Transition the element from this one. */
-		public Element From { get; set; }
+		public Element From
+		{
+			get { return _from; }
+			set { _from = value; }
+		}
 
 		protected override void Perform(Node target)
 		{
@@ -361,9 +378,13 @@ namespace Fuse.Triggers.Actions
 			UpdateManager.AddDeferredAction(Transition,UpdateStage.Layout, LayoutPriority.Placement);
 		}
 
+		[WeakReference]
 		Element _perform;
 		void Transition()
 		{
+			if (_perform == null || From == null || _perform.Parent == null)
+				return;
+
 			float2 oldPosition = From.LocalTransform.M41M42;
 			float2 oldSize = From.ActualSize;
 

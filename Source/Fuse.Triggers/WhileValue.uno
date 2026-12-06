@@ -31,6 +31,7 @@ namespace Fuse.Triggers
 			}
 		}
 
+		[WeakReference]
 		IValue<T> _source;
 		public IValue<T> Source
 		{

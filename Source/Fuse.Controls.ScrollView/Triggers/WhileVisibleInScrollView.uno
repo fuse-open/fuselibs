@@ -87,10 +87,12 @@ namespace Fuse.Triggers
 		{
 			if (_scrollable != null)
 			{
-				_element.Placed -= OnElementPlaced;
+				if (_element != null)
+					_element.Placed -= OnElementPlaced;
 				_scrollable.ScrollPositionChanged -= OnScrollPositionChanged;
 				_scrollable = null;
 			}
+			_element = null;
 			base.OnUnrooted();
 		}
 

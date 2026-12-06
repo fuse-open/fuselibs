@@ -37,7 +37,13 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class BringToFront : Fuse.Triggers.Actions.TriggerAction
 	{
-		public Visual Target { get; set; }
+		[WeakReference]
+		Visual _target;
+		public Visual Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node target)
 		{
@@ -83,7 +89,13 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class SendToBack : Fuse.Triggers.Actions.TriggerAction
 	{
-		public Visual Target { get; set; }
+		[WeakReference]
+		Visual _target;
+		public Visual Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node target)
 		{

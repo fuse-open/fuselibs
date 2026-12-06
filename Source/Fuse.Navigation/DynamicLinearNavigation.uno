@@ -72,6 +72,7 @@ namespace Fuse.Navigation
 
 		void GotoDesiredActiveAction()
 		{
+			CleanupListenComplete();
 			GotoDesiredActive();
 		}
 
@@ -114,6 +115,7 @@ namespace Fuse.Navigation
 
 		protected override void OnUnrooted()
 		{
+			CleanupListenComplete();
 			if (_region != null)
 			{
 				_progress = _region.Position.X;

@@ -144,6 +144,7 @@ namespace Fuse.Reactive
 
 		void Unroot()
 		{
+			_rootViewport.Resized -= OnResizedRV;
 			SystemUI.MarginsChanged -= OnMarginsChanged;
 		}
 

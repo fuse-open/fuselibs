@@ -50,6 +50,8 @@ namespace Fuse.Elements
 
 		public void Dispose()
 		{
+			DisposalManager.Remove(this);
+			ElementAtlasFramebufferPool.AtlasSizeChanged -= OnAtlasSizeChanged;
 			DiscardAtlasing();
 			DiscardBatching();
 			_reinsertCheckList.Clear();

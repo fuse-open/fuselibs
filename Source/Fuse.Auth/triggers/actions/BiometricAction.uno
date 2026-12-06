@@ -71,6 +71,7 @@ namespace Fuse
 	*/
 	public class Authenticate : TriggerAction
 	{
+		[WeakReference]
 		Node _target;
 
 		/**
@@ -111,7 +112,7 @@ namespace Fuse
 		{
 			if (Handler != null)
 			{
-				var visual = _target.FindByType<Visual>();
+				var visual = _target != null ? _target.FindByType<Visual>() : null;
 				Handler(visual, new AuthArgs(true, "Authentication succeed"));
 			}
 		}
@@ -120,7 +121,7 @@ namespace Fuse
 		{
 			if (Handler != null)
 			{
-				var visual = _target.FindByType<Visual>();
+				var visual = _target != null ? _target.FindByType<Visual>() : null;
 				Handler(visual, new AuthArgs(false, message));
 			}
 		}

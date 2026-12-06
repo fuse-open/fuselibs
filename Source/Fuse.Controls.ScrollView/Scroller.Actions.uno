@@ -56,8 +56,15 @@ namespace Fuse.Gestures
 	*/
 	public class ScrollTo : TriggerAction
 	{
+		[WeakReference]
+		ScrollView _target;
+
 		/** The @ScrollView to perform the scrolling on. */
-		public ScrollView Target { get; set; }
+		public ScrollView Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		float2 _position;
 		bool _hasPosition;

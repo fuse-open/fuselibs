@@ -24,6 +24,7 @@ a password field:
 	*/
 	public class WhileContainsText : WhileTrigger
 	{
+		[WeakReference]
 		IValue<string> _source;
 		public IValue<string> Source
 		{
