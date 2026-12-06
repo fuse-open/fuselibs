@@ -18,6 +18,7 @@ namespace Fuse.Scripting.JavaScript
 		readonly Thread _thread;
 
 		readonly ManualResetEvent _idle = new ManualResetEvent(true);
+		readonly object _idleLock = new object();
 		readonly ManualResetEvent _terminate = new ManualResetEvent(false);
 
 		readonly ConcurrentQueue<Action<Scripting.Context>> _queue = new ConcurrentQueue<Action<Scripting.Context>>();
@@ -151,7 +152,13 @@ namespace Fuse.Scripting.JavaScript
 				var t2 = Uno.Diagnostics.Clock.GetSeconds();
 
 				if (!didAnything)
-					_idle.Set();
+				{
+					lock (_idleLock)
+					{
+						if (_queue.IsEmpty)
+							_idle.Set();
+					}
+				}
 
 				if (!didAnything || t2-t > 5)
 				{
@@ -195,8 +202,11 @@ namespace Fuse.Scripting.JavaScript
 
 		public void Invoke(Action<Scripting.Context> action)
 		{
-			_idle.Reset();
-			_queue.Enqueue(action);
+			lock (_idleLock)
+			{
+				_idle.Reset();
+				_queue.Enqueue(action);
+			}
 		}
 
 		public void Invoke(Action action)
