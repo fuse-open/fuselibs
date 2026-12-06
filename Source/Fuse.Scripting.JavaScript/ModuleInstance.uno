@@ -24,6 +24,12 @@ namespace Fuse.Scripting.JavaScript
 		// JS thread
 		void Evaluate(Scripting.Context context)
 		{
+			var nameTable = _js._nameTable;
+			var self = nameTable != null ? nameTable.This : null;
+
+			if (_disposed || (nameTable != null && self == null))
+				return;
+
 			var ctx = (JSContext)context;
 
 			var deps = new Dictionary<string, Dependency>();
@@ -43,6 +49,7 @@ namespace Fuse.Scripting.JavaScript
 			}
 
 			_js.ScriptModule.Dependencies = deps;
+			_setDependencies = deps;
 			EvaluateModule(context);
 			ReflectExportsJS(context);
 		}
@@ -73,17 +80,36 @@ namespace Fuse.Scripting.JavaScript
 		}
 
 		ModuleResult _moduleResult;
+		ModuleResult _failedResult;
+		bool _disposed;
 
 		public void Dispose()
 		{
 			ClearDiagnostic();
 
+			_disposed = true;
 			if (_moduleResult != null)
 			{
 				_moduleResult.Dispose();
 				_moduleResult = null;
 			}
+			var failed = _failedResult;
+			if (failed != null)
+			{
+				_failedResult = null;
+				failed.Dispose();
+			}
+			_worker.Invoke(ReleaseDependencies);
 		}
+
+		void ReleaseDependencies(Scripting.Context context)
+		{
+			if (_js.ScriptModule.Dependencies == _setDependencies)
+				_js.ScriptModule.Dependencies = null;
+			_setDependencies = null;
+		}
+
+		Dictionary<string, Dependency> _setDependencies;
 
 		static object _resetHookMutex = new object();
 
@@ -102,7 +128,9 @@ namespace Fuse.Scripting.JavaScript
 				var newModuleResult = _js.ScriptModule.Evaluate(ctx, globalId);
 				newModuleResult.AddDependency(_js.DispatchEvaluate);
 
-				if (newModuleResult.Error == null)
+				if (_disposed)
+					newModuleResult.Dispose();
+				else if (newModuleResult.Error == null)
 					_moduleResult = newModuleResult;
 				else
 				{
@@ -112,7 +140,12 @@ namespace Fuse.Scripting.JavaScript
 					if (!se.Message.Contains(ScriptModule.ModuleContainsAnErrorMessage))
 						_diagnostic.SetDiagnostic(se);
 
-					newModuleResult.Dispose();
+					_failedResult = newModuleResult;
+					if (_disposed && _failedResult != null)
+					{
+						_failedResult = null;
+						newModuleResult.Dispose();
+					}
 				}
 			}
 		}

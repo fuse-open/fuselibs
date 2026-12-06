@@ -60,14 +60,28 @@ namespace Fuse.Reactive
 
 	public sealed class Constant: ConstantExpression
 	{
-		public object Value { get; private set; }
+		readonly object _value;
+		[WeakReference]
+		readonly PropertyObject _object;
+
+		public object Value { get { return _object != null ? (object)_object : _value; } }
+
 		[UXConstructor]
-		public Constant([UXParameter("Value")] object value) { Value = value; }
+		public Constant([UXParameter("Value")] object value)
+		{
+			var obj = value as PropertyObject;
+			if (obj != null)
+				_object = obj;
+			else
+				_value = value;
+		}
+
 		public override object GetValue(IContext context) { return Value; }
 
 		public override string ToString()
 		{
-			return "'" + Value.ToString() + "'";
+			var value = Value;
+			return "'" + (value != null ? value.ToString() : "null") + "'";
 		}
 	}
 

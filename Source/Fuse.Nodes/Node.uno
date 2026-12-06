@@ -41,6 +41,30 @@ namespace Fuse
 			_scriptContext = context;
 		}
 
+		void ReleaseScriptObject()
+		{
+			var context = _scriptContext;
+			if (context != null)
+				context.Invoke(new ScriptObjectRelease(this).Run);
+		}
+
+		class ScriptObjectRelease
+		{
+			readonly Node _node;
+
+			public ScriptObjectRelease(Node node)
+			{
+				_node = node;
+			}
+
+			public void Run(Scripting.Context context)
+			{
+				if (!_node.IsUnrooted)
+					return;
+				_node._scriptObject = null;
+			}
+		}
+
 		Properties _properties;
 		/** A linked list holding data for extrinsic properties. */
 		public Properties Properties

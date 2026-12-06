@@ -167,7 +167,7 @@
 	fuseXMLHttpRequest.prototype.send = function(data) {
 		if(this._fuseHttpRequest !== null){
 			this._fuseHttpRequest.setTimeout(this.timeout);
-			this._fuseHttpRequest.sendAsync(data);
+			this._fuseHttpRequest.sendAsync(data, this._fuseHttpRequest);
 		}
 		else
 			throw "InvalidStateError";

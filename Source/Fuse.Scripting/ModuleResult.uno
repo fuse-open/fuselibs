@@ -61,7 +61,30 @@ namespace Fuse.Scripting
 
 		public void AddDependency(Action invalidateCallback)
 		{
-			_invalidateCallbacks.Add(invalidateCallback);
+			lock (_invalidateCallbacks)
+				_invalidateCallbacks.Add(invalidateCallback);
+		}
+
+		public void RemoveDependency(Action invalidateCallback)
+		{
+			lock (_invalidateCallbacks)
+				_invalidateCallbacks.Remove(invalidateCallback);
+		}
+
+		List<ModuleResult> _requiredModules;
+		Action _invalidate;
+
+		public void DependOn(ModuleResult module)
+		{
+			if (_requiredModules == null)
+			{
+				_requiredModules = new List<ModuleResult>();
+				_invalidate = Invalidate;
+			}
+			if (_requiredModules.Contains(module))
+				return;
+			_requiredModules.Add(module);
+			module.AddDependency(_invalidate);
 		}
 
 		void OnDataChanged(object sender, EventArgs args)
@@ -81,12 +104,16 @@ namespace Fuse.Scripting
 			are notified.  */
 		public void Invalidate()
 		{
-			Dispose();
-
 			// Take copy to avoid stackoverflow on circular dependencies
 			// Circular require()-dependencies are legal in JS
-			var callbacks = _invalidateCallbacks.ToArray();
-			_invalidateCallbacks.Clear();
+			Action[] callbacks = null;
+			lock (_invalidateCallbacks)
+			{
+				callbacks = _invalidateCallbacks.ToArray();
+				_invalidateCallbacks.Clear();
+			}
+
+			Dispose();
 
 			foreach (var c in callbacks)
 				c();
@@ -113,6 +140,15 @@ namespace Fuse.Scripting
 
 		void OnDisposed(Scripting.Context context)
 		{
+			if (_requiredModules != null)
+			{
+				foreach (var module in _requiredModules)
+					module.RemoveDependency(_invalidate);
+				_requiredModules.Clear();
+			}
+			lock (_invalidateCallbacks)
+				_invalidateCallbacks.Clear();
+
 			if (_object.ContainsKey("disposed"))
 			{
 				var disposed = _object["disposed"] as Scripting.Array;

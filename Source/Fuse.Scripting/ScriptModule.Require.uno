@@ -64,7 +64,7 @@ namespace Fuse.Scripting
 						throw new Error("require(): module not found: " + id);
 
 					module = mod.Evaluate(_c, path);
-					module.AddDependency(_dependant.Invalidate);
+					_dependant.DependOn(module);
 
 					if (module.Error == null)
 					{
@@ -88,7 +88,7 @@ namespace Fuse.Scripting
 				}
 				else
 				{
-					module.AddDependency(_dependant.Invalidate);
+					_dependant.DependOn(module);
 				}
 
 				return module.GetExports(context);

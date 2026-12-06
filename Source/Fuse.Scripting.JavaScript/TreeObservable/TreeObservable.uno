@@ -36,7 +36,34 @@ namespace Fuse.Scripting.JavaScript
 			obj["__fuse_insertAt"] = null;
 		}
 
-		Dictionary<long, ValueMirror> _reflections = new Dictionary<long, ValueMirror>();
+		readonly Dictionary<long, WeakReference<ValueMirror>> _reflections = new Dictionary<long, WeakReference<ValueMirror>>();
+		int _sweepAt = MinSweepAt;
+		const int MinSweepAt = 64;
+
+		bool TryGetReflection(long id, out ValueMirror res)
+		{
+			res = null;
+			WeakReference<ValueMirror> weak;
+			return _reflections.TryGetValue(id, out weak) && weak.TryGetTarget(out res);
+		}
+
+		void AddReflection(long id, ValueMirror mirror)
+		{
+			if (_reflections.Count >= _sweepAt)
+			{
+				var dead = new List<long>();
+				foreach (var e in _reflections)
+				{
+					ValueMirror m;
+					if (!e.Value.TryGetTarget(out m))
+						dead.Add(e.Key);
+				}
+				foreach (var key in dead)
+					_reflections.Remove(key);
+				_sweepAt = Math.Max(MinSweepAt, _reflections.Count * 2);
+			}
+			_reflections[id] = new WeakReference<ValueMirror>(mirror);
+		}
 
 		public object Reflect(Scripting.Context context, object obj)
 		{
@@ -52,7 +79,7 @@ namespace Fuse.Scripting.JavaScript
 				}
 
 				ValueMirror res;
-				if (_reflections.TryGetValue(id, out res))
+				if (TryGetReflection(id, out res))
 					return res;
 
 
@@ -60,7 +87,7 @@ namespace Fuse.Scripting.JavaScript
 				{
 					var so = (Scripting.Object)obj;
 					var k = new TreeObject(so);
-					_reflections.Add(id, k); // Important to add to dictionary *before* calling Set
+					AddReflection(id, k); // Important to add to dictionary *before* calling Set
 					k.Set(context, this, so);
 					return k;
 				}
@@ -69,7 +96,7 @@ namespace Fuse.Scripting.JavaScript
 				{
 					var sa = (Scripting.Array)obj;
 					var k = new TreeArray(sa);
-					_reflections.Add(id, k); // Important to add to dictionary *before* calling Set
+					AddReflection(id, k); // Important to add to dictionary *before* calling Set
 					k.Set(context, this, sa);
 					return k;
 				}

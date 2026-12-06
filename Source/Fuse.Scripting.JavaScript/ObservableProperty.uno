@@ -8,7 +8,7 @@ namespace Fuse.Scripting.JavaScript
 	{
 		public LazyObservableProperty(ThreadWorker w, Scripting.Object obj, Uno.UX.Property p, Scripting.Context c): base(w, obj, p)
 		{
-			c.ObjectDefineProperty(obj, p.Name.ToString(), Get);
+			c.ObjectDefineProperty(obj, p.Name.ToString(), Get, null, false, true);
 		}
 
 		object Get(Scripting.Context context, object[] args)
@@ -27,11 +27,9 @@ namespace Fuse.Scripting.JavaScript
 	{
 		protected readonly ThreadWorker _worker;
 		Uno.UX.Property _property;
-		Scripting.Object _obj;
 
 		public ObservableProperty(ThreadWorker w, Scripting.Object obj, Uno.UX.Property p)
 		{
-			_obj = obj;
 			_worker = w;
 			_property = p;
 		}
@@ -39,10 +37,14 @@ namespace Fuse.Scripting.JavaScript
 		public string Name { get { return _property.Name; } }
 
 		Observable _observable;
+		bool _retired;
 
 		// JS thread
 		internal Observable GetObservable(Scripting.Context context)
 		{
+			if (_retired)
+				return Observable.Create(context, _worker);
+
 			if (_observable == null)
 			{
 				_observable = Observable.Create(context, _worker);
@@ -160,6 +162,8 @@ namespace Fuse.Scripting.JavaScript
 				_observable.Unsubscribe();
 				_observable = null;
 			}
+
+			_retired = true;
 		}
 
 		void IObserver.OnClear()

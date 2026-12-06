@@ -25,7 +25,7 @@ namespace Fuse.Reactive.FuseJS
 
 		object CreateClient(Context context, object[] args)
 		{
-			return new FuseJSHttpClient(context).Obj;
+			return FuseJSHttpClient.NewObject(context);
 		}
 
 		class HttpJSDispatcher : Uno.Threading.IDispatcher
@@ -59,18 +59,21 @@ namespace Fuse.Reactive.FuseJS
 
 		class FuseJSHttpClient
 		{
-			public Scripting.Object Obj { get; private set; }
-
 			HttpMessageHandler _client;
 			Context _context;
 
-			public FuseJSHttpClient(Context context)
+			FuseJSHttpClient(Context context)
 			{
 				_context = context;
 				_client = new HttpMessageHandler();
+			}
 
-				Obj = context.NewObject();
-				Obj["createRequest"] = (Callback)CreateRequest;
+			public static Scripting.Object NewObject(Context context)
+			{
+				var client = new FuseJSHttpClient(context);
+				var obj = context.NewObject();
+				obj["createRequest"] = (Callback)client.CreateRequest;
+				return obj;
 			}
 
 			object CreateRequest(Context context, object[] args)
@@ -79,7 +82,7 @@ namespace Fuse.Reactive.FuseJS
 				var url = args[1] as string;
 				var dispatcher = new HttpJSDispatcher(_context.ThreadWorker);
 
-				return new FuseJSHttpRequest(_context, _client.CreateRequest(method, url, dispatcher)).Obj;
+				return new FuseJSHttpRequest(_context, _client.CreateRequest(method, url, dispatcher)).TakeObject();
 			}
 		}
 
@@ -100,18 +103,13 @@ namespace Fuse.Reactive.FuseJS
 			HttpRequestState _finalState;
 
 
+			bool _sent;
+
 			public FuseJSHttpRequest(Context context, HttpMessageHandlerRequest req)
 			{
 				_context = context;
 				_req = req;
 				Obj = context.NewObject();
-
-				_req.Aborted += OnAbort;
-				_req.Error += OnError;
-				_req.Timeout += OnTimeout;
-				_req.Done += OnDone;
-				_req.StateChanged += OnStateChanged;
-				_req.Progress += OnProgress;
 
 				Obj["enableCache"] = (Callback)EnableCache;
 				Obj["setTimeout"] = JSCallback.FromAction<int>(SetTimeout);
@@ -130,8 +128,36 @@ namespace Fuse.Reactive.FuseJS
 				Obj["getResponseContentByteArray"] = (Callback)GetResponseContentByteArray;
 			}
 
+			public Scripting.Object TakeObject()
+			{
+				var obj = Obj;
+				Obj = null;
+				return obj;
+			}
+
+			void Attach(Scripting.Object obj)
+			{
+				_sent = true;
+				Obj = obj;
+
+				_req.Aborted += OnAbort;
+				_req.Error += OnError;
+				_req.Timeout += OnTimeout;
+				_req.Done += OnDone;
+				_req.StateChanged += OnStateChanged;
+				_req.Progress += OnProgress;
+			}
+
+			Function Handler(string name)
+			{
+				var obj = Obj;
+				return obj != null ? obj[name] as Function : null;
+			}
+
 			void DetachRequest()
 			{
+				if (_req == null)
+					return;
 				_finalState = _req.State;
 				_cachedResponseType = _req.HttpResponseType;
 
@@ -168,6 +194,11 @@ namespace Fuse.Reactive.FuseJS
 			{
 				if (_req == null)
 					return;
+				if (!_sent)
+				{
+					DetachRequest();
+					return;
+				}
 				if ((int)_req.State < (int)HttpRequestState.Done)
 				{
 					try
@@ -253,52 +284,89 @@ namespace Fuse.Reactive.FuseJS
 
 			void OnAbort(HttpMessageHandlerRequest res)
 			{
-				var func = Obj["onabort"] as Function;
-				if (func != null)
-					func.Call(_context);
-				DetachRequest();
+				if (_req == null)
+					return;
+				try
+				{
+					var func = Handler("onabort");
+					if (func != null)
+						func.Call(_context);
+				}
+				finally
+				{
+					DetachRequest();
+				}
 			}
 
 			void OnError(HttpMessageHandlerRequest res, string error)
 			{
-				var func = Obj["onerror"] as Function;
-				if (func != null)
-					func.Call(_context, error);
-				DetachRequest();
+				if (_req == null)
+					return;
+				try
+				{
+					var func = Handler("onerror");
+					if (func != null)
+						func.Call(_context, error);
+				}
+				finally
+				{
+					DetachRequest();
+				}
 			}
 
 			void OnTimeout(HttpMessageHandlerRequest res)
 			{
-				var func = Obj["ontimeout"] as Function;
-				if (func != null)
-					func.Call(_context);
-				DetachRequest();
+				if (_req == null)
+					return;
+				try
+				{
+					var func = Handler("ontimeout");
+					if (func != null)
+						func.Call(_context);
+				}
+				finally
+				{
+					DetachRequest();
+				}
 			}
 
 			void OnStateChanged(HttpMessageHandlerRequest res)
 			{
-				var func = Obj["onstatechanged"] as Function;
+				var func = Handler("onstatechanged");
 				if (func != null)
 					func.Call(_context, (int)_req.State);
 			}
 
 			void OnDone(HttpMessageHandlerRequest res)
 			{
-				var func = Obj["ondone"] as Function;
-				if (func != null)
-					func.Call(_context);
-				DetachRequest();
+				if (_req == null)
+					return;
+				try
+				{
+					var func = Handler("ondone");
+					if (func != null)
+						func.Call(_context);
+				}
+				finally
+				{
+					DetachRequest();
+				}
 			}
 
 			void OnProgress(HttpMessageHandlerRequest res, int current, int total, bool hastotal)
 			{
-				var func = Obj["onprogress"] as Function;
+				var func = Handler("onprogress");
 				if (func != null)
 					func.Call(_context, current, total, hastotal);
 			}
 
 			object SendAsync(Context context, object[] args)
 			{
+				if (_req == null)
+					return null;
+				if (!_sent)
+					Attach(args != null && args.Length > 1 ? args[1] as Scripting.Object : null);
+
 				if (args != null && args.Length > 0)
 				{
 					var a = args[0];

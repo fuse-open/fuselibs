@@ -25,8 +25,7 @@ namespace Fuse.Scripting.V8
 
 		~Function()
 		{
-			if (_context != null && !_context.IsDisposed)
-				_function.AsValue().Release(_context._context);
+			DeferredRelease.Release(_context, _function.AsValue());
 		}
 
 		public override object Call(Scripting.Context context, params object[] args)

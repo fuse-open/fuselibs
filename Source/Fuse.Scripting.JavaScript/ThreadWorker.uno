@@ -3,6 +3,7 @@ using Uno.Platform;
 using Uno.Collections;
 using Uno.Testing;
 using Uno.Threading;
+using Uno.Compiler.ExportTargetInterop;
 using Fuse.Scripting;
 
 namespace Fuse.Scripting.JavaScript
@@ -107,7 +108,15 @@ namespace Fuse.Scripting.JavaScript
 
 				if defined(CPLUSPLUS) extern "uAutoReleasePool ____pool";
 
-				bool didAnything = RunOnce(context);
+				bool didAnything;
+				if defined(iOS)
+				{
+					var objcPool = ObjCAutoreleasePool.Push();
+					didAnything = RunOnce(context);
+					ObjCAutoreleasePool.Pop(objcPool);
+				}
+				else
+					didAnything = RunOnce(context);
 
 				var t2 = Uno.Diagnostics.Clock.GetSeconds();
 
@@ -196,5 +205,22 @@ namespace Fuse.Scripting.JavaScript
 				_action();
 			}
 		}
+	}
+
+	[Require("source.declaration", "extern \"C\" void *objc_autoreleasePoolPush(void);")]
+	[Require("source.declaration", "extern \"C\" void objc_autoreleasePoolPop(void *);")]
+	extern(iOS) static class ObjCAutoreleasePool
+	{
+		[Foreign(Language.CPlusPlus)]
+		public static IntPtr Push()
+		@{
+			return objc_autoreleasePoolPush();
+		@}
+
+		[Foreign(Language.CPlusPlus)]
+		public static void Pop(IntPtr pool)
+		@{
+			objc_autoreleasePoolPop(pool);
+		@}
 	}
 }

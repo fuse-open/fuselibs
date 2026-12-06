@@ -169,6 +169,8 @@ namespace Fuse
 
 			_parent = null;
 			_rootStage = RootStage.Unrooted;
+
+			ReleaseScriptObject();
 		}
 
 		protected virtual void OnUnrooted()

@@ -11,6 +11,7 @@ namespace Fuse.Scripting.JavaScript
 	{
 		readonly ThreadWorker _worker;
 		readonly NameTable _rootTable;
+		[WeakReference]
 		readonly object _obj;
 		Scripting.Object _self;
 		Dictionary<Uno.UX.Property, ObservableProperty> _properties;
@@ -101,6 +102,7 @@ namespace Fuse.Scripting.JavaScript
 				{
 					p.Reset();
 				}
+				_properties = null;
 			}
 
 			_self = null;

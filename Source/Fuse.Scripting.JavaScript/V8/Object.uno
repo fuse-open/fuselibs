@@ -26,8 +26,7 @@ namespace Fuse.Scripting.V8
 
 		~Object()
 		{
-			if (_context != null && !_context.IsDisposed)
-				_object.AsValue().Release(_context._context);
+			DeferredRelease.Release(_context, _object.AsValue());
 		}
 
 		public override object this[string key]
@@ -129,6 +128,38 @@ namespace Fuse.Scripting.V8
 		public override int GetHashCode()
 		{
 			return _object.GetHashCode();
+		}
+	}
+
+	extern(USE_V8) class DeferredRelease
+	{
+		[WeakReference]
+		readonly Context _context;
+		readonly Simple.JSValue _value;
+
+		DeferredRelease(Context context, Simple.JSValue value)
+		{
+			_context = context;
+			_value = value;
+		}
+
+		public static void Release(Context context, Simple.JSValue value)
+		{
+			if (context == null || context.IsDisposed)
+				return;
+
+			var worker = Fuse.Reactive.JavaScript.Worker;
+			if (worker != null)
+				worker.Invoke(new DeferredRelease(context, value).Run);
+			else
+				value.Release(context._context);
+		}
+
+		void Run(Scripting.Context ignored)
+		{
+			var context = _context;
+			if (context != null && !context.IsDisposed)
+				_value.Release(context._context);
 		}
 	}
 }
