@@ -102,6 +102,7 @@ namespace Fuse.Reactive.Bindings.Test
 			{
 				Assert.AreEqual("D,X", GetText(e));
 
+				root.StepFrameJS();
 				e.ma.Match = "a";
 				e.mb.Match = "q";
 				e.callH.Perform();

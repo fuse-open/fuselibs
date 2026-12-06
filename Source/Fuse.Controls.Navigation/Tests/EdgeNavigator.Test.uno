@@ -32,7 +32,7 @@ namespace Fuse.Controls.Test
 				Assert.AreEqual( "Main", p.title.Value );
 				Assert.AreEqual( "main", (string)p.nav.Active.Name );
 
-				root.PointerSwipe( float2(999,100), float2(900,100) );
+				root.PointerSwipe( float2(999,500), float2(900,500) );
 				root.StepFrame(5);
 				root.StepFrameJS();
 				Assert.AreEqual( "Right", p.title.Value );

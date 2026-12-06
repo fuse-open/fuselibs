@@ -10,18 +10,18 @@ namespace Fuse.Controls.ScrollViewTest
 	{
 		void WaitIdle( TestRootPanel root, ScrollViewPager svp, string where )
 		{
-			var start = Uno.Diagnostics.Clock.GetSeconds();
+			const int quietFrames = 5;
+			var start = UpdateManager.FrameIndex;
+			root.StepFrameJS();
 			while (true)
 			{
-				root.StepFrameJS();
-				//-1 since frame index increment happens after all activity
-				if (svp.LastActivityFrame < UpdateManager.FrameIndex-1)
+				if (Math.Max(svp.LastActivityFrame, start) < UpdateManager.FrameIndex - quietFrames)
 					return;
 
-				var elapsed = Uno.Diagnostics.Clock.GetSeconds() - start;
-				if (elapsed > 1.0) {
+				if (UpdateManager.FrameIndex - start > 600)
 					throw new Exception( "Waiting too long for idle: " + where );
-				}
+
+				root.IncrementFrame();
 			}
 		}
 

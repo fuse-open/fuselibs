@@ -330,6 +330,7 @@ namespace Fuse.Triggers.Test
 				root.IncrementFrame();
 				Assert.AreEqual(1,p.C1.PerformedCount);
 
+				root.StepFrameJS();
 				p.CallReset.Perform();
 				root.StepFrameJS();
 				root.IncrementFrame(); //frame-once Completed

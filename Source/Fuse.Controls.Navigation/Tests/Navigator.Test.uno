@@ -206,6 +206,7 @@ namespace Fuse.Navigation.Test
 			var p = new UX.Navigator.DeferredActivation();
 			using (var root = TestRootPanel.CreateWithChild(p))
 			{
+				root.StepFrameJS();
 				p.GoSearch.Perform();
 				root.StepFrameJS();
 				//should need at most one more frame for activations
