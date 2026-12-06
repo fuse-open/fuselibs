@@ -115,7 +115,7 @@ namespace Fuse.Controls.FallbackTextRenderer
 
 			foreach (var wrappedLine in _wrappedLines)
 			{
-				if (Control.MaxLines > 0 && currLine < Control.MaxLines)
+				if (Control.MaxLines <= 0 || currLine < Control.MaxLines)
 				{
 					var extent = float2(0, wrappedLine.LineWidth);
 
