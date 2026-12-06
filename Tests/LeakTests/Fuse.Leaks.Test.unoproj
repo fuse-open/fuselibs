@@ -1,0 +1,16 @@
+{
+  "outputType": "appTest",
+  "references": [
+    "Fuse",
+    "FuseJS",
+    "Fuse.Maps",
+    "Fuse.Controls.WebView",
+    "Uno.Testing"
+  ],
+  "projects": [
+    "../../Source/Fuse.Common/Tests/FuseTest/FuseTest.unoproj"
+  ],
+  "includes": [
+    "*"
+  ]
+}

@@ -1,0 +1,20 @@
+<Panel ux:Class="UX.Leaks.BusyCollection">
+	<Panel ux:Class="UX.Leaks.FailedImage" Height="4">
+		<Image File="../Assets/not_an_image.png" Height="4" />
+		<Fuse.Leaks.Test.LeakCounter />
+	</Panel>
+	<Fuse.Leaks.Test.BusyPanel ux:Class="UX.Leaks.StillBusy" Height="4">
+		<Fuse.Leaks.Test.LeakCounter />
+	</Fuse.Leaks.Test.BusyPanel>
+	<Panel ux:Class="UX.Leaks.FailedEach">
+		<JavaScript>
+			var Observable = require("FuseJS/Observable")
+			exports.items = Observable("a", "b")
+			exports.fail = function() { exports.items.failed("nope") }
+		</JavaScript>
+		<StackPanel ux:Name="C">
+			<Each ux:Name="E" Items="{items}"><Panel Height="1" /></Each>
+		</StackPanel>
+		<FuseTest.Invoke Handler="{fail}" ux:Name="CallFail" />
+	</Panel>
+</Panel>

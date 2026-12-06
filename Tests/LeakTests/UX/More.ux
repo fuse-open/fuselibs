@@ -1,0 +1,27 @@
+<Panel ux:Class="UX.Leaks.MoreCollection">
+	<Panel ux:Class="UX.Leaks.TransformChild" Height="4"><Translation X="1" /><Rotation Degrees="1" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.KeepInViewSelf" Height="4"><KeepInView /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.SwipeGestureSelf" Height="4"><SwipeGesture Direction="Left" Length="50" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<PageControl ux:Class="UX.Leaks.PageControlPages" Height="4"><Page /><Page /><Fuse.Leaks.Test.LeakCounter /></PageControl>
+	<EdgeNavigator ux:Class="UX.Leaks.EdgeNavigatorPages" Height="4"><Panel Edge="Left" Width="10" /><Panel /><Fuse.Leaks.Test.LeakCounter /></EdgeNavigator>
+	<Navigator ux:Class="UX.Leaks.NavigatorTemplates" DefaultPath="a" Height="4"><Page ux:Template="a" /><Fuse.Leaks.Test.LeakCounter /></Navigator>
+	<Panel ux:Class="UX.Leaks.CodeBehindSelf" Height="4" Clicked="OnClicked"><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.CodeBehindChild" Height="4"><Panel Clicked="OnClicked" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.BringFront" ux:Name="bf" Height="4"><Clicked><BringToFront Target="bf" /><SendToBack Target="bf" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.TransLayout" ux:Name="tly" Height="4"><Clicked><TransitionLayout Target="tly" From="tly" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Image ux:Class="UX.Leaks.LoadImg" ux:Name="li" Height="4"><Clicked><LoadImage Image="li" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Image>
+	<Panel ux:Class="UX.Leaks.PulseDir" Height="4"><Timeline ux:Name="tl2" /><Clicked><PulseForward Target="tl2" /><PulseBackward Target="tl2" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.RaiseEvent" Height="4"><UserEvent ux:Name="ev" /><WhileTrue Value="true" Bypass="Never"><RaiseUserEvent EventName="ev" /><Fuse.Leaks.Test.LeakCounter /></WhileTrue></Panel>
+	<Panel ux:Class="UX.Leaks.SwipeActive" ux:Name="sap" Height="4"><SwipeGesture ux:Name="sg2" Direction="Left" Length="50" /><Clicked><SetSwipeActive Target="sg2" /><ToggleSwipeActive Target="sg2" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.RouterActions" Height="4"><Router ux:Name="rt" /><Clicked><ModifyRoute Router="rt" /><RouterCancelNavigation Router="rt" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Image ux:Class="UX.Leaks.PanConstraint" ux:Name="pim" Height="4"><InteractiveTransform ux:Name="it3" /><PanGesture Target="it3" Constraint="pim" /><Fuse.Leaks.Test.LeakCounter /></Image>
+	<PageControl ux:Class="UX.Leaks.CanGoFwd" ux:Name="pcf" Height="4"><WhileCanGoForward NavigationContext="pcf" /><Page /><Fuse.Leaks.Test.LeakCounter /></PageControl>
+	<Panel ux:Class="UX.Leaks.SwipeLengthNode" ux:Name="sln" Height="4"><SwipeGesture Direction="Left" LengthNode="sln" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.ClickedPlain" Height="4"><Clicked /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.ClosureNames" Height="4"><Panel ux:Name="named" /><Closure /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.ReadPropThis" Height="4"><float ux:Property="Amount" /><Panel Opacity="{ReadProperty Amount}" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.GlassAncestorBg" ux:Name="gab" Height="4"><Panel><Glass Background="gab" /></Panel><Rectangle /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.NavigatorRouter" Height="4"><Router ux:Name="router" /><Navigator DefaultPath="a" SwipeBack="Left"><Page ux:Template="a" /><Fuse.Leaks.Test.LeakCounter /></Navigator></Panel>
+	<Navigator ux:Class="UX.Leaks.NavigatorBusy" DefaultPath="a" Height="4"><Page ux:Template="a"><Busy /></Page><Fuse.Leaks.Test.LeakCounter /></Navigator>
+	<Navigator ux:Class="UX.Leaks.NavigatorTransition" DefaultPath="a" Height="4"><Page ux:Template="a"><Transition /></Page><Fuse.Leaks.Test.LeakCounter /></Navigator>
+</Panel>

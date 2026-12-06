@@ -1,0 +1,32 @@
+<Panel ux:Class="UX.Leaks.Collection">
+	<Panel ux:Class="UX.Leaks.Plain" Height="4"><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.LayoutAnim" Height="4"><LayoutAnimation><Move RelativeTo="PositionChange" Vector="1" Duration="0.2" /></LayoutAnimation><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<ScrollView ux:Class="UX.Leaks.VisInSV" Height="4"><Panel Height="4"><WhileVisibleInScrollView /><Fuse.Leaks.Test.LeakCounter /></Panel></ScrollView>
+	<Panel ux:Class="UX.Leaks.EdgeSwipe" Height="4"><EdgeSwipeAnimation Edge="Left" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.MoveTarget" ux:Name="m" Height="4"><WhilePressed><Move Target="m" X="1" /></WhilePressed><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.MoveRel" ux:Name="m2" Height="4"><WhilePressed><Move RelativeNode="m2" RelativeTo="Size" X="1" /></WhilePressed><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Spin" ux:Name="sp" Height="4"><WhilePressed><Spin Target="sp" /></WhilePressed><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Resize" ux:Name="rs" Height="4"><WhilePressed><Resize Target="rs" RelativeNode="rs" RelativeTo="Size" Vector="1" /></WhilePressed><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Translation" ux:Name="tr" Height="4"><Translation RelativeNode="tr" RelativeTo="Size" X="0" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.SwipeNav" ux:Name="sn" Height="4"><LinearNavigation /><SwipeNavigate LengthNode="sn" /><Panel /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Pan" ux:Name="pw" Height="4"><Panel><InteractiveTransform ux:Name="it" /></Panel><PanGesture Target="it" ConstrainElement="pw" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<PageControl ux:Class="UX.Leaks.CanGoBack" ux:Name="pcb" Height="4"><WhileCanGoBack NavigationContext="pcb" /><Page /><Fuse.Leaks.Test.LeakCounter /></PageControl>
+	<Panel ux:Class="UX.Leaks.Interacting" ux:Name="wi" Height="4"><WhileInteracting Source="wi" /><InteractionCompleted Source="wi" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<ScrollView ux:Class="UX.Leaks.Scrollable" ux:Name="ws" Height="4"><WhileScrollable ScrollView="ws" /><Fuse.Leaks.Test.LeakCounter /></ScrollView>
+	<Panel ux:Class="UX.Leaks.Draggable" ux:Name="dg" Height="4"><Panel><Draggable Bounds="dg" /></Panel><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Drop" ux:Name="dp" Height="4"><Panel><Draggable /><Dropped To="dp" By="dp" /><WhileDraggingOver Target="dp" /><WhileDroppingBy Source="dp" /></Panel><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Spring" ux:Name="spg" Height="4"><Draggable /><Panel><Draggable /><Spring Target="spg" /></Panel><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.SrcValue" Height="4"><Switch ux:Name="swv"><WhileTrue Source="swv" /></Switch><Slider ux:Name="sl"><ProgressAnimation Source="sl" /></Slider><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Set" ux:Name="p" Height="4"><Clicked><Set Target="p.Opacity" Value="0.5" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Switch ux:Class="UX.Leaks.Toggle" ux:Name="sw" Height="4"><Clicked><Toggle Target="sw" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Switch>
+	<Panel ux:Class="UX.Leaks.TargetNode" ux:Name="b" Height="4"><Clicked><BringIntoView TargetNode="b" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<ScrollView ux:Class="UX.Leaks.ScrollTo" ux:Name="sv" Height="4"><Clicked><ScrollTo Target="sv" /></Clicked><Fuse.Leaks.Test.LeakCounter /></ScrollView>
+	<Panel ux:Class="UX.Leaks.GiveFocus" ux:Name="f" Height="4"><Clicked><GiveFocus Target="f" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Cancel" ux:Name="c" Height="4"><Clicked><CancelInteractions Target="c" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Timeline" Height="4"><Timeline ux:Name="tl"><Change Target="tl.Progress" Value="1" Duration="1" /></Timeline><Clicked><Play Target="tl" /><TimelineAction Target="tl" How="Pause" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.Pulse" Height="4"><WhileTrue ux:Name="wt" /><Clicked><Pulse Target="wt" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.State" Height="4"><StateGroup ux:Name="sg"><State ux:Name="s1" /><State ux:Name="s2" /></StateGroup><Clicked><TransitionState Target="sg" /></Clicked><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<PageControl ux:Class="UX.Leaks.Nav" ux:Name="pc" Height="4"><Page><Clicked><GoBack NavigationContext="pc" /><NavigateTo Target="pg2" NavigationContext="pc" /></Clicked></Page><Page ux:Name="pg2" /><Fuse.Leaks.Test.LeakCounter /></PageControl>
+	<PageControl ux:Class="UX.Leaks.NavToggle" ux:Name="pc2" Height="4"><Page ux:Name="pa"><Clicked><NavigateToggle Target="pa" /></Clicked></Page><Fuse.Leaks.Test.LeakCounter /></PageControl>
+	<Panel ux:Class="UX.Leaks.FocusDelegate" Height="4"><Panel Focus.Delegate="this" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+</Panel>
