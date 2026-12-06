@@ -109,6 +109,7 @@ namespace Fuse.Triggers.Actions
 
 		public event JSEventHandler Handler;
 
+		[WeakReference]
 		IWebView _target;
 		public IWebView WebView {
 			get { return _target; }

@@ -26,6 +26,7 @@ namespace Fuse.Triggers
 	*/
 	public class WhileInteracting : WhileTrigger
 	{
+		[WeakReference]
 		Visual _source;
 		/** Overrides the element that `WhileInteracting` will respond to.
 
@@ -82,6 +83,7 @@ namespace Fuse.Triggers
 	*/
 	public class InteractionCompleted : Trigger
 	{
+		[WeakReference]
 		Visual _source;
 		/**
 			The element being interacted with.

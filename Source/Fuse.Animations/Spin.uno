@@ -22,10 +22,17 @@ namespace Fuse.Animations
 			MixOp = MixOp.Add;
 		}
 
+		[WeakReference]
+		Visual _target;
+
 		/**
 			Specifies an alternate target for the spin (the default is the parent of the trigger).
 		*/
-		public Visual Target { get; set; }
+		public Visual Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		double _hertz = 1;
 		/**

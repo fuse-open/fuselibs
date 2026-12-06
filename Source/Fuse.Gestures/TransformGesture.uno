@@ -42,10 +42,13 @@ namespace Fuse.Gestures
 	*/
 	public abstract class TransformGesture : Behavior
 	{
+		[WeakReference]
+		InteractiveTransform _target;
+
 		public InteractiveTransform Target
 		{
-			get;
-			private set;
+			get { return _target; }
+			private set { _target = value; }
 		}
 
 		internal BoundedRegion2D Region = BasicBoundedRegion2D.CreatePoints();

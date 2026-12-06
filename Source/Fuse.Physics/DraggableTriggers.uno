@@ -284,8 +284,15 @@ namespace Fuse.Physics
 	*/
 	public class WhileDraggingOver : DraggableTrigger, IPropertyListener
 	{
+		[WeakReference]
+		Element _target;
+
 		/** Target Element that is intersected by a draggable element */
-		public Element Target { get; set; }
+		public Element Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void OnRooted()
 		{
@@ -377,7 +384,7 @@ namespace Fuse.Physics
 						_lastOverlapedTarget = overlapedTarget.OverlappedElement;
 					}
 				}
-				else
+				else if (Target != null)
 				{
 					var overlapped = CheckOverlap(source, Target);
 					if (overlapped > AreaThreshold)
@@ -444,8 +451,15 @@ namespace Fuse.Physics
 	*/
 	public class WhileDroppingBy : DraggableTrigger
 	{
+		[WeakReference]
+		Element _source;
+
 		/** Source element is an element that has draggable behavior on which intersect with the element that has `WhileDroppingBy` trigger */
-		public Element Source { get; set; }
+		public Element Source
+		{
+			get { return _source; }
+			set { _source = value; }
+		}
 
 		/** Source element classname that has draggable behavior on which intersect with the element that has `WhileDroppingBy` trigger  */
 		public string SourceUxClass { get; set; }
@@ -499,11 +513,25 @@ namespace Fuse.Physics
 	*/
 	public class Dropped: DraggableTrigger
 	{
+		[WeakReference]
+		Element _to;
+
 		/** Target visual that will be dropped by this `Dropped` trigger */
-		public Element To { get; set; }
+		public Element To
+		{
+			get { return _to; }
+			set { _to = value; }
+		}
+
+		[WeakReference]
+		Element _by;
 
 		/** a `Draggable` visual that will be dropped to an element that has a `Dropped` trigger */
-		public Element By { get; set; }
+		public Element By
+		{
+			get { return _by; }
+			set { _by = value; }
+		}
 
 		/** a `Draggable` visual classname that will be dropped to an element that has a `Dropped` trigger */
 		public string ByUxClass { get; set; }

@@ -11,7 +11,14 @@ namespace Fuse.Navigation
 	public abstract class WhileHistoryTrigger : WhileTrigger
 	{
 		internal IBaseNavigation _context;
-		public IBaseNavigation NavigationContext { set; get; }
+		[WeakReference]
+		IBaseNavigation _navigationContext;
+
+		public IBaseNavigation NavigationContext
+		{
+			get { return _navigationContext; }
+			set { _navigationContext = value; }
+		}
 
 		protected override void OnRooted()
 		{

@@ -233,6 +233,8 @@ namespace Fuse.Gestures
 		protected override void OnUnrooted()
 		{
 			Clicker.PressingEvent -= OnPressed;
+			StopTimer();
+			_args = null;
 			base.OnUnrooted();
 		}
 

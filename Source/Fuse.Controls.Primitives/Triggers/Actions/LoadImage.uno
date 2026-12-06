@@ -28,20 +28,28 @@ namespace Fuse.Triggers.Actions
 	public sealed class LoadImage : TriggerAction
 	{
 
+		[WeakReference]
+		ImageFill _imageFill;
+
 		/**
 			The target `ImageFill` brush to load the image
 		*/
 		public ImageFill ImageFill
 		{
-			get; set;
+			get { return _imageFill; }
+			set { _imageFill = value; }
 		}
+
+		[WeakReference]
+		Image _image;
 
 		/**
 			The target `Image` component to load the image
 		*/
 		public Image Image
 		{
-			get; set;
+			get { return _image; }
+			set { _image = value; }
 		}
 
 		protected override void Perform(Node target)

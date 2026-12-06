@@ -7,7 +7,13 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class CancelInteractions : TriggerAction
 	{
-		public Visual Target { get; set; }
+		[WeakReference]
+		Visual _target;
+		public Visual Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node target)
 		{

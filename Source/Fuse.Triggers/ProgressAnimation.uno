@@ -48,6 +48,7 @@ namespace Fuse.Triggers
 			return p as IProgress;
 		}
 
+		[WeakReference]
 		IProgress _source;
 
 		/**

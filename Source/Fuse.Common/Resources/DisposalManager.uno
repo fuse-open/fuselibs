@@ -96,6 +96,7 @@ namespace Fuse.Resources
 		}
 
 		static List<ISoftDisposable> _softDisposables = new List<ISoftDisposable>();
+		static internal int TestSoftDisposableCount { get { return _softDisposables.Count; } }
 		//NOTE (from mortoray): I'm not sure about these. I'd prefer items implement IMemoryResource
 		//and use the normal disposal. That takes care of any conditions, like on background, or lowmemory
 		static public void Add( ISoftDisposable item )

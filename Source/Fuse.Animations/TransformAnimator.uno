@@ -98,6 +98,9 @@ namespace Fuse.Animations
 			set { _vectorValue = float4(value, _vectorValue.W); }
 		}
 
+		[WeakReference]
+		Visual _relativeNode;
+
 		/** Lets you move an element relative to another by specifyig a @Visual to which this transform is relative. 
 
 			If this proeprty is set you may use the following `RelativeTo` modes:
@@ -109,14 +112,21 @@ namespace Fuse.Animations
 			  Note that because `X`, `Y` and `Vector` will be interpreted as a factor, you need to specify `X="1" Y="1"` or `Vector="1"` for anything to actually happen.
 			* `TransformOriginOffset`: Works like `PositionOffset`, but instead measures the difference in `TransformOrigin`.
 		*/
-		public Visual RelativeNode 
-		{ 
-			get;
-			set;
+		public Visual RelativeNode
+		{
+			get { return _relativeNode; }
+			set { _relativeNode = value; }
 		}
 
+		[WeakReference]
+		Visual _target;
+
 		/** The visual that should be animated. If not set, the containing visual is animated by default. */
-		public Visual Target { get; set; }
+		public Visual Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 		
 		/** When multiple transforms are applied they are applied in a priority order. This setting allows you to override the default priority to get a new order. */
 		public int Priority { get; set; }

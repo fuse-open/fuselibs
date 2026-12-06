@@ -34,13 +34,27 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class TransitionState : TriggerAction
 	{
+		[WeakReference]
+		StateGroup _target;
+
 		/** StateGroup to be be transitioned **/
-		public StateGroup Target { get; set; }
+		public StateGroup Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		public TransitionStateType Type { get; set; }
 
+		[WeakReference]
+		State _value;
+
 		/** Explicit target state to transition to  **/
-		public State Value { get; set; }
+		public State Value
+		{
+			get { return _value; }
+			set { _value = value; }
+		}
 
 		protected override void Perform(Node target)
 		{

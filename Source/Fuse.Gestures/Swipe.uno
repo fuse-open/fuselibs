@@ -404,8 +404,15 @@ namespace Fuse.Gestures
 	*/
 	public class SetSwipeActive : Fuse.Triggers.Actions.TriggerAction
 	{
+		[WeakReference]
+		SwipeGesture _target;
+
 		/** The @SwipeGesture to set the state of. */
-		public SwipeGesture Target { get; set; }
+		public SwipeGesture Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		/** `true` if the @SwipeGesture should be transitioned to the active state, `false` for inactive. */
 		public bool Value { get; set; }
@@ -438,8 +445,15 @@ namespace Fuse.Gestures
 	*/
 	public class ToggleSwipeActive : Fuse.Triggers.Actions.TriggerAction
 	{
+		[WeakReference]
+		SwipeGesture _target;
+
 		/** The @SwipeGesture to toggle. */
-		public SwipeGesture Target { get; set; }
+		public SwipeGesture Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node target)
 		{

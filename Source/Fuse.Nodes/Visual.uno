@@ -50,6 +50,7 @@ namespace Fuse
 
 		// TODO: used by Input.Focus, pack these away somehow
 		internal bool _isFocusable;
+		[WeakReference]
 		internal Visual _focusDelegate;
 
 		public virtual void OnPropertyChanged(PropertyObject sender, Selector property)

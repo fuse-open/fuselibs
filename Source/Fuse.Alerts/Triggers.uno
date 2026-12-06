@@ -57,6 +57,7 @@ namespace Fuse
 	*/
 	public class ShowAlert: TriggerAction
 	{
+		[WeakReference]
 		Node _target;
 
 		string _title = "Alert";
@@ -129,7 +130,7 @@ namespace Fuse
 		{
 			if (Handler != null)
 			{
-				var visual = _target.FindByType<Visual>();
+				var visual = _target != null ? _target.FindByType<Visual>() : null;
 				Handler(visual, new AlertArgs(OkLabelButton));
 			}
 		}
@@ -166,6 +167,7 @@ namespace Fuse
 	*/
 	public class ShowConfirm: TriggerAction
 	{
+		[WeakReference]
 		Node _target;
 
 		string _title = "Confirm";
@@ -254,7 +256,7 @@ namespace Fuse
 		{
 			if (Handler != null)
 			{
-				var visual = _target.FindByType<Visual>();
+				var visual = _target != null ? _target.FindByType<Visual>() : null;
 				Handler(visual, new AlertArgs(OkLabelButton));
 			}
 		}
@@ -263,7 +265,7 @@ namespace Fuse
 		{
 			if (Handler != null)
 			{
-				var visual = _target.FindByType<Visual>();
+				var visual = _target != null ? _target.FindByType<Visual>() : null;
 				Handler(visual, new AlertArgs(CancelLabelButton));
 			}
 		}

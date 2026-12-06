@@ -174,7 +174,7 @@ namespace Fuse.Controls
 
 		class AndroidTemplate: Uno.UX.Template
 		{
-			[Uno.WeakReference]
+			[WeakReference]
 			internal readonly Fuse.Controls.MobileTextEdit _parent;
 
 			public AndroidTemplate(Fuse.Controls.MobileTextEdit parent): base("AndroidAppearance", false)
@@ -192,7 +192,7 @@ namespace Fuse.Controls
 		}
 		class iOSTemplate: Uno.UX.Template
 		{
-			[Uno.WeakReference]
+			[WeakReference]
 			internal readonly Fuse.Controls.MobileTextEdit _parent;
 
 			public iOSTemplate(Fuse.Controls.MobileTextEdit parent): base("iOSAppearance", false)

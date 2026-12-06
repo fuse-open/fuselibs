@@ -119,6 +119,7 @@ namespace Fuse.Controls
 		protected override void OnUnrooted()
 		{
 			UnrootInteraction();
+			CleanupListenBusy();
 			base.OnUnrooted();
 		}
 
@@ -585,7 +586,7 @@ namespace Fuse.Controls
 				return;
 
 			var deferredVisual = deferred.Page.Visual;
-			if (deferredVisual != null && !_listenTimeout)
+			if (deferredVisual != null && !_listenTimeout && IsRootingCompleted)
 			{
 				var busy = BusyTask.GetBusyActivity(deferredVisual);
 				if ( (busy & DeferPageSwitch) != BusyTaskActivity.None)
@@ -612,6 +613,7 @@ namespace Fuse.Controls
 
 			var deferred = _deferred;
 			_deferred = null;
+			CleanupListenBusy();
 
 			//cleanup old visual
 			var deferredVisual = deferred.Page.Visual;

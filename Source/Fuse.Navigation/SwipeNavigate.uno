@@ -149,6 +149,7 @@ namespace Fuse.Navigation
 
 		public float VelocityThreshold { get; set; }
 
+		[WeakReference]
 		Element _lengthNode;
 		/**
 			Specifies a node to use to determine the size of the page for a swipe. If not specified the

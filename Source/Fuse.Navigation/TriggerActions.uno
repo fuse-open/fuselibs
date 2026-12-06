@@ -7,7 +7,13 @@ namespace Fuse.Navigation
 {
 	public abstract class NavigationTriggerAction : TriggerAction
 	{
-		public INavigation NavigationContext { get; set; }
+		[WeakReference]
+		INavigation _navigationContext;
+		public INavigation NavigationContext
+		{
+			get { return _navigationContext; }
+			set { _navigationContext = value; }
+		}
 
 		protected override void Perform(Node n)
 		{
@@ -52,10 +58,17 @@ namespace Fuse.Navigation
 	*/
 	public class NavigateTo : NavigationTriggerAction
 	{
+		[WeakReference]
+		Visual _target;
+
 		/**
 			@Page to navigate to.
 		*/
-		public Visual Target { get; set; }
+		public Visual Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		/**
 			Avoids transition animation while navigating when set to true.
@@ -108,8 +121,15 @@ namespace Fuse.Navigation
 	*/
 	public class NavigateToggle : TriggerAction
 	{
+		[WeakReference]
+		Visual _target;
+
 		/** The item to have its navigated state toggled. */
-		public Visual Target { get; set; }
+		public Visual Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node n)
 		{
@@ -126,7 +146,13 @@ namespace Fuse.Navigation
 	public abstract class BackForwardNavigationTriggerAction : TriggerAction
 	{
 
-		public IBaseNavigation NavigationContext { get; set; }
+		[WeakReference]
+		IBaseNavigation _navigationContext;
+		public IBaseNavigation NavigationContext
+		{
+			get { return _navigationContext; }
+			set { _navigationContext = value; }
+		}
 
 		protected sealed override void Perform(Node n)
 		{

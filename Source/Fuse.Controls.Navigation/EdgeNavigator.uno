@@ -65,9 +65,10 @@ namespace Fuse.Controls
 
 			SetNavigation(_edgeNavigation);
 
-			var q = new Tapped(OnTapped);
-			Children.Add(q);
+			Children.Add(_tapped);
 		}
+
+		Tapped _tapped = new Tapped();
 
 		public new Fuse.Navigation.VisualNavigation Navigation
 		{
@@ -77,6 +78,7 @@ namespace Fuse.Controls
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			_tapped.Handler += OnTapped;
 			_pages.Rooted(this);
 			RootActivePage();
 		}
@@ -85,6 +87,7 @@ namespace Fuse.Controls
 		{
 			UnrootActivePage();
 			_pages.Unrooted();
+			_tapped.Handler -= OnTapped;
 			base.OnUnrooted();
 		}
 

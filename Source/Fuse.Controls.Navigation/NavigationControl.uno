@@ -163,8 +163,7 @@ namespace Fuse.Controls
 			for (var c = FirstChild<Element>(); c != null; c = c.NextSibling<Element>())
 				UpdateChild(c);
 
-			if (AncestorRouterPage != null)
-				AncestorRouterPage.ChildRouterPagesUpdated += OnChildRouterPagesUpdated;
+			ListenChildRouterPages(AncestorRouterPage);
 			OnPageHistoryChanged();
 
 			BlockInputRooted();
@@ -173,6 +172,18 @@ namespace Fuse.Controls
 		void OnChildRouterPagesUpdated()
 		{
 			RouterPage.BubbleHistoryChanged(this);
+		}
+
+		RouterPage _listenedRouterPage;
+		void ListenChildRouterPages(RouterPage page)
+		{
+			if (_listenedRouterPage == page)
+				return;
+			if (_listenedRouterPage != null)
+				_listenedRouterPage.ChildRouterPagesUpdated -= OnChildRouterPagesUpdated;
+			_listenedRouterPage = page;
+			if (page != null)
+				page.ChildRouterPagesUpdated += OnChildRouterPagesUpdated;
 		}
 
 		/**
@@ -223,6 +234,7 @@ namespace Fuse.Controls
 		{
 			BlockInputUnrooted();
 			OnPageHistoryUnrooted();
+			ListenChildRouterPages(null);
 
 			if (AncestorPage != null)
 			{
@@ -460,6 +472,8 @@ namespace Fuse.Controls
 		void OnRouterPageChanged(object sender, RouterPage routerPage)
 		{
 			AncestorRouterPage = routerPage;
+			if (IsRootingStarted)
+				ListenChildRouterPages(routerPage);
 
 			if (AncestorRouterPage == null)
 				return;

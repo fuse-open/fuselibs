@@ -28,11 +28,17 @@ namespace Fuse.Effects
 		Element _element;
 		FrostedGlass _frostedGlass;
 
+		[WeakReference]
+		Element _explicitBackground;
+
 		/** The Element as a background that will be blurred out */
 		public Element Background
 		{
-			get; set;
+			get { return _explicitBackground; }
+			set { _explicitBackground = value; }
 		}
+
+		Element _background;
 
 		float3 _lumaRange = float3(1,1,1);
 		public float3 LumaRange
@@ -99,7 +105,7 @@ namespace Fuse.Effects
 
 			_frostedGlass = new FrostedGlass
 			{
-				Background = Background,
+				Background = _background,
 				Radius = Radius,
 				LumaRange = LumaRange,
 			};
@@ -114,6 +120,7 @@ namespace Fuse.Effects
 				throw new Exception("Invalid rectangle-state");
 
 			_element.Children.Remove(_frostedGlass);
+			_elementParent.Children.Remove(_element);
 			_frostedGlass = null;
 			_element = null;
 		}
@@ -134,23 +141,23 @@ namespace Fuse.Effects
 				throw new Exception("Invalid parent for Effect: " + Parent);
 			_elementParent.AddPropertyListener(this);
 
-			Background = Background ?? FindBackground(_elementParent as Visual);
-			if (Background == null)
+			_background = Background ?? FindBackground(_elementParent as Visual);
+			if (_background == null)
 				throw new Exception("Background property value is missing");
 
 			AddDecoration();
 
 			// listen to the tranformation changes of the background element or the element where the Glass effect has been installed
 			_elementParent.WorldTransformInvalidated += OnTransform;
-			Background.WorldTransformInvalidated += OnTransform;
+			_background.WorldTransformInvalidated += OnTransform;
 		}
 
 		protected override void OnUnrooted()
 		{
 			RemoveDecoration();
 
-			Background.WorldTransformInvalidated -= OnTransform;
-			Background = null;
+			_background.WorldTransformInvalidated -= OnTransform;
+			_background = null;
 
 			_elementParent.RemovePropertyListener(this);
 			_elementParent.WorldTransformInvalidated -= OnTransform;

@@ -49,6 +49,7 @@ namespace Fuse.Triggers
 
 	public class BusyTask
 	{
+		[WeakReference]
 		Node _node;
 
 		static List<BusyTask> _tasks = new List<BusyTask>();
@@ -62,48 +63,73 @@ namespace Fuse.Triggers
 		Type _type;
 		BusyTaskActivity _activity = BusyTaskActivity.None;
 		string _message;
+		bool _done;
 
 		internal BusyTask(Node n, Type type = Type.RootingPersistent,
 			BusyTaskActivity act = BusyTaskActivity.Processing,
 			string message = "")
 		{
 			_type = type;
-			_node = n;
 			_activity = act;
 			_message = message;
-			_tasks.Add(this);
+			Attach(n);
 
-			_node.Unrooted += OnUnrooted;
-			_node.RootingCompleted += OnRooted;
-
-			if (_node.IsRootingStarted)
+			if (n.IsRootingStarted)
 				OnBusyChanged(n);
+		}
+
+		void Attach(Node n)
+		{
+			_node = n;
+			n.Unrooted += OnUnrooted;
+			n.RootingCompleted += OnRooted;
+			if (n.IsRootingStarted)
+				_tasks.Add(this);
+		}
+
+		void Detach()
+		{
+			_tasks.Remove(this);
+			var n = _node;
+			if (n != null)
+			{
+				n.Unrooted -= OnUnrooted;
+				n.RootingCompleted -= OnRooted;
+			}
 		}
 
 		internal void SetNodeActivity(Node n, BusyTaskActivity act, string message)
 		{
-			_node = n;
+			if (_done)
+				return;
+			if (n != _node)
+			{
+				var old = _node;
+				Detach();
+				Attach(n);
+				if (old != null && old.IsRootingStarted)
+					OnBusyChanged(old);
+			}
 			_activity = act;
 			_message = message;
-			if (_node.IsRootingStarted)
-				OnBusyChanged(_node);
+			if (n.IsRootingStarted)
+				OnBusyChanged(n);
 		}
 
 		internal void Done()
 		{
-			if (_tasks.Contains(this))
-			{
-				_node.Unrooted -= OnUnrooted;
-				_node.RootingCompleted -= OnRooted;
-
-				_tasks.Remove(this);
-				OnBusyChanged(_node);
-			}
+			if (_done)
+				return;
+			_done = true;
+			Detach();
+			var n = _node;
+			if (n != null)
+				OnBusyChanged(n);
 		}
 
 		public static bool IsBusy(Node n, BusyTaskMatch match = BusyTaskMatch.Descendents )
 		{
-			return GetBusyActivity(n) != BusyTaskActivity.None;
+			return GetBusyActivity(n, match) != BusyTaskActivity.None;
 		}
 
 		public static BusyTaskActivity GetBusyActivity(Node n, BusyTaskMatch match = BusyTaskMatch.Descendents)
@@ -114,7 +140,7 @@ namespace Fuse.Triggers
 			{
 				var task = _tasks[i];
 				var tnode = task._node;
-				if (!tnode.IsRootingStarted)
+				if (tnode == null || !tnode.IsRootingStarted)
 					continue;
 
 				while (tnode != null)
@@ -197,13 +223,25 @@ namespace Fuse.Triggers
 		void OnUnrooted()
 		{
 			if (_type == Type.UnrootingDone)
+			{
 				Done();
-			OnBusyChanged(_node);
+				return;
+			}
+			_tasks.Remove(this);
+			var n = _node;
+			if (n != null)
+				OnBusyChanged(n);
 		}
 
 		void OnRooted()
 		{
-			OnBusyChanged(_node);
+			if (_done)
+				return;
+			if (!_tasks.Contains(this))
+				_tasks.Add(this);
+			var n = _node;
+			if (n != null)
+				OnBusyChanged(n);
 		}
 
 		public static void SetBusy(Node n, ref BusyTask bt, BusyTaskActivity act, string message = "")

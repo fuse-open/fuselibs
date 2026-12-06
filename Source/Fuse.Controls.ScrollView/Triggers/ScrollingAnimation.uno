@@ -214,6 +214,7 @@ namespace Fuse.Triggers
 		public ScrollDirections ScrollDirections { get; set; }
 		ScrollView _scrollable;
 
+		[WeakReference]
 		ScrollView _source;
 		public ScrollView ScrollView
 		{

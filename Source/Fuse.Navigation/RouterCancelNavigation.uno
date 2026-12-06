@@ -9,8 +9,15 @@ namespace Fuse.Navigation
 	*/
 	public class RouterCancelNavigation : TriggerAction
 	{
+		[WeakReference]
+		Router _router;
+
 		/** Use this router. If null (the default) then it looks for on in the ancestor nodes */
-		public Router Router { get; set; }
+		public Router Router
+		{
+			get { return _router; }
+			set { _router = value; }
+		}
 
 		protected override void Perform(Node n)
 		{

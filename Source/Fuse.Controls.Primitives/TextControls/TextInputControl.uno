@@ -31,7 +31,7 @@ namespace Fuse.Controls
 		internal TextInputControl(TextEdit editor)
 		{
 			Focus.SetIsFocusable(this, true);
-			Focus.SetDelegator(this, FocusDelegator);
+			Focus.SetDelegator(this, editor.FocusTarget);
 			HitTestMode = HitTestMode.LocalBoundsAndChildren;
 			_editor = editor;
 			Children.Add(_editor);
@@ -41,11 +41,6 @@ namespace Fuse.Controls
 		void OnTapped(object sender, Uno.EventArgs args)
 		{
 			Focus.GiveTo(this);
-		}
-
-		Visual FocusDelegator()
-		{
-			return _editor;
 		}
 
 		Gestures.Tapped _tapped = new Gestures.Tapped();

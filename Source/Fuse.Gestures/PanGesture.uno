@@ -145,6 +145,7 @@ namespace Fuse.Gestures
 			}
 		}
 
+		[WeakReference]
 		Element _constrainElement;
 		/**
 			Constrains the gesture so the resulting scaled and translated @Visual will remain visible within the @ConstrainElement. That is, you can't pan it outside of the visible area.
@@ -173,6 +174,7 @@ namespace Fuse.Gestures
 			}
 		}
 
+		[WeakReference]
 		ISizeConstraint _sizeConstraint;
 		/**
 			Constrains the gesture so the resulting scaled and translated item will remain visible. Unlike @ConstrainElement this works only with items exposing an @ISizeConstraint, such as @Image, but provides stricter bounds calculations (based on the actual visual content, not just the element bounds).

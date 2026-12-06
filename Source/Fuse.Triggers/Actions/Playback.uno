@@ -26,7 +26,13 @@ namespace Fuse.Triggers.Actions
 {
 	public abstract class PlaybackAction : TriggerAction
 	{
-		public IPlayback Target { get; set; }
+		[WeakReference]
+		IPlayback _target;
+		public IPlayback Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		internal PlaybackAction() { }
 	}

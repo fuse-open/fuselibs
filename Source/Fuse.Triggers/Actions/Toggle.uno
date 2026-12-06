@@ -1,4 +1,4 @@
-
+using Uno;
 
 namespace Fuse.Triggers.Actions
 {
@@ -28,10 +28,17 @@ namespace Fuse.Triggers.Actions
 	*/
 	public class Toggle : TriggerAction
 	{
+		[WeakReference]
+		IToggleable _target;
+
 		/** The ToggleControl (or Switch) to toggle.
 			If not specified this Action will look up the tree for the next control.
 		*/
-		public IToggleable Target { get; set; }
+		public IToggleable Target
+		{
+			get { return _target; }
+			set { _target = value; }
+		}
 
 		protected override void Perform(Node target)
 		{

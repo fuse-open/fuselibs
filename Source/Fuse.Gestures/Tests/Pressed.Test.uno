@@ -92,5 +92,36 @@ namespace Fuse.Gestures.Test
 				Assert.AreEqual( 0, p.P2.CR.PerformedCount );
 			}
 		}
+
+		int _holdCount;
+		void OnHold(object sender, HoldPressArgs args) { _holdCount++; }
+
+		[Test]
+		public void HoldPressRemovedWhilePressed()
+		{
+			var parent = new Fuse.Controls.Panel();
+			var p = new Fuse.Controls.Panel() { HitTestMode = Fuse.Elements.HitTestMode.LocalBounds };
+			var hp = new HoldPress() { Delay = 0, Repeat = 0 };
+			hp.Handler += OnHold;
+			p.Children.Add(hp);
+			parent.Children.Add(p);
+			_holdCount = 0;
+			using (var root = TestRootPanel.CreateWithChild(parent, int2(200)))
+			{
+				root.PointerPress(float2(50,50));
+				root.IncrementFrame();
+				root.IncrementFrame();
+				Assert.IsTrue(_holdCount > 0);
+
+				parent.Children.Remove(p);
+				var count = _holdCount;
+				root.IncrementFrame();
+				root.IncrementFrame();
+				root.IncrementFrame();
+				Assert.AreEqual(count, _holdCount);
+				root.PointerRelease(float2(50,50));
+			}
+			hp.Handler -= OnHold;
+		}
 	}
 }

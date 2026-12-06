@@ -118,7 +118,15 @@ namespace Fuse.Elements
 			_isInitialized = true;
 		}
 
-		public static event EventHandler AtlasSizeChanged;
+		static EventHandler _atlasSizeChanged;
+		static int _atlasSizeChangedCount;
+		static internal int TestAtlasSizeChangedCount { get { return _atlasSizeChangedCount; } }
+
+		public static event EventHandler AtlasSizeChanged
+		{
+			add { _atlasSizeChanged += value; _atlasSizeChangedCount++; }
+			remove { _atlasSizeChanged -= value; _atlasSizeChangedCount--; }
+		}
 
 		static void UpdateElementAtlasSize()
 		{
@@ -155,8 +163,8 @@ namespace Fuse.Elements
 				{
 					_elementAtlasSize = value;
 
-					if (AtlasSizeChanged != null)
-						AtlasSizeChanged(null, new EventArgs());
+					if (_atlasSizeChanged != null)
+						_atlasSizeChanged(null, new EventArgs());
 				}
 			}
 		}

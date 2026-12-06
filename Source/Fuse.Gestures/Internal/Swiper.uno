@@ -197,6 +197,7 @@ namespace Fuse.Gestures.Internal
 		//a fixed point length of the swiping range
 		public double Length = 100;
 		//swiping length comes from the ActualSize of this element (Dot product with Direction)
+		[WeakReference]
 		public Element LengthElement;
 
 		//at which point does the panel finish opening/closing automatically
@@ -360,6 +361,7 @@ namespace Fuse.Gestures.Internal
 		void OnUnrooted()
 		{
 			_gesture.Dispose();
+			_gesture = null;
 			_element =  null;
 		}
 
