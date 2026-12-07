@@ -30,6 +30,14 @@ namespace Fuse.Motion
 				base( source, listener, new Expression[]{ source._value, source._delay }, Flags.None )
 			{ }
 
+			bool _disposed;
+
+			public override void Dispose()
+			{
+				_disposed = true;
+				base.Dispose();
+			}
+
 			protected override void OnArguments(Argument[] args)
 			{
 				//TODO: https://github.com/fuse-open/fuselibs/issues/872  This doesn't deal with lost data correctly
@@ -39,6 +47,8 @@ namespace Fuse.Motion
 
 			public new void SetData(object value)
 			{
+				if (_disposed)
+					return;
 				base.SetData(value);
 			}
 		}

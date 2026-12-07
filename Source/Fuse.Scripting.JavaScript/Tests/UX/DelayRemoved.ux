@@ -1,0 +1,3 @@
+<Panel ux:Class="UX.DelayRemoved">
+	<Panel ux:Name="p" Offset="delay((10, 20), 0.05)" />
+</Panel>

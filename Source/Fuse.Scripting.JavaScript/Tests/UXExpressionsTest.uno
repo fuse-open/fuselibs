@@ -219,7 +219,7 @@ namespace Fuse.Reactive.Test
 		}
 
 		[Test]
-		[Ignore("https://github.com/fusetools/fuselibs-private/issues/3854")]
+		[Ignore("https://github.com/fusetools/fuselibs-private/issues/3854", "!MOBILE")]
 		public void DelayFunction()
 		{
 			var e = new UX.Expressions();
@@ -231,6 +231,22 @@ namespace Fuse.Reactive.Test
 				root.StepFrame();
 
 				Assert.AreEqual(new Size2(13, 14), e.p2.Offset);
+			}
+		}
+
+		[Test]
+		public void DelayFunctionRemoved()
+		{
+			var p = new Panel();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				var e = new UX.DelayRemoved();
+				p.Children.Add(e);
+				p.Children.Remove(e);
+
+				var start = Uno.Diagnostics.Clock.GetSeconds();
+				while (Uno.Diagnostics.Clock.GetSeconds() - start < 0.2)
+					root.StepFrame();
 			}
 		}
 	}
