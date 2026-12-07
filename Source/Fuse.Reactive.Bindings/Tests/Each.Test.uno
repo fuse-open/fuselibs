@@ -525,8 +525,7 @@ namespace Fuse.Reactive.Test
 		}
 
 		[Test]
-		//there's no way to test this feature yet
-		[Ignore("https://github.com/fusetools/fuselibs-private/issues/4199")]
+		[Ignore("https://github.com/fusetools/fuselibs-private/issues/4199", "!MOBILE")]
 		public void FunctionDefault()
 		{
 			var e = new UX.Each.Function.Default();

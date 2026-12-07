@@ -10,7 +10,6 @@ namespace Fuse.Controls.Panels.Test
 	public class GraphicsViewTest : TestBase
 	{
 		[Test]
-		[Ignore("https://github.com/fuse-open/fuselibs/issues/671", "Android || iOS")]
 		public void GraphicsViewTest1()
 		{
 			using (var root1 = TestRootPanel.CreateWithChild(new UX.Issue1109.GraphicsView1()))
@@ -18,7 +17,12 @@ namespace Fuse.Controls.Panels.Test
 
 			using (var root2 = TestRootPanel.CreateWithChild(new UX.Issue1109.GraphicsView2()))
 				Assert.IsTrue(root2.Children[0] is GraphicsView);
+		}
 
+		[Test]
+		[Ignore("https://github.com/fuse-open/fuselibs/issues/671", "Android || iOS")]
+		public void GraphicsViewInNativeViewHost()
+		{
 			using (var root3 = TestRootPanel.CreateWithChild(new UX.Issue1109.GraphicsView3()))
 				Assert.IsTrue(root3.Children[0] is NativeViewHost);
 

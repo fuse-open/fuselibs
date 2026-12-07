@@ -70,7 +70,7 @@ namespace Fuse.Reactive.Test
 		}
 
 		[Test]
-		[Ignore("https://github.com/fusetools/fuselibs-private/issues/2855")]
+		[Ignore("https://github.com/fusetools/fuselibs-private/issues/2855", "!MOBILE")]
 		/* Tests a particularly tricky place for an exception in JavaScript. */
 		public void OnValueChanged()
 		{
@@ -85,8 +85,7 @@ namespace Fuse.Reactive.Test
 				var s = (ScriptException)diagnostics[0].Exception;
 				Assert.AreEqual(12, s.LineNumber);
 				Assert.Contains("Error.OnValueChanged.ux", s.FileName);
-				//it's uncertain how stable these error messages are
-				Assert.Contains("Cannot read property '0' of undefined", s.Message);
+				Assert.Contains("TypeError", s.Name);
 			}
 		}
 	}

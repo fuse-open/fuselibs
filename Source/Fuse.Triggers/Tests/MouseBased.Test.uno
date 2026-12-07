@@ -59,7 +59,7 @@ namespace Fuse.Triggers.Test
 		}
 
 		[Test]
-		[Ignore("https://github.com/fusetools/fuselibs-private/issues/1751")]
+		[Ignore("https://github.com/fusetools/fuselibs-private/issues/1751", "!MOBILE")]
 		public void Tapped()
 		{
 			using (var root = CreateRoot())
@@ -78,6 +78,7 @@ namespace Fuse.Triggers.Test
 				Fuse.Input.Pointer.RaisePressed(root, GetDefaultPointerEventData());
 				root.IncrementFrame(0.05f);
 				Fuse.Input.Pointer.RaiseReleased(root, GetDefaultPointerEventData());
+				root.PumpDeferred();
 
 				Assert.AreEqual(1, setup.ForwardAction.PerformedCount);
 				root.IncrementFrame(0.001f); //backward not in same frame?
@@ -134,7 +135,8 @@ namespace Fuse.Triggers.Test
 					WheelDelta = float2 (0),
 					WheelDeltaMode = Uno.Platform.WheelDeltaMode.DeltaPixel,
 					IsPrimary = true,
-					PointerType = Uno.Platform.PointerType.Mouse
+					PointerType = Uno.Platform.PointerType.Mouse,
+					Timestamp = Time.FrameTime
 				};
 		}
 
@@ -147,7 +149,8 @@ namespace Fuse.Triggers.Test
 					WheelDelta = float2 (0),
 					WheelDeltaMode = Uno.Platform.WheelDeltaMode.DeltaPixel,
 					IsPrimary = true,
-					PointerType = Uno.Platform.PointerType.Mouse
+					PointerType = Uno.Platform.PointerType.Mouse,
+					Timestamp = Time.FrameTime
 				};
 		}
 
@@ -160,7 +163,8 @@ namespace Fuse.Triggers.Test
 					WheelDelta = float2 (0),
 					WheelDeltaMode = Uno.Platform.WheelDeltaMode.DeltaPixel,
 					IsPrimary = true,
-					PointerType = Uno.Platform.PointerType.Mouse
+					PointerType = Uno.Platform.PointerType.Mouse,
+					Timestamp = Time.FrameTime
 				};
 		}
 	}

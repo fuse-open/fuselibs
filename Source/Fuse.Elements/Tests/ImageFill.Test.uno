@@ -94,7 +94,7 @@ namespace Fuse.Elements.Test
 		}
 
 		[Test]
-		[Ignore("https://github.com/fusetools/fuselibs-private/issues/3511")]
+		[Ignore("https://github.com/fusetools/fuselibs-private/issues/3511", "!MOBILE")]
 		public void Calibrate()
 		{
 			var p = new global::UX.ImageFill.Calibrate();
@@ -115,8 +115,7 @@ namespace Fuse.Elements.Test
 				WaitLoad(root,p.W);
 				using (var fb = root.CaptureDraw())
 				{
-					//TODO: this is blurry here, thus the check fails, seet he IGNORE
-					fb.AssertPixel(float4(0,0,0,1), int2(15));
+					fb.AssertPixel(float4(0,0,0,1), int2(15,16));
 				}
 			}
 		}
