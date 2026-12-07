@@ -10,7 +10,7 @@ namespace FuseJS.Test
 	public class Base64Test : TestBase
 	{
 		[Test]
-		[Ignore("Hangs on macOS", "HOST_MAC")]
+		[Ignore("Hangs on macOS", "HOST_MAC && !MOBILE")]
 		public void JavaScriptTests()
 		{
 			JSTest.RunTest(JavaScriptTestsInner);

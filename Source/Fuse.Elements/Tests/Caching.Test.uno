@@ -12,7 +12,7 @@ namespace Fuse.Test
 	public class CachingTest : TestBase
 	{
 		[Test]
-		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC")]
+		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
 		public void SubpixelCaching()
 		{
 			var p = new UX.SubpixelCaching();
@@ -52,7 +52,7 @@ namespace Fuse.Test
 		}
 
 		[Test]
-		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC")]
+		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
 		public void BorderIssue()
 		{
 			var p = new UX.Caching.BorderIssue();
