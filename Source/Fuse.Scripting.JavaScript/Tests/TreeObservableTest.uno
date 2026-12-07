@@ -104,7 +104,6 @@ namespace Fuse.Reactive.Test
 		}
 
 		[Test]
-		[Ignore("https://github.com/fuse-open/fuselibs/issues/671", "Android || iOS")]
 		public void TwoWayObject()
 		{
 			var e = new UX.TreeObservable.TwoWayObject();

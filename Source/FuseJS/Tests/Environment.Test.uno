@@ -8,7 +8,7 @@ using FuseTest;
 public class EnvironmentTest : TestBase
 {
 	[Test]
-	[Ignore("Hangs on macOS", "HOST_MAC")]
+	[Ignore("Hangs on macOS", "HOST_MAC && !MOBILE")]
 	public void Environment()
 	{
 		JSTest.RunTest(EnvironmentInner);

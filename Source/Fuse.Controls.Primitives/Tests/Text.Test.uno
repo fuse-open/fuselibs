@@ -70,7 +70,6 @@ namespace Fuse.Controls.Primitives.Test
 		}
 
 		[Test]
-		[Ignore("https://github.com/fuse-open/fuselibs/issues/671", "Android || iOS")]
 		public void FontSizeAffectsHeight()
 		{
 			var e = new UX.TextWrappingText();

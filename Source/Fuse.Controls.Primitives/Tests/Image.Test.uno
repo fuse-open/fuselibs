@@ -67,7 +67,7 @@ namespace Fuse.Controls.Primitives.Test
 		}
 
 		[Test]
-		[Ignore("Fails on macOS", "HOST_MAC")]
+		[Ignore("Fails on macOS", "HOST_MAC && !MOBILE")]
 		public void RetryReload()
 		{
 			var p = new UX.Image.RetryReload();

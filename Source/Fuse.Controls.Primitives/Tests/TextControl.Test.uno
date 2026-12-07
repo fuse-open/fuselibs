@@ -23,7 +23,7 @@ namespace Fuse.Controls.Primitives.Test
 		}
 
 		[Test]
-		[Ignore("https://github.com/fuse-open/fuselibs/issues/671", "Android || iOS || HOST_MAC")]
+		[Ignore("https://github.com/fuse-open/fuselibs/issues/671", "HOST_MAC && !MOBILE")]
 		public void TextInputBinding()
 		{
 			var p = new UX.TextInput.Binding();
