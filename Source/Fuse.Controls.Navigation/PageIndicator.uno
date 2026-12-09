@@ -44,6 +44,7 @@ namespace Fuse.Controls
 	*/
 	public sealed partial class PageIndicator
 	{
+		[WeakReference]
 		INavigation _pageProgress;
 
 		[UXConstructor]
@@ -52,7 +53,6 @@ namespace Fuse.Controls
 			InitializeUX();
 			_pageProgress = navigation;
 			_dotTemplate = new PageIndicatorDotTemplate();
-			Fuse.Navigation.Navigation.SetNavigationNavigation(this, navigation);
 		}
 
 		Template _dotTemplate;
@@ -63,14 +63,22 @@ namespace Fuse.Controls
 
 		protected override void OnRooted()
 		{
+			var navigation = _pageProgress;
+			if (navigation != null)
+				Fuse.Navigation.Navigation.SetNavigationNavigation(this, navigation);
 			base.OnRooted();
-			_pageProgress.PageCountChanged += UpdateCount;
+			if (navigation == null)
+				return;
+			navigation.PageCountChanged += UpdateCount;
 			UpdateCount(null);
 		}
 
 		protected override void OnUnrooted()
 		{
-			_pageProgress.PageCountChanged -= UpdateCount;
+			var navigation = _pageProgress;
+			if (navigation != null)
+				navigation.PageCountChanged -= UpdateCount;
+			Fuse.Navigation.Navigation.ResetNavigationNavigation(this);
 			base.OnUnrooted();
 		}
 
@@ -81,7 +89,11 @@ namespace Fuse.Controls
 
 		void RecreateDots()
 		{
-			var count = _pageProgress.PageCount;
+			var navigation = _pageProgress;
+			if (navigation == null)
+				return;
+
+			var count = navigation.PageCount;
 
 			while (VisualChildCount > count)
 				Children.Remove(LastChild<Visual>());
@@ -89,7 +101,7 @@ namespace Fuse.Controls
 			while (VisualChildCount < count)
 			{
 				var dot = DotTemplate.New() as Visual;
-				var page = _pageProgress.GetPage(VisualChildCount);
+				var page = navigation.GetPage(VisualChildCount);
 				//prevent dot {Page} bindings from ever binding to the navigation object (Page is always present)
 				NavigationPageProperty.SetNavigationPage(dot, page);
 				Children.Add( dot );
@@ -98,7 +110,7 @@ namespace Fuse.Controls
 			var p = 0;
 			for (var v = FirstChild<Visual>(); v != null; v = v.NextSibling<Visual>())
 			{
-				var page = _pageProgress.GetPage(p++);
+				var page = navigation.GetPage(p++);
 				NavigationPageProperty.SetNavigationPage(v, page);
 			}
 		}
