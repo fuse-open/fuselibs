@@ -7,6 +7,25 @@
 #include <cstdlib>
 #include <atomic>
 
+#if defined(__ANDROID__)
+// The prebuilt V8 was compiled against NDK 21's libc++, where _LIBCPP_ABI_NAMESPACE=__Cr put std types
+// in the std::__Cr namespace. Newer NDKs ignore that macro and use std::__ndk1, so the one V8 function
+// whose mangled name contains a std type (NewDefaultPlatform) is not found at link time. Call it by its
+// original symbol name instead. The two std::unique_ptr types have the same layout and calling convention.
+namespace v8
+{
+	namespace platform
+	{
+		std::unique_ptr<v8::Platform> NewDefaultPlatformCr(
+			int thread_pool_size,
+			IdleTaskSupport idle_task_support,
+			InProcessStackDumping in_process_stack_dumping,
+			std::unique_ptr<v8::TracingController> tracing_controller)
+			__asm__("_ZN2v88platform18NewDefaultPlatformEiNS0_15IdleTaskSupportENS0_21InProcessStackDumpingENSt4__Cr10unique_ptrINS_17TracingControllerENS3_14default_deleteIS5_EEEE");
+	}
+}
+#endif
+
 struct RefCounted
 {
 	std::atomic_int _refCount;
@@ -88,7 +107,11 @@ struct JSContext : RefCounted
 			v8::V8::SetSnapshotDataBlob(snapshotBlobStartupData);
 
 			v8::V8::InitializeICU();
+#if defined(__ANDROID__)
+			_platform = v8::platform::NewDefaultPlatformCr(0, v8::platform::IdleTaskSupport::kDisabled, v8::platform::InProcessStackDumping::kDisabled, nullptr).release();
+#else
 			_platform = v8::platform::NewDefaultPlatform().release();
+#endif
 			v8::V8::InitializePlatform(_platform);
 			v8::V8::Initialize();
 		}
