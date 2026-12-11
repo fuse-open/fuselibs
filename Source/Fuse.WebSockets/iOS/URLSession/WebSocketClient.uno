@@ -3,17 +3,10 @@ using Uno.Collections;
 using Uno.Compiler.ExportTargetInterop;
 using Fuse.WebSocket;
 
-namespace SocketRocket
+namespace URLSession
 {
-	[Require("includeDirectory", "@('include/':path)")]
-	[Require("linkDirectory", "@('lib/':path)")]
-	[Require("linkLibrary", "SocketRocket")]
-	[Require("source.include", "SRWebSocket.h")]
-	[Require("xcode.framework", "Security.framework")]
-	[Require("xcode.framework", "CFNetwork.framework")]
 	[Require("xcode.framework", "Foundation.framework")]
-	[Require("linkLibrary", "icucore")]
-	[ForeignInclude(Language.ObjC, "iOS/SocketRocket/WebSocketClientObjc.h")]
+	[ForeignInclude(Language.ObjC, "iOS/URLSession/WebSocketClientObjc.h")]
 	extern(iOS) public class WebSocketClient : IWebSocketClient, IDisposable
 	{
 		ObjC.Object _webSocket;
@@ -88,19 +81,30 @@ namespace SocketRocket
 
 		void HandleEvent(string type, string message)
 		{
-			if (type == "open")
-				_open();
+			var open = _open;
+			var close = _close;
+			var error = _error;
+			if (type == "open" && open != null)
+				open();
 
-			if (type == "close")
-				_close();
+			if (type == "close" && close != null)
+				close();
 
-			if (type == "error")
-				_error(message);
+			if (type == "error" && error != null)
+				error(message);
 		}
 
 		public void Dispose()
 		{
+			if (_webSocket != null)
+				DisposeObjc(_webSocket);
 			_webSocket = null;
 		}
+
+		[Foreign(Language.ObjC)]
+		static void DisposeObjc(ObjC.Object webSocket)
+		@{
+			[(WebSocketClientObjc *)webSocket dispose];
+		@}
 	}
 }
