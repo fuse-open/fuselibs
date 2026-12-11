@@ -20,7 +20,7 @@ namespace Fuse.Text.Implementation
 	[extern((PInvoke || NATIVE) && HOST_WINDOWS) Require("linkDirectory", "@('../harfbuzz/lib/Windows':path)")]
 	[extern(!Android) Require("linkLibrary", "harfbuzz")]
 	[TargetSpecificImplementation]
-	static extern(DOTNET || CPlusPlus || PInvoke) class Harfbuzz
+	static extern((DOTNET || CPlusPlus || PInvoke) && (!Mobile || USE_HARFBUZZ)) class Harfbuzz
 	{
 		[Foreign(Language.CPlusPlus)]
 		public static IntPtr ft_font_create(IntPtr face)
