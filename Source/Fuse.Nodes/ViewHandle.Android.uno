@@ -177,8 +177,8 @@ namespace Fuse.Controls.Native
 
 			var r = Quaternion.ToEulerAngleDegrees(rotation).XYZ;
 
-			var actualPosition = (int2)(translation.XY * density);
-			var actualSize = Size = (int2)(size * density);
+			var actualPosition = (int2)Math.Floor(translation.XY * density + 0.5f);
+			var actualSize = Size = (int2)Math.Floor(size * density + 0.5f);
 
 			UpdateTransform(scale.X, scale.Y, r.Z, r.X, r.Y);
 			UpdateViewRect(actualPosition.X, actualPosition.Y, actualSize.X, actualSize.Y);
