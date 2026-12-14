@@ -30,6 +30,13 @@ namespace Fuse.Controls.Native.iOS
 			InstallDrawCallback(handle, OnDraw);
 		}
 
+		public override void Dispose()
+		{
+			InstallDrawCallback(NativeHandle, null);
+			base.Dispose();
+			_host = null;
+		}
+
 		ICanvas ICanvasFactory.Create(float2 size, float pixelsPerPoint)
 		{
 			return new NativeCanvas(size, pixelsPerPoint);
@@ -59,8 +66,11 @@ namespace Fuse.Controls.Native.iOS
 
 		void OnDraw(IntPtr context)
 		{
+			var host = _host;
+			if (host == null)
+				return;
 			CGContext ctx = extern<CGContext>(context)"(CGContextRef)$0";
-			_host.OnDraw(new CanvasContext(ctx));
+			host.OnDraw(new CanvasContext(ctx));
 		}
 
 		[Foreign(Language.ObjC)]

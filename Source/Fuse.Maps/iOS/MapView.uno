@@ -159,6 +159,10 @@ namespace Fuse.Maps.iOS
 		public override void Dispose()
 		{
 			DisposeDelegate();
+			_mapViewDelegate = null;
+			_markerGraphicsCache.Dispose();
+			_markerGraphicsCache = null;
+			OnReady = null;
 			_container.Dispose();
 			_mapView.Dispose();
 			_mapView = null;
@@ -242,6 +246,9 @@ namespace Fuse.Maps.iOS
 			[dg setAsDelegate:nil];
 			[dg setMapMoveAction:nil];
 			[dg setMapTouchAction:nil];
+			[dg setMarkerSelectAction:nil];
+			dg.overlaySelectBlock = nil;
+			dg.authChangeBlock = nil;
 		@}
 
 		[Foreign(Language.ObjC)]
@@ -321,6 +328,8 @@ namespace Fuse.Maps.iOS
 
 		public void UpdateMarkers()
 		{
+			if (_markerGraphicsCache == null)
+				return;
 			ClearMarkers();
 			foreach(MapMarker m in Markers)
 			{

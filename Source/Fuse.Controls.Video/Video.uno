@@ -372,6 +372,7 @@ namespace Fuse.Controls
 			else
 			{
 				UpdateManager.RemoveAction(VideoView.OnUpdate);
+				SetPlayback(null);
 			}
 			base.OnUnrooted();
 		}

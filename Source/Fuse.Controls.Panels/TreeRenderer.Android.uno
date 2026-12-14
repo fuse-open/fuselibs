@@ -16,6 +16,8 @@ namespace Fuse.Controls
 		{
 			ViewHandle _content;
 
+			public ViewHandle Content { get { return _content; } }
+
 			public ViewGroup(ViewHandle content) : base(ViewFactory.InstantiateViewGroup().NativeHandle)
 			{
 				_content = content;
@@ -98,8 +100,10 @@ namespace Fuse.Controls
 			var v = _elements[e];
 			_elements.Remove(e);
 
-			if (!v.HandlesInput)
-				Fuse.Controls.Native.Android.InputDispatch.RemoveListener(v);
+			var wrapper = v as ViewGroup;
+			var inputView = wrapper != null ? wrapper.Content : v;
+			if (inputView != null && !inputView.HandlesInput)
+				Fuse.Controls.Native.Android.InputDispatch.RemoveListener(inputView);
 
 			if (e is Control)
 			{

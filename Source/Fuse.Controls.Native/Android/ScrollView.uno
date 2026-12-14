@@ -23,9 +23,17 @@ namespace Fuse.Controls.Native.Android
 
 		public override void Dispose()
 		{
+			ClearCallbacks(NativeHandle);
 			_host = null;
 			base.Dispose();
 		}
+
+		[Foreign(Language.Java)]
+		static void ClearCallbacks(Java.Object handle)
+		@{
+			((com.fuse.android.views.FuseScrollView)handle).setScrollEventHandler(null);
+			((com.fuse.android.views.FuseScrollView)handle).setScrollInteractionEventHandler(null);
+		@}
 
 		[Foreign(Language.Java)]
 		static Java.Object Create()

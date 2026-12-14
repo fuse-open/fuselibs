@@ -54,6 +54,11 @@ namespace Fuse.Controls.Native.Android
 		[Require("source.include", "uDroid/GLHelper.h")]
 		protected void DestroySurface()
 		{
+			if (_eglSurface == IntPtr.Zero && _nativeWindow == IntPtr.Zero)
+			{
+				_surfaceHandle = null;
+				return;
+			}
 			extern(_eglSurface) "GLHelper::SwapBackToBackgroundSurface( (EGLSurface)$0 )";
 			_eglSurface = IntPtr.Zero;
 			extern(_nativeWindow) "ANativeWindow_release( (ANativeWindow*)$0 )";

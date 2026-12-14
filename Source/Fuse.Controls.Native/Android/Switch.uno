@@ -59,8 +59,15 @@ namespace Fuse.Controls.Native.Android
 
 		public override void Dispose()
 		{
+			RemoveCallback(Handle);
 			_host = null;
 			base.Dispose();
 		}
+
+		[Foreign(Language.Java)]
+		static void RemoveCallback(Java.Object handle)
+		@{
+			((android.widget.Switch)handle).setOnCheckedChangeListener(null);
+		@}
 	}
 }

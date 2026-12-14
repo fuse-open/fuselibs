@@ -129,7 +129,14 @@ public class FuseMap extends FrameLayout {
 		if (_googleMap!=null)
 			_googleMap.setOnCameraChangeListener(null);
 		if (_mapView!=null)
+		{
 			removeView(_mapView);
+			_mapView.onPause();
+			_mapView.onDestroy();
+		}
+		_polylines.clear();
+		_polygons.clear();
+		_circles.clear();
 		_callback = null;
 		_googleMap = null;
 		_mapView = null;

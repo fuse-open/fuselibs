@@ -368,6 +368,11 @@ namespace Fuse.Controls.Native.iOS
 			[player removeObserver:videoPlayerView forKeyPath:@"currentItem.playbackBufferFull"];
 			[player removeObserver:videoPlayerView forKeyPath:@"currentItem.playbackBufferEmpty"];
 			[[NSNotificationCenter defaultCenter] removeObserver:videoPlayerView];
+			videoPlayerView.onLoadingCallback = nil;
+			videoPlayerView.onReadyCallback = nil;
+			videoPlayerView.onCompleteCallback = nil;
+			videoPlayerView.onErrorCallback = nil;
+			videoPlayerView.onFrameAvailableCallback = nil;
 			playerLayer = nil;
 			player = nil;
 			videoPlayerView = nil;

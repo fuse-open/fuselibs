@@ -30,6 +30,19 @@ namespace Fuse.Controls.Native.Android
 			InstallDrawListener(handle, OnDraw);
 		}
 
+		public override void Dispose()
+		{
+			RemoveDrawListener(NativeHandle);
+			base.Dispose();
+			_host = null;
+		}
+
+		[Foreign(Language.Java)]
+		static void RemoveDrawListener(Java.Object handle)
+		@{
+			((CanvasViewGroup)handle).setDrawListener(null);
+		@}
+
 		class CanvasContext : ICanvasContext
 		{
 			Java.Object _target;
@@ -49,7 +62,10 @@ namespace Fuse.Controls.Native.Android
 
 		void OnDraw(Java.Object canvas)
 		{
-			_host.OnDraw(new CanvasContext(canvas));
+			var host = _host;
+			if (host == null)
+				return;
+			host.OnDraw(new CanvasContext(canvas));
 		}
 
 		ICanvas ICanvasFactory.Create(float2 size, float pixelsPerPoint)

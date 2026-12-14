@@ -58,6 +58,12 @@ namespace Fuse.Controls.Native.Android
 		@}
 
 		[Foreign(Language.Java)]
+		static void RemoveDrawListener(Java.Object handle)
+		@{
+			((com.fuse.android.views.CanvasViewGroup)handle).setDrawListener(null);
+		@}
+
+		[Foreign(Language.Java)]
 		static Java.Object Instantiate()
 		@{
 			android.widget.FrameLayout frameLayout = new com.fuse.android.views.CanvasViewGroup(com.fuse.Activity.getRootActivity());
@@ -71,6 +77,8 @@ namespace Fuse.Controls.Native.Android
 
 		public override void Dispose()
 		{
+			if (_nativeSurface != null)
+				RemoveDrawListener(NativeHandle);
 			base.Dispose();
 			_surfaceDrawable = null;
 			_nativeSurface = null;

@@ -15,7 +15,7 @@ namespace Fuse.Controls.Native.iOS
 	[Require("source.include", "CoreGraphics/CoreGraphics.h")]
 	extern(iOS) public class ScrollView : View, IScrollView
 	{
-		readonly ObjC.Object _delegateHandle;
+		ObjC.Object _delegateHandle;
 		IScrollViewHost _host;
 
 		ScrollDirections _scrollDirection;
@@ -67,9 +67,18 @@ namespace Fuse.Controls.Native.iOS
 
 		public override void Dispose()
 		{
+			ClearDelegate(Handle);
+			_delegateHandle = null;
 			_host = null;
 			base.Dispose();
 		}
+
+		[Foreign(Language.ObjC)]
+		static void ClearDelegate(ObjC.Object handle)
+		@{
+			::UIScrollView* scrollView = (::UIScrollView*)handle;
+			[scrollView setDelegate:nil];
+		@}
 
 		[Foreign(Language.ObjC)]
 		static ObjC.Object Create()

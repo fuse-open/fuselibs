@@ -60,6 +60,30 @@ namespace Fuse.Android.Controls
 			_webViewHost.WebViewClient = this;
 		}
 
+		public override void Dispose()
+		{
+			if (_webViewHost != null)
+			{
+				_webViewHost.WebViewClient = null;
+				_webViewHost = null;
+			}
+
+			if (_evalRequestMgr != null)
+			{
+				_evalRequestMgr.Dispose();
+				_evalRequestMgr = null;
+			}
+
+			if (_webViewHandle != null)
+			{
+				WebViewForeign.Destroy(_webViewHandle, _webViewClientHandle, _webChromeClientHandle, _downloadListenerHandle);
+				_webViewClientHandle = null;
+				_webChromeClientHandle = null;
+				_downloadListenerHandle = null;
+			}
+			base.Dispose();
+		}
+
 		public bool HasURISchemeHandler()
 		{
 			return URISchemeHandler!=null;
@@ -103,12 +127,14 @@ namespace Fuse.Android.Controls
 
 		public void Eval(string js, Action<string> resultHandler)
 		{
-			_evalRequestMgr.EvaluateJs(js, resultHandler);
+			if (_evalRequestMgr != null)
+				_evalRequestMgr.EvaluateJs(js, resultHandler);
 		}
 
 		public void Eval(string js)
 		{
-			_evalRequestMgr.EvaluateJs(js, null);
+			if (_evalRequestMgr != null)
+				_evalRequestMgr.EvaluateJs(js, null);
 		}
 
 		public string BaseUrl { get; set; }

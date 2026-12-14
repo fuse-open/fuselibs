@@ -191,12 +191,23 @@ namespace Fuse.Controls
 			_mapConfig = new MapConfig();
 		}
 
+		class ListListener
+		{
+			[WeakReference]
+			readonly MapView _owner;
+			public ListListener(MapView owner) { _owner = owner; }
+			public void OverlayAdded(MapOverlay o) { var m = _owner; if (m != null) m.OnOverlayAdded(o); }
+			public void OverlayRemoved(MapOverlay o) { var m = _owner; if (m != null) m.OnOverlayRemoved(o); }
+			public void MarkerAdded(MapMarker o) { var m = _owner; if (m != null) m.OnMarkerAdded(o); }
+			public void MarkerRemoved(MapMarker o) { var m = _owner; if (m != null) m.OnMarkerRemoved(o); }
+		}
+
 		internal ObservableList<MapOverlay> _overlays;
 		public ObservableList<MapOverlay> Overlays
 		{
 			get
 			{
-				if (_overlays==null) _overlays = new ObservableList<MapOverlay>(OnOverlayAdded, OnOverlayRemoved);
+				if (_overlays==null) { var l = new ListListener(this); _overlays = new ObservableList<MapOverlay>(l.OverlayAdded, l.OverlayRemoved); }
 				return _overlays;
 			}
 		}
@@ -265,7 +276,7 @@ namespace Fuse.Controls
 		{
 			get
 			{
-				if (_markers==null) _markers = new ObservableList<MapMarker>(OnMarkerAdded, OnMarkerRemoved);
+				if (_markers==null) { var l = new ListListener(this); _markers = new ObservableList<MapMarker>(l.MarkerAdded, l.MarkerRemoved); }
 				return _markers;
 			}
 		}

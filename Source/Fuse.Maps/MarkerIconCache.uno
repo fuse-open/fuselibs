@@ -26,6 +26,12 @@ namespace Fuse.Maps
 			return markerSource.Path;
 		}
 
+		public void Dispose()
+		{
+			_changeHandler = null;
+			_cache.Clear();
+		}
+
 		internal void OnChanged()
 		{
 			if (_changeHandler!=null)
@@ -64,19 +70,34 @@ namespace Fuse.Maps
 			dirty = true;
 			_cache = cache;
 			_src = input;
-			_src.DataChanged += OnDataChanged;
+			_listener = new FileListener(this);
+			_src.DataChanged += _listener.OnDataChanged;
 			Name = name;
 		}
 
 		~MarkerSource()
 		{
-			_src.DataChanged -= OnDataChanged;
+			_src.DataChanged -= _listener.OnDataChanged;
 		}
 
-		void OnDataChanged(object sender, EventArgs args)
+		void OnDataChanged()
 		{
 			dirty = true;
 			_cache.OnChanged();
+		}
+
+		readonly FileListener _listener;
+		class FileListener
+		{
+			[WeakReference]
+			MarkerSource _owner;
+			public FileListener(MarkerSource owner) { _owner = owner; }
+			public void OnDataChanged(object sender, EventArgs args)
+			{
+				var owner = _owner;
+				if (owner != null)
+					owner.OnDataChanged();
+			}
 		}
 	}
 }

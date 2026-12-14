@@ -46,11 +46,20 @@ public class FuseWebChromeClient extends WebChromeClient
 		_handler = handler;
 	}
 
+	public void dispose()
+	{
+		_handler = null;
+		onReceiveFileChooserValue(null);
+		onHideCustomView();
+	}
+
 	@Override
 	public void onProgressChanged(WebView view, int progress)
 	{
 		super.onProgressChanged(view, progress);
-		_handler.run(progress);
+		Action_int handler = _handler;
+		if (handler != null)
+			handler.run(progress);
 	}
 
 	@Override

@@ -65,6 +65,7 @@ namespace Fuse.Controls
 	*/
 	public sealed class HTML : Uno.UX.PropertyObject
 	{
+		[WeakReference]
 		internal ISourceReceiver Receiver;
 
 		[UXContent]
@@ -243,13 +244,16 @@ namespace Fuse.Controls
 
 				if (_webViewClient != null)
 				{
-					_webViewClient.ProgressChanged -= OnProgressChanged;
-					_webViewClient.PageLoaded -= OnPageLoaded;
-					_webViewClient.BeginLoading -= OnBeginLoading;
-					_webViewClient.UrlChanged -= OnPageChanged;
-					_webViewClient.URISchemeHandler -= URISchemeHandler;
-					_webViewClient.BeginDownload -= BeginDownload;
-					_webViewClient.FileDownloaded -= FileDownloaded;
+					if (_webViewClient != _fallbackClient)
+					{
+						_webViewClient.ProgressChanged -= OnProgressChanged;
+						_webViewClient.PageLoaded -= OnPageLoaded;
+						_webViewClient.BeginLoading -= OnBeginLoading;
+						_webViewClient.UrlChanged -= OnPageChanged;
+						_webViewClient.URISchemeHandler -= URISchemeHandler;
+						_webViewClient.BeginDownload -= BeginDownload;
+						_webViewClient.FileDownloaded -= FileDownloaded;
+					}
 
 					url = _webViewClient.Url;
 					source = _webViewClient.Source ?? "";
@@ -263,13 +267,16 @@ namespace Fuse.Controls
 
 				if (_webViewClient != null)
 				{
-					_webViewClient.ProgressChanged += OnProgressChanged;
-					_webViewClient.PageLoaded += OnPageLoaded;
-					_webViewClient.BeginLoading += OnBeginLoading;
-					_webViewClient.UrlChanged += OnPageChanged;
-					_webViewClient.URISchemeHandler += URISchemeHandler;
-					_webViewClient.BeginDownload += BeginDownload;
-					_webViewClient.FileDownloaded += FileDownloaded;
+					if (_webViewClient != _fallbackClient)
+					{
+						_webViewClient.ProgressChanged += OnProgressChanged;
+						_webViewClient.PageLoaded += OnPageLoaded;
+						_webViewClient.BeginLoading += OnBeginLoading;
+						_webViewClient.UrlChanged += OnPageChanged;
+						_webViewClient.URISchemeHandler += URISchemeHandler;
+						_webViewClient.BeginDownload += BeginDownload;
+						_webViewClient.FileDownloaded += FileDownloaded;
+					}
 
 					_webViewClient.BaseUrl = baseUrl;
 					_webViewClient.Source = source;
@@ -282,7 +289,8 @@ namespace Fuse.Controls
 					}
 					_webViewClient.File = file;
 
-					applyFallbackCalls(_webViewClient);
+					if (_webViewClient != _fallbackClient)
+						applyFallbackCalls(_webViewClient);
 				}
 			}
 		}

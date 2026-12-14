@@ -10,9 +10,16 @@ public class JsInterface
 		_handler = handler;
 	}
 
+	public void dispose()
+	{
+		_handler = null;
+	}
+
 	@JavascriptInterface
 	public void onResult(String result)
 	{
-		_handler.run(result);
+		Action_String handler = _handler;
+		if (handler != null)
+			handler.run(result);
 	}
 }

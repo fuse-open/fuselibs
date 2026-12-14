@@ -34,6 +34,15 @@ public class FuseWebViewClient extends WebViewClient
 		redirect = false;
 	}
 
+	public void dispose()
+	{
+		_pageLoadedAction = null;
+		_pageStartedAction = null;
+		_urlChangedAction = null;
+		_onCustomURI = null;
+		_hasUriSchemeHandler = null;
+	}
+
 	@Override
 	public boolean shouldOverrideUrlLoading(WebView view, String url)
 	{
@@ -59,14 +68,15 @@ public class FuseWebViewClient extends WebViewClient
 	}
 
 	private boolean tryInterceptUriScheme(String url){
-		boolean hasUriSchemeHandler = _hasUriSchemeHandler.run();
-		if(hasUriSchemeHandler)
+		Func hasUriSchemeHandler = _hasUriSchemeHandler;
+		Action_String onCustomURI = _onCustomURI;
+		if(hasUriSchemeHandler != null && onCustomURI != null && hasUriSchemeHandler.run())
 		{
 			for(String uri : _customURIs)
 			{
 				if(url.indexOf(uri) == 0)
 				{
-					_onCustomURI.run(url);
+					onCustomURI.run(url);
 					return true;
 				}
 			}
