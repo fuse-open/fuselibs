@@ -33,8 +33,10 @@ namespace Fuse.Controls.Native.Android
 			IsMultiline = isMultiline;
 			AddEditorActionListener(Handle);
 			_focusEvent = FocusChangedListener.AddHandler(Handle, OnNativeFocusChanged);
-			AddTextChangedListener(Handle);
+			_textWatcher = AddTextChangedListener(Handle);
 		}
+
+		Java.Object _textWatcher;
 
 		void OnNativeFocusChanged(Java.Object view, bool hasFocus)
 		{
@@ -63,11 +65,22 @@ namespace Fuse.Controls.Native.Android
 
 		public override void Dispose()
 		{
+			RemoveListeners(Handle, _textWatcher);
+			_textWatcher = null;
 			_host = null;
 			_focusEvent.Dispose();
 			_focusEvent = null;
 			base.Dispose();
 		}
+
+		[Foreign(Language.Java)]
+		static void RemoveListeners(Java.Object handle, Java.Object textWatcher)
+		@{
+			android.widget.TextView tv = (android.widget.TextView)handle;
+			tv.setOnEditorActionListener(null);
+			if (textWatcher != null)
+				tv.removeTextChangedListener((android.text.TextWatcher)textWatcher);
+		@}
 
 		void ITextEdit.FocusGained()
 		{
@@ -389,9 +402,9 @@ namespace Fuse.Controls.Native.Android
 		@}
 
 		[Foreign(Language.Java)]
-		void AddTextChangedListener(Java.Object handle)
+		Java.Object AddTextChangedListener(Java.Object handle)
 		@{
-			((android.widget.TextView)handle).addTextChangedListener(new android.text.TextWatcher() {
+			android.text.TextWatcher watcher = new android.text.TextWatcher() {
 				public void afterTextChanged(android.text.Editable e) {
 
 				}
@@ -402,7 +415,9 @@ namespace Fuse.Controls.Native.Android
 					java.lang.String str = cs.toString();
 					@{global::Fuse.Controls.Native.Android.TextInput:of(_this).OnTextChanged(string):call(str)};
 				}
-			});
+			};
+			((android.widget.TextView)handle).addTextChangedListener(watcher);
+			return watcher;
 		@}
 
 
@@ -567,9 +582,9 @@ namespace Fuse.Controls.Native.Android
 	extern(Android) internal class FocusChangedListener : IDisposable
 	{
 
-		readonly Java.Object _listener;
+		Java.Object _listener;
 		readonly Java.Object _view;
-		readonly Action<Java.Object, bool> _callback;
+		Action<Java.Object, bool> _callback;
 
 		FocusChangedListener(
 			Java.Object view,
@@ -583,7 +598,9 @@ namespace Fuse.Controls.Native.Android
 
 		void OnFocusChange(bool hasFocus)
 		{
-			_callback(_view, hasFocus);
+			var callback = _callback;
+			if (callback != null)
+				callback(_view, hasFocus);
 		}
 
 		public static IDisposable AddHandler(
@@ -596,6 +613,8 @@ namespace Fuse.Controls.Native.Android
 		public void Dispose()
 		{
 			ClearListener(_view);
+			_listener = null;
+			_callback = null;
 		}
 
 		[Foreign(Language.Java)]

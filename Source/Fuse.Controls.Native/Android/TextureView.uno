@@ -11,6 +11,19 @@ namespace Fuse.Controls.Native.Android
 			InstallSurfaceListener(GraphicsViewHandle);
 		}
 
+		public override void Dispose()
+		{
+			DestroySurface();
+			RemoveSurfaceListener(GraphicsViewHandle);
+			base.Dispose();
+		}
+
+		[Foreign(Language.Java)]
+		static void RemoveSurfaceListener(Java.Object handle)
+		@{
+			((android.view.TextureView)handle).setSurfaceTextureListener(null);
+		@}
+
 		void OnSurfaceTextureAvailable(Java.Object surface)
 		{
 			SetSurface(surface);

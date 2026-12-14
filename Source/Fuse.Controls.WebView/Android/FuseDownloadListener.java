@@ -16,11 +16,13 @@ import com.foreign.Uno.Action_String_String;
 import com.foreign.Uno.Action_String;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.util.ArrayList;
 
 public class FuseDownloadListener implements DownloadListener
 {
 	Action_String _beginDownload;
 	Action_String_String _fileDownloaded;
+	final ArrayList<BroadcastReceiver> _receivers = new ArrayList<BroadcastReceiver>();
 
 	public FuseDownloadListener(Action_String beginDownload, Action_String_String fileDownloaded)
 	{
@@ -51,17 +53,44 @@ public class FuseDownloadListener implements DownloadListener
 		request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
 		request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
 		DownloadManager dm = (DownloadManager) com.fuse.Activity.getRootActivity().getSystemService(Context.DOWNLOAD_SERVICE);
-		dm.enqueue(request);
-		com.fuse.Activity.getRootActivity().getApplicationContext().registerReceiver(new BroadcastReceiver() {
+		final long downloadId = dm.enqueue(request);
+		final Context appContext = com.fuse.Activity.getRootActivity().getApplicationContext();
+		BroadcastReceiver receiver = new BroadcastReceiver() {
 			@Override
 			public void onReceive(Context context, Intent intent) {
-				if (_fileDownloaded != null)
-					_fileDownloaded.run(url, filename);
+				if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != downloadId)
+					return;
+				unregister(appContext, this);
+				Action_String_String fileDownloaded = _fileDownloaded;
+				if (fileDownloaded != null)
+					fileDownloaded.run(url, filename);
 			}
-		}, new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+		};
+		IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+		if (android.os.Build.VERSION.SDK_INT >= 33)
+			appContext.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+		else
+			appContext.registerReceiver(receiver, filter);
+		_receivers.add(receiver);
 
 		if (_beginDownload != null)
 			_beginDownload.run(url);
+	}
+
+	void unregister(Context context, BroadcastReceiver receiver)
+	{
+		if (_receivers.remove(receiver))
+			context.unregisterReceiver(receiver);
+	}
+
+	public void dispose()
+	{
+		_beginDownload = null;
+		_fileDownloaded = null;
+		Context appContext = com.fuse.Activity.getRootActivity().getApplicationContext();
+		for (BroadcastReceiver receiver : _receivers)
+			appContext.unregisterReceiver(receiver);
+		_receivers.clear();
 	}
 
 	private void checkDownloadPermission() {

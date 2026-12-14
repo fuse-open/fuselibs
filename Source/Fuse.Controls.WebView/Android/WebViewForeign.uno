@@ -28,11 +28,37 @@ namespace Fuse.Android.Controls.WebViewUtils
 		@}
 
 		[Foreign(Language.Java)]
-		public extern (Android) static void AddJavascriptInterface(this Java.Object handle, string name, Action<string> resultHandler)
+		public extern (Android) static Java.Object AddJavascriptInterface(this Java.Object handle, string name, Action<string> resultHandler)
 		@{
 			WebView wv = (WebView)handle;
 			JsInterface jsi = new JsInterface(resultHandler);
 			wv.addJavascriptInterface(jsi, name);
+			return jsi;
+		@}
+
+		[Foreign(Language.Java)]
+		public extern (Android) static void RemoveJavascriptInterface(this Java.Object handle, string name, Java.Object jsInterface)
+		@{
+			((JsInterface)jsInterface).dispose();
+			((WebView)handle).removeJavascriptInterface(name);
+		@}
+
+		[Foreign(Language.Java)]
+		public extern (Android) static void Destroy(Java.Object handle, Java.Object webViewClient, Java.Object webChromeClient, Java.Object downloadListener)
+		@{
+			WebView wv = (WebView)handle;
+			if (webViewClient != null)
+				((FuseWebViewClient)webViewClient).dispose();
+			if (webChromeClient != null)
+				((FuseWebChromeClient)webChromeClient).dispose();
+			if (downloadListener != null)
+				((FuseDownloadListener)downloadListener).dispose();
+			wv.stopLoading();
+			wv.setWebViewClient(new android.webkit.WebViewClient());
+			wv.setWebChromeClient(null);
+			wv.setDownloadListener(null);
+			wv.setOnTouchListener(null);
+			wv.destroy();
 		@}
 
 		[Foreign(Language.Java)]

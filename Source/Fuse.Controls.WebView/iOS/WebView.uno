@@ -162,7 +162,7 @@ namespace Fuse.iOS.Controls
 		public event ValueChangedHandler<double> ProgressChanged;
 		Fuse.Controls.WebView _webViewHost;
 		readonly ObjC.Object Handle;
-		readonly ObjC.Object NavigationDelegate;
+		ObjC.Object _navigationDelegate;
 
 		public static WebView Create(Fuse.Controls.WebView webViewHost, string[] schemes)
 		{
@@ -174,16 +174,28 @@ namespace Fuse.iOS.Controls
 		{
 			_webViewHost = webViewHost;
 			Handle = wvHandle;
-			NavigationDelegate = NavDelegate.Create(OnBeginNavigation, OnFinishNavigation, OnURLChanged, OnCustomURI, schemes, HasURISchemeHandler);
-			WKWebViewHelpers.SetNavigationDelegate(Handle, NavigationDelegate);
+			_navigationDelegate = NavDelegate.Create(OnBeginNavigation, OnFinishNavigation, OnURLChanged, OnCustomURI, schemes, HasURISchemeHandler);
+			WKWebViewHelpers.SetNavigationDelegate(Handle, _navigationDelegate);
 			Fuse.Platform.AppEvents.LowMemoryWarning += OnLowMemory;
 			_webViewHost.WebViewClient = this;
 		}
 
 		public override void Dispose()
 		{
-			_webViewHost.WebViewClient = null;
-			_webViewHost = null;
+			Fuse.Platform.AppEvents.LowMemoryWarning -= OnLowMemory;
+			StopProgressUpdate();
+
+			if (_navigationDelegate != null)
+			{
+				WKWebViewHelpers.SetNavigationDelegate(Handle, null);
+				_navigationDelegate = null;
+			}
+
+			if (_webViewHost != null)
+			{
+				_webViewHost.WebViewClient = null;
+				_webViewHost = null;
+			}
 			base.Dispose();
 		}
 
@@ -191,15 +203,6 @@ namespace Fuse.iOS.Controls
 		{
 			add { throw new NotImplementedException(); }
 			remove { throw new NotImplementedException(); }
-		}
-
-		~WebView()
-		{
-			if (Handle != null)
-				Fuse.Platform.AppEvents.LowMemoryWarning -= OnLowMemory;
-			if(_isUpdating)
-				_isUpdating = false;
-				UpdateManager.RemoveAction(OnUpdate);
 		}
 
 		void OnLowMemory()
@@ -245,17 +248,26 @@ namespace Fuse.iOS.Controls
 		void StartProgressUpdate()
 		{
 			if (!_isUpdating)
+			{
+				_isUpdating = true;
 				UpdateManager.AddAction(OnUpdate);
+			}
+		}
+
+		void StopProgressUpdate()
+		{
+			if (_isUpdating)
+			{
+				_isUpdating = false;
+				UpdateManager.RemoveAction(OnUpdate);
+			}
 		}
 
 		void OnUpdate()
 		{
 			OnProgressChanged();
 			if (!Loading)
-			{
-				_isUpdating = false;
-				UpdateManager.RemoveAction(OnUpdate);
-			}
+				StopProgressUpdate();
 		}
 
 		public void Eval(string js)

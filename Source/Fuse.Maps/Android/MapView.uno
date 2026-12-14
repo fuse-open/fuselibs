@@ -57,6 +57,8 @@ namespace Fuse.Maps.Android
 		{
 			SemanticControl.MapViewClient = null;
 			IsReady = false;
+			_markerGraphicsCache.Dispose();
+			OnReady = null;
 			if (_mapView!=null)
 				ForeignHelpers.Destroy(_mapView);
 			_mapView = null;
@@ -129,7 +131,8 @@ namespace Fuse.Maps.Android
 			ConfigGestures();
 			UpdateMarkers();
 			UpdateOverlays();
-			OnReady();
+			if (OnReady != null)
+				OnReady();
 		}
 
 		MapStyle _mapStyleInternal;

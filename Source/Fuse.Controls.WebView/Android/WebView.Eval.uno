@@ -31,20 +31,34 @@ namespace Fuse.Android.Controls.WebViewUtils
 		}
 	}
 
-	extern (Android) sealed public class JSEvalRequestManager
+	extern (Android) sealed public class JSEvalRequestManager : IDisposable
 	{
 		List<EvaluateJsCommand> _evaluateRequests = new List<EvaluateJsCommand>();
 		EvaluateJsCommand _currentRequest;
 		Java.Object _webViewHandle;
+		Java.Object _jsInterface;
 		string _interfaceName;
 		public JSEvalRequestManager(Java.Object webViewHandle)
 		{
 			_webViewHandle = webViewHandle;
-			_webViewHandle.AddJavascriptInterface(_interfaceName = "FuseJSInterface", OnJsResult);
+			_jsInterface = _webViewHandle.AddJavascriptInterface(_interfaceName = "FuseJSInterface", OnJsResult);
+		}
+
+		public void Dispose()
+		{
+			if (_jsInterface != null)
+			{
+				_webViewHandle.RemoveJavascriptInterface(_interfaceName, _jsInterface);
+				_jsInterface = null;
+			}
+			_evaluateRequests.Clear();
+			_currentRequest = null;
 		}
 
 		public void EvaluateJs(string js, Action<string> handler)
 		{
+			if (_jsInterface == null)
+				return;
 			var cmd = new EvaluateJsCommand(js, handler);
 			_evaluateRequests.Add(cmd);
 			if(_evaluateRequests.Count==1)
@@ -65,6 +79,8 @@ namespace Fuse.Android.Controls.WebViewUtils
 
 		void OnJsResult(string result)
 		{
+			if (_currentRequest == null)
+				return;
 			_currentRequest.HandleResult(result);
 			_currentRequest = null;
 			NextRequest();
