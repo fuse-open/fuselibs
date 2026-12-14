@@ -31,6 +31,8 @@ namespace Experimental.Http
 			var request = LoaderConst.Handler.CreateRequest(Method, Uri, Fuse.UpdateManager.Dispatcher);
 			request.Error += OnError;
 			request.Done += OnLoaded;
+			request.Timeout += OnTimeout;
+			request.Aborted += OnAborted;
 			request.SetResponseType( HttpResponseType.ByteArray );
 			request.EnableCache(cacheResponse);
 			request.SendAsync();
@@ -49,7 +51,15 @@ namespace Experimental.Http
 			//_header.ReasonPhrase = resp.ReasonPhrase;
 
 			_header.Headers = ExtractHeaders(resp.GetResponseHeaders());
-			Callback(Header, resp.GetResponseContentByteArray());
+			var data = resp.GetResponseContentByteArray();
+			try
+			{
+				Callback(Header, data);
+			}
+			finally
+			{
+				resp.Dispose();
+			}
 		}
 
 		Dictionary<string, string> ExtractHeaders(string headers)
@@ -69,7 +79,20 @@ namespace Experimental.Http
 
 		public void OnError(HttpMessageHandlerRequest msg, string reason )
 		{
+			msg.Dispose();
 			ErrorCallback(reason);
+		}
+
+		public void OnTimeout(HttpMessageHandlerRequest msg)
+		{
+			msg.Dispose();
+			ErrorCallback("The request timed out");
+		}
+
+		public void OnAborted(HttpMessageHandlerRequest msg)
+		{
+			msg.Dispose();
+			ErrorCallback("The request was aborted");
 		}
 	}
 }

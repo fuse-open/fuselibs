@@ -220,6 +220,11 @@ namespace Fuse.Internal
 				_source.Unpin();
 				_sourcePinned = false;
 			}
+			if (_nativeUse)
+			{
+				_source.RemoveNativeUse();
+				_nativeUse = false;
+			}
 			_source = null;
 		}
 
@@ -278,6 +283,30 @@ namespace Fuse.Internal
 				else
 					_source.Unpin();
 				_sourcePinned = on;
+			}
+
+			bool native = _isRooted && DrawsNatively;
+			if (native != _nativeUse)
+			{
+				if (native)
+					_source.AddNativeUse();
+				else
+					_source.RemoveNativeUse();
+				_nativeUse = native;
+			}
+		}
+
+		bool _nativeUse;
+		bool _drawsNatively;
+		public bool DrawsNatively
+		{
+			get { return _drawsNatively; }
+			set
+			{
+				if (_drawsNatively == value)
+					return;
+				_drawsNatively = value;
+				CheckPinning();
 			}
 		}
 

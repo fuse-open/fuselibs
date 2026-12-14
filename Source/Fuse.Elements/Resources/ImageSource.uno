@@ -85,31 +85,65 @@ namespace Fuse.Resources
 	*/
 	public abstract class ImageSource : PropertyObject
 	{
-		public event EventHandler Changed;
+		EventHandler _changed;
+		public event EventHandler Changed
+		{
+			add
+			{
+				var had = HasListeners;
+				_changed += value;
+				if (!had)
+					OnListenersChanged();
+			}
+			remove
+			{
+				_changed -= value;
+				if (!HasListeners)
+					OnListenersChanged();
+			}
+		}
 		protected void OnChanged()
 		{
 			//the message is deferred since some sources are lazy-loading on request and would
 			//otherwise cause a layout invalidation during layout.
 			//mortoray: it feels wrong to have this here, that somehow this is layout's problem, not ImageSource's
-			if (Changed != null)
+			if (_changed != null)
 				UpdateManager.AddDeferredAction( new ImageSourceChangedArgs(this).Post );
 		}
 		internal void ProxyChanged(object s, EventArgs a)
 		{
-			if (Changed != null)
-				Changed( s, a );
+			var handler = _changed;
+			if (handler != null)
+				handler( s, a );
 		}
 		internal void FireChanged(ImageSourceChangedArgs args)
 		{
-			if (Changed != null)
-				Changed(this, args);
+			var handler = _changed;
+			if (handler != null)
+				handler(this, args);
 		}
 
-		public event ImageSourceErrorHandler Error;
+		ImageSourceErrorHandler _error;
+		public event ImageSourceErrorHandler Error
+		{
+			add
+			{
+				var had = HasListeners;
+				_error += value;
+				if (!had)
+					OnListenersChanged();
+			}
+			remove
+			{
+				_error -= value;
+				if (!HasListeners)
+					OnListenersChanged();
+			}
+		}
 		protected void OnError( String msg, Exception e = null )
 		{
 			Fuse.Diagnostics.UnknownException( "ImageSource error: '"+msg+"'", e, this );
-			if (Error != null)
+			if (_error != null)
 			{
 				var sa = new ImageSourceErrorArgs(this);
 				sa.Reason = msg;
@@ -119,14 +153,22 @@ namespace Fuse.Resources
 		}
 		internal void ProxyError(object s, ImageSourceErrorArgs a)
 		{
-			if (Error != null)
-				Error(s, a);
+			var handler = _error;
+			if (handler != null)
+				handler(s, a);
 		}
 		internal void FireError(ImageSourceErrorArgs args)
 		{
-			if (Error != null)
-				Error(this, args);
+			var handler = _error;
+			if (handler != null)
+				handler(this, args);
 		}
+
+		internal bool HasListeners
+		{
+			get { return _changed != null || _error != null; }
+		}
+		internal virtual void OnListenersChanged() { }
 
 		int _pinCount;
 		public void Pin()
@@ -146,6 +188,25 @@ namespace Fuse.Resources
 			get { return _pinCount > 0; }
 		}
 		protected virtual void OnPinChanged() { }
+
+		int _nativeUseCount;
+		internal void AddNativeUse()
+		{
+			_nativeUseCount++;
+			if (_nativeUseCount == 1)
+				OnNativeUseChanged();
+		}
+		internal void RemoveNativeUse()
+		{
+			_nativeUseCount--;
+			if (_nativeUseCount == 0)
+				OnNativeUseChanged();
+		}
+		internal bool HasNativeUse
+		{
+			get { return _nativeUseCount > 0; }
+		}
+		internal virtual void OnNativeUseChanged() { }
 
 		public abstract ImageOrientation Orientation { get; }
 		public abstract float2 Size { get; }

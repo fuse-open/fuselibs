@@ -73,6 +73,8 @@ namespace Fuse.Resources
 		/** Specifies a hint for how the image should be managed in memory. See @MemoryPolicy. */
 		public MemoryPolicy Policy { get { return _proxy.Policy; } set { _proxy.Policy = value; } }
 		protected override void OnPinChanged() {  _proxy.OnPinChanged(); }
+		internal override void OnNativeUseChanged() { _proxy.OnNativeUseChanged(); }
+		internal override void OnListenersChanged() { _proxy.OnListenersChanged(); }
 
 		public override ImageOrientation Orientation { get { return _proxy.Orientation; } }
 		public override float2 Size { get { return _proxy.Size; } }
@@ -167,8 +169,7 @@ namespace Fuse.Resources
 				_loading = true;
 				if (IsFileCacheExist(out _filenameBase, out _contentType) && _diskCache && _diskCachePolicy == CachePolicy.AlwaysUseLocalCache)
 				{
-					var imageBackgroundLoad = new ImageBackgroundLoad(setupFilename(), null, _diskCache, _targetSize, SuccessCallback, FailureCallback);
-					imageBackgroundLoad.Dispatch();
+					Decode(null);
 				}
 				else
 				{
@@ -182,12 +183,11 @@ namespace Fuse.Resources
 			}
 		}
 
-		void SuccessCallback(texture2D texture, byte[] bytes, ImageOrientation orientation)
+		void SuccessCallback(texture2D texture, byte[] bytes, int2 pixelSize, ImageOrientation orientation)
 		{
 			_loading = false;
 			_orientation = orientation;
-			SetTexture(texture);
-			SetBytes(bytes);
+			SetImage(setupFilename(), bytes, texture, pixelSize);
 		}
 
 		void FailureCallback(Exception e)
@@ -217,7 +217,13 @@ namespace Fuse.Resources
 			else
 				_contentType = ct;
 
+			Decode(data);
+		}
+
+		void Decode(byte[] data)
+		{
 			var imageBackgroundLoad = new ImageBackgroundLoad(setupFilename(), data, _diskCache, _targetSize, SuccessCallback, FailureCallback);
+			imageBackgroundLoad.MakeTexture = NeedsTexture;
 			imageBackgroundLoad.Dispatch();
 		}
 
@@ -242,8 +248,7 @@ namespace Fuse.Resources
 		{
 			if (_contentType != "") // file cache exists
 			{
-				var imageBackgroundLoad = new ImageBackgroundLoad(setupFilename(), null, _diskCache, _targetSize, SuccessCallback, FailureCallback);
-				imageBackgroundLoad.Dispatch();
+				Decode(null);
 			}
 			else
 				Fail("Loading image from '" + Url + "' failed: " + reason);

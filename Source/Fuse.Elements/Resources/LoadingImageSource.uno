@@ -2,9 +2,12 @@ using Uno;
 using Uno.Graphics;
 using Uno.Collections;
 using Uno.UX;
+using Uno.Graphics.Utils;
+using Uno.Compiler.ExportTargetInterop;
 
 namespace Fuse.Resources
 {
+	[extern(ANDROID) Require("source.include", "uDroid/GLHelper.h")]
 	abstract class LoadingImageSource : ImageSource, IMemoryResource
 	{
 		protected enum CleanupReason
@@ -46,14 +49,26 @@ namespace Fuse.Resources
 		int2 _textureSize;
 		protected bool _loading;
 		protected bool _failed;
+		bool _ready;
+		string _name;
+		bool _textureWanted;
 
 		internal new bool TestIsClean
 		{
-			get { return _texture == null && !_loading; }
+			get { return !_ready && !_loading; }
+		}
+
+		protected bool NeedsTexture
+		{
+			get { return _textureWanted || !HasNativeUse; }
 		}
 
 		public override texture2D GetTexture()
 		{
+			_textureWanted = true;
+			if (_texture == null && _ready)
+				DecodeTexture();
+
 			if (_texture != null)
 			{
 				MarkUsed();
@@ -62,6 +77,38 @@ namespace Fuse.Resources
 
 			Load();
 			return _texture;
+		}
+
+		void DecodeTexture()
+		{
+			try
+			{
+				MakeContextCurrent();
+				_texture = TextureLoader.Load2D(_name, _bytes);
+			}
+			catch (Exception e)
+			{
+				Cleanup(CleanupReason.Failed);
+				OnError("Loading image texture failed. " + e.Message, e);
+			}
+		}
+
+		protected static void MakeContextCurrent()
+		{
+			if defined(Android)
+			{
+				if (UpdateManager.CurrentStage != UpdateStage.Draw)
+				@{
+					try
+					{
+						GLHelper::SwapBackToBackgroundSurface();
+					}
+					catch (const uBase::Exception &e)
+					{
+						U_THROW(@{Uno.Exception(string):new(uString::Utf8(e.what()))});
+					}
+				@}
+			}
 		}
 
 		public override byte[] GetBytes()
@@ -108,6 +155,7 @@ namespace Fuse.Resources
 				_bytes = null;
 			}
 			_textureSize = int2(0);
+			_ready = false;
 			_loading = false;
 			_failed = reason == CleanupReason.Failed;
 
@@ -121,12 +169,15 @@ namespace Fuse.Resources
 				OnChanged();
 		}
 
-		protected bool IsLoaded { get { return _texture != null; } }
+		protected bool IsLoaded { get { return _ready; } }
 
-		protected void SetTexture( texture2D texture )
+		protected void SetImage( string name, byte[] bytes, texture2D texture, int2 pixelSize )
 		{
+			_name = name;
+			_bytes = bytes;
 			_texture = texture;
-			_textureSize = texture.Size;
+			_textureSize = texture != null ? texture.Size : pixelSize;
+			_ready = true;
 
 			if (!_inDisposal)
 			{
@@ -137,16 +188,11 @@ namespace Fuse.Resources
 			OnChanged();
 		}
 
-		protected void SetBytes( byte[] bytes )
-		{
-			_bytes = bytes;
-		}
-
 		public override ImageSourceState State
 		{
 			get
 			{
-				if (_texture != null)
+				if (_ready)
 					return ImageSourceState.Ready;
 				if (_failed)
 					return ImageSourceState.Failed;
@@ -176,7 +222,7 @@ namespace Fuse.Resources
 			get
 			{
 				//must trigger load on Size request, since 0-layout size may result in GetTexture never being called
-				if (_texture == null)
+				if (!_ready)
 					Load();
 				MarkUsed();
 				return _textureSize;

@@ -3,9 +3,9 @@ using Fuse.Resources.Exif;
 
 namespace Fuse.Resources
 {
-	//TODO: this should actually disconnect the events when the caller disconnects, otherwise it creates a loop on the backend cache object
 	sealed class ProxyImageSource
 	{
+		[WeakReference]
 		ImageSource _outer;
 		public ProxyImageSource( ImageSource outer )
 		{
@@ -24,6 +24,17 @@ namespace Fuse.Resources
 				_impl.Pin();
 			else
 				_impl.Unpin();
+		}
+
+		public void OnNativeUseChanged()
+		{
+			if (_impl == null)
+				return;
+
+			if (_outer.HasNativeUse)
+				_impl.AddNativeUse();
+			else
+				_impl.RemoveNativeUse();
 		}
 
 		bool _isDefaultPolicy = true;
@@ -141,35 +152,86 @@ namespace Fuse.Resources
 			{
 				if (_outer.IsPinned)
 					_impl.Unpin();
-				_impl.Changed -= ProxyOnChanged;
-				_impl.Error -= ProxyOnError;
+				if (_outer.HasNativeUse)
+					_impl.RemoveNativeUse();
+				SetListen(false);
 				_impl = null;
 			}
 		}
 
+		bool _listening;
+		void SetListen(bool on)
+		{
+			if (on == _listening)
+				return;
+
+			_listening = on;
+			if (on)
+			{
+				_impl.Changed += ProxyOnChanged;
+				_impl.Error += ProxyOnError;
+			}
+			else
+			{
+				_impl.Changed -= ProxyOnChanged;
+				_impl.Error -= ProxyOnError;
+			}
+		}
+
+		public void OnListenersChanged()
+		{
+			if (_impl == null)
+				return;
+
+			var was = _listening;
+			SetListen(_outer.HasListeners);
+			if (_listening && !was && _impl.State != _forwardedState)
+				UpdateManager.AddDeferredAction(PostChanged);
+		}
+
+		ImageSourceState _forwardedState;
+
+		void Forward(EventArgs a)
+		{
+			var outer = _outer;
+			if (outer == null || _impl == null)
+				return;
+			_forwardedState = _impl.State;
+			outer.ProxyChanged(this, a);
+		}
+
+		void PostChanged()
+		{
+			if (_impl != null && _listening && _impl.State != _forwardedState)
+				Forward(new EventArgs());
+		}
+
 		void ProxyOnChanged(object s, EventArgs a)
 		{
-			_outer.ProxyChanged( this, a );
+			Forward(a);
 		}
 
 		void ProxyOnError(object s, ImageSourceErrorArgs a)
 		{
-			_outer.ProxyError( this, a );
+			var outer = _outer;
+			if (outer != null)
+				outer.ProxyError( this, a );
 		}
 
 		public void Attach( ImageSource impl )
 		{
 			_impl = impl;
-			_impl.Changed += ProxyOnChanged;
-			_impl.Error += ProxyOnError;
+			SetListen(_outer.HasListeners);
 			if (_outer.IsPinned)
 				_impl.Pin();
+			if (_outer.HasNativeUse)
+				_impl.AddNativeUse();
 
 			var loading = impl as LoadingImageSource;
 			if (loading != null)
 				loading.Policy = _policy;
 
-			_outer.ProxyChanged( this, new EventArgs() );
+			Forward(new EventArgs());
 		}
 	}
 

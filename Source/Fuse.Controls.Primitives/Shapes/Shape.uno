@@ -132,6 +132,10 @@ namespace Fuse.Controls
 				return;
 			}
 
+			var imageFill = f as ImageFill;
+			if (imageFill != null && _fillsDrawNatively)
+				imageFill.AddNativeUse();
+
 			f.Pin();
 			AddDrawCost(1);
 
@@ -158,6 +162,10 @@ namespace Fuse.Controls
 			f.Unpin();
 			RemoveDrawCost(1);
 
+			var imageFill = f as ImageFill;
+			if (imageFill != null && _fillsDrawNatively)
+				imageFill.RemoveNativeUse();
+
 			if (f is DynamicBrush)
 			{
 				((DynamicBrush)f).RemovePropertyListener(this);
@@ -179,6 +187,8 @@ namespace Fuse.Controls
 			if (sender is Brush) InvalidateVisual();
 			else if (sender is Stroke)
 			{
+				if (property == _strokeBrushName)
+					MarkNativeStrokeFill((Stroke)sender);
 				InvalidateVisual();
 				if (property == _widthName || property == _offsetName)
 					InvalidateRenderBounds();
@@ -296,6 +306,7 @@ namespace Fuse.Controls
 				return;
 			}
 
+			MarkNativeStrokeFill(s);
 			s.Pin();
 			AddDrawCost(1);
 			s.AddPropertyListener(this);
@@ -315,6 +326,7 @@ namespace Fuse.Controls
 			s.Unpin();
 			RemoveDrawCost(1);
 			s.RemovePropertyListener(this);
+			UnmarkNativeStrokeFill(s);
 
 			InvalidateRenderBounds();
 			UpdateNativeShape();
@@ -341,9 +353,50 @@ namespace Fuse.Controls
 		//internal and not protected since DrawObjectWatcher is an internal class
 		internal DrawObjectWatcher Watcher { get { return _watcher; } }
 
+		bool _fillsDrawNatively;
+
+		Dictionary<Stroke, ImageFill> _nativeStrokeFills;
+		static Selector _strokeBrushName = "Brush";
+
+		void MarkNativeStrokeFill(Stroke s)
+		{
+			if (!_fillsDrawNatively)
+				return;
+
+			ImageFill marked = null;
+			if (_nativeStrokeFills != null)
+				_nativeStrokeFills.TryGetValue(s, out marked);
+			var imageFill = s.Brush as ImageFill;
+			if (imageFill == marked)
+				return;
+
+			if (imageFill != null)
+			{
+				imageFill.AddNativeUse();
+				if (_nativeStrokeFills == null)
+					_nativeStrokeFills = new Dictionary<Stroke, ImageFill>();
+				_nativeStrokeFills[s] = imageFill;
+			}
+			else
+				_nativeStrokeFills.Remove(s);
+
+			if (marked != null)
+				marked.RemoveNativeUse();
+		}
+
+		void UnmarkNativeStrokeFill(Stroke s)
+		{
+			ImageFill marked = null;
+			if (_nativeStrokeFills == null || !_nativeStrokeFills.TryGetValue(s, out marked))
+				return;
+			_nativeStrokeFills.Remove(s);
+			marked.RemoveNativeUse();
+		}
+
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			_fillsDrawNatively = VisualContext == VisualContext.Native;
 			if (_strokes != null)
 			{
 				for (int i=0; i < _strokes.Count; ++i)
