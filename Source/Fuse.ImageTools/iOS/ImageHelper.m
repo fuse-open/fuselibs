@@ -179,7 +179,9 @@
 {
 	@try
 	{
-		UIImage* newImage = [UIImage imageWithCGImage:CGImageCreateWithImageInRect([[UIImage imageWithContentsOfFile:path] CGImage], rect)];
+		CGImageRef cropped = CGImageCreateWithImageInRect([[UIImage imageWithContentsOfFile:path] CGImage], rect);
+		UIImage* newImage = [UIImage imageWithCGImage:cropped];
+		CGImageRelease(cropped);
 		if(!inPlace)
 			path = [self createImagePath:YES];
 

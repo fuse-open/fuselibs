@@ -23,6 +23,7 @@ namespace Fuse.Controls.Native.iOS
 					((MultiDensityImageSource)ImageSource).ActiveChanged -= OnMultiDensityImageSourceActiveChanged;
 
 				_imageSource = value;
+				Follow(null);
 				if (value == null)
 					return;
 
@@ -133,11 +134,14 @@ namespace Fuse.Controls.Native.iOS
 			[[view layer] setAnchorPoint: { 0.0f, 0.0f }];
 		@}
 
+		bool _isDisposed;
 		public override void Dispose()
 		{
+			_isDisposed = true;
+			Follow(null);
+			ImageHandle = null;
 			_uiImageView = null;
 			_uiClipView = null;
-			ImageHandle = null;
 			if (ImageSource != null && ImageSource is MultiDensityImageSource)
 			{
 				((MultiDensityImageSource)ImageSource).ActiveChanged -= OnMultiDensityImageSourceActiveChanged;
@@ -156,6 +160,7 @@ namespace Fuse.Controls.Native.iOS
 					ClearImage(_uiImageView);
 					_imageHandle.Dispose();
 					_imageHandle = null;
+					_uiImageHandle = null;
 				}
 
 				_imageHandle = value;
@@ -177,12 +182,43 @@ namespace Fuse.Controls.Native.iOS
 		void UpdateImage(HttpImageSource http)
 		{
 			if (_isLoad)
-				ImageLoader.Load(http).Then(OnImageLoaded, OnImageLoadFailed);
+				Follow(http);
 		}
 
-		void OnImageLoaded(ImageHandle handle)
+		HttpImageSource _http;
+		void Follow(HttpImageSource http)
 		{
-			ImageHandle = handle;
+			if (_http == http)
+				return;
+			if (_http != null)
+				_http.Changed -= OnHttpChanged;
+			_http = http;
+			if (_http != null)
+			{
+				_http.Changed += OnHttpChanged;
+				OnHttpChanged(_http, EventArgs.Empty);
+			}
+		}
+
+		void OnHttpChanged(object sender, EventArgs args)
+		{
+			if (_isDisposed || _http == null)
+				return;
+			var state = _http.State;
+			if (state == ImageSourceState.Failed)
+				ImageHandle = null;
+			else if (state == ImageSourceState.Ready && !Shows(_http.Url))
+			{
+				var bytes = _http.GetBytes();
+				if (bytes != null)
+					ImageHandle = ImageLoader.Load(_http.Url, bytes);
+			}
+		}
+
+		bool Shows(string url)
+		{
+			var shown = _imageHandle as ImageHandle;
+			return shown != null && shown.Name == url;
 		}
 
 		void UpdateImage(MultiDensityImageSource multi)
@@ -199,10 +235,6 @@ namespace Fuse.Controls.Native.iOS
 			}
 		}
 
-		void OnImageLoadFailed(Exception e)
-		{
-			ImageHandle = null;
-		}
 
 		float2 _origin;
 		float2 _scale = float2(1.0f);

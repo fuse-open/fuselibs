@@ -42,8 +42,30 @@ namespace Fuse.Drawing
 			//trigger loading now, rather than waiting for Draw. This ensures the Busy status gets
 			//set correctly, and resolves. Something might be waiting for it to be ready before
 			//attempting to draw
-			if (_container.IsRooted && IsLoaded)
+			if (!_container.IsRooted || !IsLoaded)
+				return;
+
+			if (_container.DrawsNatively)
+			{
+				if (_container.Source != null)
+					_container.Source.GetBytes();
+			}
+			else
 				_container.GetTexture();
+		}
+
+		int _nativeUseCount;
+		internal void AddNativeUse()
+		{
+			_nativeUseCount++;
+			if (_nativeUseCount == 1)
+				_container.DrawsNatively = true;
+		}
+		internal void RemoveNativeUse()
+		{
+			_nativeUseCount--;
+			if (_nativeUseCount == 0)
+				_container.DrawsNatively = false;
 		}
 
 		protected override void OnUnpinned()

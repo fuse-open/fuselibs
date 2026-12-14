@@ -14,5 +14,28 @@ namespace Fuse.Resources
 		{
 			return File.OpenRead(Name);
 		}
+
+		public override byte[] ReadAllBytes()
+		{
+			using (var stream = OpenRead())
+			{
+				var result = new byte[(int)stream.Length];
+				int read = 0;
+				while (read < result.Length)
+				{
+					var n = stream.Read(result, read, result.Length - read);
+					if (n <= 0)
+						throw new IOException("Unexpected end of file: " + Name);
+					read += n;
+				}
+				return result;
+			}
+		}
+
+		public override string ReadAllText()
+		{
+			using (var stream = OpenRead())
+				return new StreamReader(stream).ReadToEnd();
+		}
 	}
 }

@@ -66,9 +66,6 @@ namespace Fuse.Controls.Native
 		static Dictionary<string, ImageHandle> _imageHandleCache =
 			new Dictionary<string, ImageHandle>();
 
-		static Dictionary<string, ImageHandlePromise> _pendingeImages =
-			new Dictionary<string, ImageHandlePromise>();
-
 		public static ImageHandle Load(FileSource fileSource)
 		{
 			ImageHandle handle = null;
@@ -124,161 +121,42 @@ namespace Fuse.Controls.Native
 			return handle;
 		}
 
-		public static Future<ImageHandle> Load(HttpImageSource http)
+		public static ImageHandle Load(string key, byte[] bytes)
 		{
-			ImageHandlePromise pending = null;
-			if (_imageHandleCache.ContainsKey(http.Url))
-			{
-				var h = _imageHandleCache[http.Url];
-				h.Pin();
-				return new Promise<ImageHandle>(h);
-			}
-			else if (_pendingeImages.TryGetValue(http.Url, out pending))
-			{
-				return new PendingPromise(pending);
-			}
-			else
-			{
-				return new ImageHandlePromise(http.Url);
-			}
-		}
-
-		class PendingPromise : Promise<ImageHandle>
-		{
-			readonly Future<ImageHandle> _future;
-
-			public PendingPromise(Future<ImageHandle> future)
-			{
-				_future = future;
-				_future.Then(OnResolve);
-			}
-
-			void OnResolve(ImageHandle handle)
+			ImageHandle handle = null;
+			if (_imageHandleCache.TryGetValue(key, out handle))
 			{
 				handle.Pin();
-				Resolve(handle);
+				return handle;
 			}
 
-			public override void Dispose()
-			{
-				base.Dispose();
-				_future.Dispose();
-			}
+			object image = null;
+			if defined(Android)
+				image = Decode(bytes);
+			else if defined(iOS)
+				image = Decode(extern<IntPtr>(bytes) "$0");
+			if (image == null)
+				return null;
+
+			handle = new ImageHandle(key, image);
+			_imageHandleCache.Add(key, handle);
+			return handle;
 		}
 
-		extern(iOS) class ImageHandlePromise : Promise<ImageHandle>
-		{
+		[Foreign(Language.Java)]
+		extern(Android) static Java.Object Decode(byte[] data)
+		@{
+			byte[] bytes = ((com.uno.ByteArray)data).copyArray();
+			return android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+		@}
 
-			readonly string _url;
-			readonly List<Future<ObjC.Object>> _dispose = new List<Future<ObjC.Object>>();
-
-			public ImageHandlePromise(string url) : base(UpdateManager.Dispatcher)
-			{
-				ImageLoader._pendingeImages.Add(url, this);
-				_url = url;
-				var download = Promise<ObjC.Object>.Run(UpdateManager.Dispatcher, Download);
-				var then = download.Then(OnDone);
-				_dispose.Add(download);
-				_dispose.Add(then);
-			}
-
-			void OnDone(ObjC.Object obj)
-			{
-				if (obj == null)
-				{
-					Reject(new Exception("Failed to load image from: " + _url));
-				}
-				else
-				{
-					var imageHandle = new ImageHandle(_url, obj);
-					ImageLoader._imageHandleCache.Add(_url, imageHandle);
-					Resolve(imageHandle);
-				}
-				ImageLoader._pendingeImages.Remove(_url);
-			}
-
-			ObjC.Object Download()
-			{
-				return Download(_url);
-			}
-
-			[Foreign(Language.ObjC)]
-			static ObjC.Object Download(string url)
-			@{
-				NSData* data = [NSData dataWithContentsOfURL: [NSURL URLWithString: url]];
-				return [UIImage imageWithData:data];
-			@}
-
-			public override void Dispose()
-			{
-				base.Dispose();
-				foreach(var p in _dispose)
-					p.Dispose();
-			}
-		}
-
-		extern(Android) class ImageHandlePromise : Promise<ImageHandle>
-		{
-
-			readonly string _url;
-			readonly List<Future<Java.Object>> _dispose = new List<Future<Java.Object>>();
-
-			public ImageHandlePromise(string url) : base(UpdateManager.Dispatcher)
-			{
-				ImageLoader._pendingeImages.Add(url, this);
-				_url = url;
-				var download = Promise<Java.Object>.Run(UpdateManager.Dispatcher, Download);
-				var then = download.Then(OnDone);
-				_dispose.Add(download);
-				_dispose.Add(then);
-			}
-
-			void OnDone(Java.Object obj)
-			{
-				if (obj == null)
-				{
-					Reject(new Exception("Failed to load image from: " + _url));
-				}
-				else
-				{
-					var imageHandle = new ImageHandle(_url, obj);
-					ImageLoader._imageHandleCache.Add(_url, imageHandle);
-					Resolve(imageHandle);
-				}
-				ImageLoader._pendingeImages.Remove(_url);
-			}
-
-			Java.Object Download()
-			{
-				return Download(_url);
-			}
-
-			[Foreign(Language.Java)]
-			static Java.Object Download(string url)
-			@{
-				try
-				{
-					java.net.URL javaUrl = new java.net.URL(url);
-					java.net.HttpURLConnection connection = (java.net.HttpURLConnection)javaUrl.openConnection();
-					connection.setDoInput(true);
-					connection.connect();
-					java.io.InputStream input = connection.getInputStream();
-					android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeStream(input);
-					return bitmap;
-				}
-				catch(java.io.IOException e)
-				{
-					return null;
-				}
-			@}
-
-			public override void Dispose()
-			{
-				base.Dispose();
-				foreach(var p in _dispose)
-					p.Dispose();
-			}
-		}
+		[Foreign(Language.ObjC)]
+		extern(iOS) static ObjC.Object Decode(IntPtr data)
+		@{
+			auto bytes = (\@{byte[]})data;
+			NSData* copy = [NSData dataWithBytes:bytes->Ptr() length:(NSUInteger)bytes->Length()];
+			return [UIImage imageWithData:copy];
+		@}
 
 		public static void ReleaseHandle(ImageHandle handle)
 		{
