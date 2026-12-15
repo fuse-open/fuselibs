@@ -143,7 +143,7 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
     }
 
     public int getDuration() {
-        return mMediaPlayer.getDuration();
+        return mMediaPlayer != null ? mMediaPlayer.getDuration() : 0;
     }
 
     public long getPosition() {
