@@ -10,7 +10,7 @@ using Uno.Compiler.ExportTargetInterop;
 
 namespace Fuse.Controls
 {
-	extern(Android) class TreeRenderer : ITreeRenderer
+	extern(Android) class TreeRenderer : ITreeRenderer, INativeEffectsTreeRenderer
 	{
 		class ViewGroup : ViewHandle
 		{
@@ -86,6 +86,22 @@ namespace Fuse.Controls
 			child.ResetState();
 			parentView.InsertChild(viewGroup, index);
 			_elements[e] = viewGroup;
+		}
+
+		void INativeEffectsTreeRenderer.EffectsChanged(Element e)
+		{
+			ViewHandle v;
+			if (_elements.TryGetValue(e, out v))
+			{
+				v.ResolveView = ResolveView;
+				e.ApplyNativeEffects(v);
+			}
+		}
+
+		ViewHandle ResolveView(object element)
+		{
+			ViewHandle v;
+			return _elements.TryGetValue((Element)element, out v) ? v : null;
 		}
 
 		void ITreeRenderer.Rooted(Element e) { }

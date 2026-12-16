@@ -137,6 +137,17 @@ namespace Fuse.Controls
 			return surface.CreatePath(Segments);
 		}
 
+		internal override IList<LineSegment> GetOutlineSegments()
+		{
+			if (PathStart != 0 || PathEnd != 1 || _hasPathLength)
+			{
+				var list = new List<LineSegment>();
+				SplitPartialSegments(list);
+				return list;
+			}
+			return Segments;
+		}
+
 		internal event Action SegmentsChanged;
 
 		protected override void InvalidateSurfacePath()
@@ -175,6 +186,12 @@ namespace Fuse.Controls
 		SurfacePath CreatePartialSurfacePath(Surface surface)
 		{
 			List<LineSegment> list = new List<LineSegment>();
+			SplitPartialSegments(list);
+			return surface.CreatePath(list);
+		}
+
+		void SplitPartialSegments(List<LineSegment> list)
+		{
 			var start = PathStart;
 			var end = EffectivePathEnd;
 
@@ -191,7 +208,7 @@ namespace Fuse.Controls
 				//overlength and reverse could have logical meanings, so issue error instead of adjusting
 				Fuse.Diagnostics.UserError( "Unsupported Path start=" + start +
 					", end=" + end, this );
-				return surface.CreatePath(list);
+				return;
 			}
 
 			//convert to distnace if desired
@@ -204,7 +221,6 @@ namespace Fuse.Controls
 			}
 
 			Splitter.SplitTime( startT, endT, list );
-			return surface.CreatePath(list);
 		}
 
 		internal float2 PointAtDistance( float distance )

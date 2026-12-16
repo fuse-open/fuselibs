@@ -78,7 +78,7 @@ namespace Fuse.Controls
 			<Image File="{image}" />
 		```
 	*/
-	public partial class Image : LayoutControl, ISizeConstraint
+	public partial class Image : LayoutControl, ISizeConstraint, INativeEffectShape
 	{
 		ImageContainer _container = new ImageContainer();
 		internal ImageContainer Container

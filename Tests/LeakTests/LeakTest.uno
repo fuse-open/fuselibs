@@ -316,5 +316,60 @@ namespace Fuse.Leaks.Test
 		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
 		public void NavigatorTransition() { LeakCheck.AssertFreed(NewNavigatorTransition); }
 		static Node NewNavigatorTransition() { return new UX.Leaks.NavigatorTransition(); }
-		}
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void ShaderEffectLeak() { LeakCheck.AssertFreed(NewShaderEffectLeak); }
+		static Node NewShaderEffectLeak() { return new UX.Leaks.ShaderEffectLeak(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void ShaderEffectInputsLeak() { LeakCheck.AssertFreed(NewShaderEffectInputsLeak); }
+		static Node NewShaderEffectInputsLeak() { return new UX.Leaks.ShaderEffectInputsLeak(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void SweepClipPath() { LeakCheck.AssertFreed(NewSweepClipPath); }
+		static Node NewSweepClipPath() { return new UX.Leaks.Clipped(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void PageIndicatorPages() { LeakCheck.AssertFreed(NewPageIndicatorPages); }
+		static Node NewPageIndicatorPages() { return new UX.Leaks.PageIndicatorPages(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void DropShadowEffect() { LeakCheck.AssertFreed(NewDropShadowEffect); }
+		static Node NewDropShadowEffect() { return new UX.Leaks.DropShadowEffect(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void BlurEffect() { LeakCheck.AssertFreed(NewBlurEffect); }
+		static Node NewBlurEffect() { return new UX.Leaks.BlurEffect(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void DesaturateEffect() { LeakCheck.AssertFreed(NewDesaturateEffect); }
+		static Node NewDesaturateEffect() { return new UX.Leaks.DesaturateEffect(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void DuotoneEffect() { LeakCheck.AssertFreed(NewDuotoneEffect); }
+		static Node NewDuotoneEffect() { return new UX.Leaks.DuotoneEffect(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void HalftoneEffect() { LeakCheck.AssertFreed(NewHalftoneEffect); }
+		static Node NewHalftoneEffect() { return new UX.Leaks.HalftoneEffect(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void ColorAdjustEffect() { LeakCheck.AssertFreed(NewColorAdjustEffect); }
+		static Node NewColorAdjustEffect() { return new UX.Leaks.ColorAdjustEffect(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void InnerShadowEffect() { LeakCheck.AssertFreed(NewInnerShadowEffect); }
+		static Node NewInnerShadowEffect() { return new UX.Leaks.InnerShadowEffect(); }
+	}
 }

@@ -58,6 +58,7 @@ namespace Fuse.Controls.Native.Android
 		static Java.Object Create()
 		@{
 			android.view.TextureView textureView = new android.view.TextureView(com.fuse.Activity.getRootActivity());
+			textureView.setOpaque(false);
 			textureView.setLayoutParams(new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.FILL_PARENT, android.view.ViewGroup.LayoutParams.FILL_PARENT));
 			return textureView;
 		@}

@@ -4,6 +4,8 @@ using Uno.UX;
 using Fuse.Common;
 using Fuse.Elements;
 using Fuse.Controls;
+using Fuse.Controls.Native;
+using Fuse.Drawing;
 
 namespace Fuse.Effects
 {
@@ -20,6 +22,10 @@ namespace Fuse.Effects
 	```
 	We need to set the `Background` property of the `Glass` behavior to the Element that will act as a background so it will get blurred out.
 	If we don't set it, The `Glass` behavior will try to find the background from the sibling element where `Glass` behavior is attached
+
+	## Native views
+
+	On iOS and Android, which render with native views by default, the glass blurs what is behind it. On iOS that is everything behind the element, not only the `Background` element, and `LumaRange` is not applied. On Android the `Background` element is drawn into a small bitmap and blurred, and the glass repaints when that element changes.
 
 	*/
 	public class Glass : Behavior, IPropertyListener
@@ -79,11 +85,12 @@ namespace Fuse.Effects
 
 		void AddDecoration()
 		{
+			var fill = Uno.Color.FromRgba(_elementParent.TreeRenderer is INativeEffectsTreeRenderer ? 0x00000000u : 0xFFFFFFFFu);
 			if (_elementParent is Circle)
 			{
 				_element = new Circle
 				{
-					Color = Uno.Color.FromRgba(0xFFFFFFFF)
+					Color = fill
 				};
 			}
 			else
@@ -96,7 +103,7 @@ namespace Fuse.Effects
 				_element = new Rectangle
 				{
 					CornerRadius = cornerRadius,
-					Color = Uno.Color.FromRgba(0xFFFFFFFF)
+					Color = fill
 				};
 			}
 			_element.Width = new Size(100, Unit.Percent);
@@ -235,6 +242,14 @@ namespace Fuse.Effects
 
 		public override bool Active { get { return Radius > 0; } }
 
+		public override bool ApplyNative(INativeEffectTarget target)
+		{
+			if (!Active)
+				return true;
+			var rectangle = Element as Rectangle;
+			return target.SetBackdropBlur(Radius, rectangle != null ? rectangle.CornerRadius : float4(0), Element is Circle, Background);
+		}
+
 		public override VisualBounds ModifyRenderBounds( VisualBounds inBounds )
 		{
 			return inBounds.InflateXY(Padding);
@@ -268,21 +283,7 @@ namespace Fuse.Effects
 			var blur = EffectHelpers.Instance.Blur(blurRegion.ColorBuffer, dc, Sigma * bg.AbsoluteZoom);
 			FramebufferPool.Release(blurRegion);
 
-			draw Fuse.Drawing.Planar.Image
-			{
-				DrawContext: dc;
-				Visual: Element;
-				Position: elementRect.Minimum;
-				Invert: true;
-				Size: elementRect.Size;
-				Texture: original.ColorBuffer;
-
-				float4 m: sample(blur.ColorBuffer, TexCoord, Uno.Graphics.SamplerState.LinearClamp);
-				PixelColor: TextureColor * float4(m.XYZ * m.W, m.W) * float4(LumaRange, 1);
-
-				apply Fuse.Drawing.PreMultipliedAlphaCompositing;
-				DepthTestEnabled: false;
-			};
+			Drawer.Instance.Draw(dc, Element, elementRect, original.ColorBuffer, blur.ColorBuffer, LumaRange);
 
 			FramebufferPool.Release(original);
 			FramebufferPool.Release(blurRegion);
@@ -291,6 +292,34 @@ namespace Fuse.Effects
 			original = null;
 			blurRegion = null;
 			blur = null;
+		}
+
+		class Drawer
+		{
+			static Drawer _instance;
+			public static Drawer Instance
+			{
+				get { return _instance ?? (_instance = new Drawer()); }
+			}
+
+			public void Draw(DrawContext dc, Element element, Rect elementRect, texture2D originalTexture, texture2D blurTexture, float3 lumaRange)
+			{
+						draw Fuse.Drawing.Planar.Image
+						{
+							DrawContext: dc;
+							Visual: element;
+							Position: elementRect.Minimum;
+							Invert: true;
+							Size: elementRect.Size;
+							Texture: originalTexture;
+
+							float4 m: sample(blurTexture, TexCoord, SamplerState.LinearClamp);
+							PixelColor: TextureColor * float4(m.XYZ * m.W, m.W) * float4(lumaRange, 1);
+
+							apply PreMultipliedAlphaCompositing;
+							DepthTestEnabled: false;
+						};
+			}
 		}
 	}
 }

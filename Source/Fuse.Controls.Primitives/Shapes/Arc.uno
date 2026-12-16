@@ -1,4 +1,5 @@
 using Uno;
+using Uno.Collections;
 using Uno.UX;
 
 using Fuse.Drawing;
@@ -33,6 +34,11 @@ namespace Fuse.Controls
 		protected override SurfacePath CreateSurfacePath(Surface surface)
 		{
 			return CreateEllipticalPath( surface, ActualSize/2, ActualSize/2, true );
+		}
+
+		internal override IList<LineSegment> GetOutlineSegments()
+		{
+			return CreateEllipticalSegments( ActualSize/2, ActualSize/2, true );
 		}
 	}
 }

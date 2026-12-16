@@ -1,6 +1,8 @@
 using Uno;
 using Uno.Collections;
 using Uno.Compiler.ExportTargetInterop;
+using Uno.UX;
+using Uno.IO;
 
 namespace Fuse.Controls.Native
 {
@@ -8,8 +10,9 @@ namespace Fuse.Controls.Native
 	extern(!Android && !iOS)
 	public class ViewHandle { }
 
+	[ForeignInclude(Language.Java, "android.view.View", "com.fuse.android.views.TextInnerShadow", "com.fuse.android.views.ViewGroup")]
 	extern(Android)
-	public class ViewHandle : IDisposable
+	public class ViewHandle : IDisposable, INativeEffectTarget
 	{
 		public enum Invalidation
 		{
@@ -126,6 +129,232 @@ namespace Fuse.Controls.Native
 		@{
 			android.view.View view = (android.view.View)@{Fuse.Controls.Native.ViewHandle:of(_this).NativeHandle:get()};
 			view.setBackgroundColor(color);
+		@}
+
+		public void ClearEffects()
+		{
+			_backdropBackground = null;
+			ClearBackdrop();
+			_blurSigma = 0;
+			_halftone = null;
+			if (_colorMatrix != null)
+			{
+				_colorMatrix = null;
+				ClearColorMatrix();
+			}
+			if (_blend != 0)
+			{
+				_blend = 0;
+				SetBlendImpl(0);
+			}
+			ClearShadow();
+			ClearInnerShadow();
+		}
+
+		public bool SetShadow(float4 color, float2 offset, float radius, float spread)
+		{
+			var argb = ((int)(color.W * 255.0f + 0.5f) << 24)
+				| ((int)(color.X * 255.0f + 0.5f) << 16)
+				| ((int)(color.Y * 255.0f + 0.5f) << 8)
+				| (int)(color.Z * 255.0f + 0.5f);
+			var spreadFactor = 1.0f / Math.Max(1.0f - spread, 1e-4f);
+			return SetShadowImpl(argb, offset.X, offset.Y, radius / 2.0f, spreadFactor * spreadFactor);
+		}
+
+		public bool SetInnerShadow(float4 color, float2 offset, float radius, float4 cornerRadius, float[] outline)
+		{
+			var argb = ((int)(color.W * 255.0f + 0.5f) << 24)
+				| ((int)(color.X * 255.0f + 0.5f) << 16)
+				| ((int)(color.Y * 255.0f + 0.5f) << 8)
+				| (int)(color.Z * 255.0f + 0.5f);
+			var corners = new float[] {
+				cornerRadius.X, cornerRadius.X, cornerRadius.Y, cornerRadius.Y,
+				cornerRadius.Z, cornerRadius.Z, cornerRadius.W, cornerRadius.W };
+			return SetInnerShadowImpl(argb, offset.X, offset.Y, radius / 2.0f, corners, outline);
+		}
+
+		[Foreign(Language.Java)]
+		bool SetInnerShadowImpl(int color, float dx, float dy, float sigma, float[] corners, float[] outline)
+		@{
+			return ViewGroup.setInnerShadow((View)@{ViewHandle:of(_this).NativeHandle:get()}, color, dx, dy, sigma, corners.copyArray(), outline == null ? null : outline.copyArray());
+		@}
+
+		[Foreign(Language.Java)]
+		void ClearInnerShadow()
+		@{
+			ViewGroup.clearInnerShadow((View)@{ViewHandle:of(_this).NativeHandle:get()});
+			TextInnerShadow.clear((View)@{ViewHandle:of(_this).NativeHandle:get()});
+		@}
+
+		public bool SetTextInnerShadow(float4 color, float2 offset, float radius)
+		{
+			var argb = ((int)(color.W * 255.0f + 0.5f) << 24)
+				| ((int)(color.X * 255.0f + 0.5f) << 16)
+				| ((int)(color.Y * 255.0f + 0.5f) << 8)
+				| (int)(color.Z * 255.0f + 0.5f);
+			return SetTextInnerShadowImpl(argb, offset.X, offset.Y, radius / 2.0f);
+		}
+
+		[Foreign(Language.Java)]
+		bool SetTextInnerShadowImpl(int color, float dx, float dy, float sigma)
+		@{
+			return TextInnerShadow.set((View)@{ViewHandle:of(_this).NativeHandle:get()}, color, dx, dy, sigma);
+		@}
+
+		public Func<object, ViewHandle> ResolveView;
+
+		float _backdropRadius;
+		float4 _backdropCorners;
+		bool _backdropCircle;
+		object _backdropBackground;
+		bool _backdropRetryPending;
+
+		public bool SetBackdropBlur(float radius, float4 cornerRadius, bool circle, object background)
+		{
+			if (ResolveView == null)
+				return false;
+			_backdropRadius = radius;
+			_backdropCorners = cornerRadius;
+			_backdropCircle = circle;
+			_backdropBackground = background;
+			if (!ApplyBackdrop() && !_backdropRetryPending)
+			{
+				_backdropRetryPending = true;
+				UpdateManager.AddDeferredAction(RetryBackdrop);
+			}
+			return true;
+		}
+
+		void RetryBackdrop()
+		{
+			_backdropRetryPending = false;
+			if (_backdropBackground != null)
+				ApplyBackdrop();
+		}
+
+		bool ApplyBackdrop()
+		{
+			var backgroundHandle = ResolveView(_backdropBackground);
+			if (backgroundHandle == null)
+				return false;
+			return SetBackdropBlurImpl(backgroundHandle.NativeHandle, _backdropRadius, _backdropCorners.X, _backdropCorners.Y, _backdropCorners.Z, _backdropCorners.W, _backdropCircle);
+		}
+
+		[Foreign(Language.Java)]
+		bool SetBackdropBlurImpl(Java.Object background, float sigma, float topLeft, float topRight, float bottomRight, float bottomLeft, bool circle)
+		@{
+			return ViewGroup.setBackdrop((View)@{ViewHandle:of(_this).NativeHandle:get()}, (View)background, sigma, new float[] { topLeft, topLeft, topRight, topRight, bottomRight, bottomRight, bottomLeft, bottomLeft }, circle);
+		@}
+
+		[Foreign(Language.Java)]
+		void ClearBackdrop()
+		@{
+			ViewGroup.clearBackdrop((View)@{ViewHandle:of(_this).NativeHandle:get()});
+		@}
+
+		float _blurSigma;
+		float[] _halftone;
+
+		public bool SetBlur(float sigma)
+		{
+			_blurSigma = sigma;
+			return (ApplyRenderEffects() & 1) != 0;
+		}
+
+		public bool SetHalftone(float spacing, float intensity, float smoothness, float dotTint, float paperTint)
+		{
+			_halftone = new float[] { spacing, intensity, smoothness, dotTint, paperTint };
+			return (ApplyRenderEffects() & 2) != 0;
+		}
+
+		int ApplyRenderEffects()
+		{
+			return ApplyRenderEffectsImpl(_blurSigma, _halftone);
+		}
+
+		float[] _colorMatrix;
+
+		public bool SetColorMatrix(float[] matrix)
+		{
+			_colorMatrix = _colorMatrix == null ? matrix : NativeColorMatrix.Concat(_colorMatrix, matrix);
+			SetColorMatrixImpl(_colorMatrix);
+			return true;
+		}
+
+		int _blend;
+
+		public bool SetClipPath(float[] outline, float width, float height, float pixelsPerPoint, bool evenOdd)
+		{
+			return SetClipPathImpl(outline, width, height, pixelsPerPoint, evenOdd);
+		}
+
+		[Foreign(Language.Java)]
+		bool SetClipPathImpl(float[] outline, float width, float height, float pixelsPerPoint, bool evenOdd)
+		@{
+			return ViewGroup.setClipPath((View)@{ViewHandle:of(_this).NativeHandle:get()}, outline.copyArray(), width, height, pixelsPerPoint, evenOdd);
+		@}
+
+		public bool SetBlend(int mode)
+		{
+			if (!SetBlendImpl(mode))
+				return false;
+			_blend = mode;
+			return true;
+		}
+
+		[Foreign(Language.Java)]
+		bool SetBlendImpl(int mode)
+		@{
+			return ViewGroup.setBlend((View)@{ViewHandle:of(_this).NativeHandle:get()}, mode);
+		@}
+
+		[Foreign(Language.Java)]
+		void SetColorMatrixImpl(float[] matrix)
+		@{
+			ViewGroup.setColorMatrix((View)@{ViewHandle:of(_this).NativeHandle:get()}, matrix.copyArray());
+		@}
+
+		[Foreign(Language.Java)]
+		void ClearColorMatrix()
+		@{
+			ViewGroup.clearColorMatrix((View)@{ViewHandle:of(_this).NativeHandle:get()});
+		@}
+
+		static int _maskImageCount;
+
+		public bool SetMask(FileSource file, int mode)
+		{
+			var path = Directory.GetUserDirectory(UserDirectory.Data) + "/maskImage" + (_maskImageCount++);
+			File.WriteAllBytes(path, file.ReadAllBytes());
+			var result = SetMaskImpl(path, mode);
+			File.Delete(path);
+			return result;
+		}
+
+		[Foreign(Language.Java)]
+		bool SetMaskImpl(string path, int mode)
+		@{
+			return ViewGroup.setMask((View)@{ViewHandle:of(_this).NativeHandle:get()}, path, mode);
+		@}
+
+		[Foreign(Language.Java)]
+		int ApplyRenderEffectsImpl(float blurSigma, float[] halftone)
+		@{
+			return ViewGroup.setRenderEffects((View)@{ViewHandle:of(_this).NativeHandle:get()}, blurSigma, halftone == null ? null : halftone.copyArray());
+		@}
+
+		[Foreign(Language.Java)]
+		bool SetShadowImpl(int color, float dx, float dy, float sigma, float spreadScale)
+		@{
+			return ViewGroup.setShadow((View)@{ViewHandle:of(_this).NativeHandle:get()}, color, dx, dy, sigma, spreadScale);
+		@}
+
+		[Foreign(Language.Java)]
+		void ClearShadow()
+		@{
+			ViewGroup.clearShadow((View)@{ViewHandle:of(_this).NativeHandle:get()});
+			ViewGroup.clearMask((View)@{ViewHandle:of(_this).NativeHandle:get()});
+			ViewGroup.clearBlur((View)@{ViewHandle:of(_this).NativeHandle:get()});
 		@}
 
 		[Foreign(Language.Java)]

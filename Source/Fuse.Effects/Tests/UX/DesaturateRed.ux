@@ -1,0 +1,3 @@
+<Panel ux:Class="UX.DesaturateRed" Color="#f00">
+	<Desaturate Amount="1" />
+</Panel>

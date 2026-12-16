@@ -1,12 +1,14 @@
 using Uno;
 using Uno.UX;
 using Fuse.Elements;
+using Fuse.Controls.Native;
 using Fuse.Nodes;
 
 namespace Fuse.Effects
 {
 	/** DropShadow applies an underlying shadow to an @Element.
 		@examples Docs/DropShadow/Examples.md
+		@remarks Docs/DropShadow/Remarks.md
 	*/
 	public class DropShadow : BasicEffect
 	{
@@ -130,6 +132,13 @@ namespace Fuse.Effects
 
 		internal float Sigma { get { return Math.Max(Radius, 1e-5f); } }
 		internal float Padding { get { return Math.Ceil(Sigma * 3 * Element.AbsoluteZoom) / Element.AbsoluteZoom; } }
+
+		public sealed override bool ApplyNative(INativeEffectTarget target)
+		{
+			if (!Active)
+				return true;
+			return target.SetShadow(Color, Offset, Size, Spread);
+		}
 
 		public sealed override VisualBounds ModifyRenderBounds(VisualBounds inBounds)
 		{

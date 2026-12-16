@@ -1,6 +1,8 @@
 using Uno;
 using Uno.Collections;
 using Uno.Compiler.ExportTargetInterop;
+using Uno.UX;
+using Uno.IO;
 
 namespace Fuse.Controls.Native
 {
@@ -9,9 +11,15 @@ namespace Fuse.Controls.Native
 	[Require("source.include", "UIKit/UIKit.h")]
 	[Require("source.include", "iOS/Helpers.h")]
 	[Require("source.include", "iOS/CanvasViewGroup.h")]
+	[Require("source.include", "iOS/BackdropBlurView.h")]
+	[Require("source.include", "iOS/HalftoneView.h")]
+	[Require("source.include", "iOS/InnerShadowView.h")]
+	[Require("xcode.framework", "Metal")]
+	[Require("xcode.framework", "CoreVideo")]
 	[Require("source.include", "CoreGraphics/CoreGraphics.h")]
 	[Require("source.include", "QuartzCore/QuartzCore.h")]
-	extern(iOS) public class ViewHandle : IDisposable
+	[Require("source.include", "objc/message.h")]
+	extern(iOS) public class ViewHandle : IDisposable, INativeEffectTarget
 	{
 		public enum InputMode
 		{
@@ -122,6 +130,405 @@ namespace Fuse.Controls.Native
 		@{
 			UIView* view = (UIView*)@{Fuse.Controls.Native.ViewHandle:of(_this).NativeHandle:get()};
 			[view setClipsToBounds:clipToBounds];
+		@}
+
+		bool _hasClip;
+
+		public void ClearEffects()
+		{
+			SetBlend(0);
+			if (_hasClip)
+			{
+				_hasClip = false;
+				ClearClipPath();
+			}
+			ClearHalftone();
+			ClearInnerShadow();
+			ClearBackdropBlur();
+			ClearShadow();
+		}
+
+		public bool SetShadow(float4 color, float2 offset, float radius, float spread)
+		{
+			var scale = 1.0f / Math.Max(1.0f - spread, 1e-4f);
+			SetShadowImpl(color.X, color.Y, color.Z, Math.Min(1.0f, color.W * scale), offset.X, offset.Y, radius * 0.5f);
+			return true;
+		}
+
+		public bool SetInnerShadow(float4 color, float2 offset, float radius, float4 cornerRadius, float[] outline)
+		{
+			return SetInnerShadowImpl(color.X, color.Y, color.Z, color.W, offset.X, offset.Y, radius * 0.5f, cornerRadius.X, cornerRadius.Y, cornerRadius.Z, cornerRadius.W, outline, outline == null ? -1 : outline.Length);
+		}
+
+		[Foreign(Language.ObjC)]
+		bool SetInnerShadowImpl(float r, float g, float b, float a, float offsetX, float offsetY, float radius, float tl, float tr, float br, float bl, float[] outline, int outlineCount)
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			InnerShadowView* shadow = [[InnerShadowView alloc] init];
+			shadow.red = r;
+			shadow.green = g;
+			shadow.blue = b;
+			shadow.shadowAlpha = a;
+			shadow.shadowOffsetValue = CGSizeMake(offsetX, offsetY);
+			shadow.radius = radius;
+			shadow.topLeft = tl;
+			shadow.topRight = tr;
+			shadow.bottomRight = br;
+			shadow.bottomLeft = bl;
+			if (outlineCount >= 0)
+			{
+				NSMutableArray* values = [NSMutableArray arrayWithCapacity:outlineCount];
+				for (int i = 0; i < outlineCount; i++)
+					[values addObject:[NSNumber numberWithFloat:[outline[i] floatValue]]];
+				shadow.outline = values;
+			}
+			shadow.frame = view.bounds;
+			[view addSubview:shadow];
+			[shadow apply];
+			return true;
+		@}
+
+		[Foreign(Language.ObjC)]
+		void ClearInnerShadow()
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			for (UIView* subview in [view.subviews copy])
+			{
+				if ([subview isKindOfClass:[InnerShadowView class]])
+					[subview removeFromSuperview];
+			}
+		@}
+
+		public bool SetTextInnerShadow(float4 color, float2 offset, float radius)
+		{
+			return SetTextInnerShadowImpl(color.X, color.Y, color.Z, color.W, offset.X, offset.Y, radius * 0.5f);
+		}
+
+		[Foreign(Language.ObjC)]
+		bool SetTextInnerShadowImpl(float r, float g, float b, float a, float offsetX, float offsetY, float radius)
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			if (![view isKindOfClass:[UILabel class]])
+				return false;
+			InnerShadowView* shadow = [[InnerShadowView alloc] init];
+			shadow.red = r;
+			shadow.green = g;
+			shadow.blue = b;
+			shadow.shadowAlpha = a;
+			shadow.shadowOffsetValue = CGSizeMake(offsetX, offsetY);
+			shadow.radius = radius;
+			shadow.label = (UILabel*)view;
+			shadow.frame = view.bounds;
+			[view addSubview:shadow];
+			[shadow apply];
+			return true;
+		@}
+
+		public bool SetBlur(float sigma)
+		{
+			return AddFilter("gaussianBlur", "inputRadius", sigma);
+		}
+
+		public bool SetBackdropBlur(float radius, float4 cornerRadius, bool circle, object background)
+		{
+			return SetBackdropBlurImpl(radius, cornerRadius.X, circle);
+		}
+
+		[Foreign(Language.ObjC)]
+		bool SetBackdropBlurImpl(float radius, float cornerRadius, bool circle)
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			BackdropBlurView* blurView = [[BackdropBlurView alloc] init];
+			blurView.radius = radius;
+			blurView.shapeCornerRadius = cornerRadius;
+			blurView.isCircle = circle;
+			blurView.frame = view.bounds;
+			[view insertSubview:blurView atIndex:0];
+			[blurView applyRadius];
+			return true;
+		@}
+
+		[Foreign(Language.ObjC)]
+		void ClearBackdropBlur()
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			for (UIView* subview in [view.subviews copy])
+			{
+				if ([subview isKindOfClass:[BackdropBlurView class]])
+					[subview removeFromSuperview];
+			}
+		@}
+
+		public bool SetHalftone(float spacing, float intensity, float smoothness, float dotTint, float paperTint)
+		{
+			return SetHalftoneImpl(spacing, intensity, smoothness, dotTint, paperTint);
+		}
+
+		[Foreign(Language.ObjC)]
+		bool SetHalftoneImpl(float spacing, float intensity, float smoothness, float dotTint, float paperTint)
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			HalftoneView* halftone = [[HalftoneView alloc] initWithHost:view];
+			halftone.spacing = spacing;
+			halftone.intensity = intensity;
+			halftone.smoothness = smoothness;
+			halftone.dotTint = dotTint;
+			halftone.paperTint = paperTint;
+			[view addSubview:halftone];
+			return true;
+		@}
+
+		[Foreign(Language.ObjC)]
+		void ClearHalftone()
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			for (UIView* subview in [view.subviews copy])
+			{
+				if ([subview isKindOfClass:[HalftoneView class]])
+				{
+					[(HalftoneView*)subview detach];
+					[subview removeFromSuperview];
+				}
+			}
+		@}
+
+		public bool SetColorMatrix(float[] matrix)
+		{
+			return AddColorMatrixFilter(matrix);
+		}
+
+		public bool SetClipPath(float[] outline, float width, float height, float pixelsPerPoint, bool evenOdd)
+		{
+			_hasClip = true;
+			return SetClipPathImpl(outline, outline.Length, width, height, evenOdd);
+		}
+
+		[Foreign(Language.ObjC)]
+		bool SetClipPathImpl(float[] outline, int count, float width, float height, bool evenOdd)
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			CGMutablePathRef path = CGPathCreateMutable();
+			for (int i = 0; i + 6 < count; i += 7)
+			{
+				int type = (int)[outline[i] floatValue];
+				CGFloat v1 = [outline[i + 1] floatValue], v2 = [outline[i + 2] floatValue];
+				if (type == 0) CGPathMoveToPoint(path, NULL, v1, v2);
+				else if (type == 1) CGPathAddLineToPoint(path, NULL, v1, v2);
+				else if (type == 2) CGPathAddCurveToPoint(path, NULL, [outline[i + 3] floatValue], [outline[i + 4] floatValue], [outline[i + 5] floatValue], [outline[i + 6] floatValue], v1, v2);
+				else CGPathCloseSubpath(path);
+			}
+			CAShapeLayer* mask = [CAShapeLayer layer];
+			mask.frame = CGRectMake(0, 0, width, height);
+			mask.path = path;
+			mask.fillRule = evenOdd ? kCAFillRuleEvenOdd : kCAFillRuleNonZero;
+			mask.fillColor = [UIColor blackColor].CGColor;
+			view.layer.mask = mask;
+			CGPathRelease(path);
+			return true;
+		@}
+
+		[Foreign(Language.ObjC)]
+		void ClearClipPath()
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			view.layer.mask = nil;
+		@}
+
+		[Foreign(Language.ObjC)]
+		public bool SetBlend(int mode)
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			NSArray* names = @[[NSNull null], @"multiplyBlendMode", @"screenBlendMode", @"plusL", @"overlayBlendMode",
+				@"darkenBlendMode", @"lightenBlendMode", @"colorDodgeBlendMode", @"colorBurnBlendMode", @"hardLightBlendMode",
+				@"softLightBlendMode", @"differenceBlendMode", @"exclusionBlendMode", @"hueBlendMode", @"saturationBlendMode",
+				@"colorBlendMode", @"luminosityBlendMode"];
+			NSString* name = (mode > 0 && mode < (int)names.count) ? names[mode] : nil;
+			if (name != nil)
+				for (UIView* v = view.superview; v != nil; v = v.superview)
+					[v.layer setValue:[NSNumber numberWithBool:NO] forKey:@"allowsGroupBlending"];
+			view.layer.compositingFilter = name;
+			return true;
+		@}
+
+		static int _maskImageCount;
+
+		public bool SetMask(FileSource file, int mode)
+		{
+			var path = Directory.GetUserDirectory(UserDirectory.Data) + "/maskImage" + (_maskImageCount++);
+			File.WriteAllBytes(path, file.ReadAllBytes());
+			var result = SetMaskImpl(path, mode);
+			File.Delete(path);
+			return result;
+		}
+
+		[Foreign(Language.ObjC)]
+		bool SetMaskImpl(string path, int mode)
+		@{
+			NSData* data = [NSData dataWithContentsOfFile:path];
+			UIImage* image = data != nil ? [UIImage imageWithData:data] : nil;
+			if (image == nil || image.CGImage == nil)
+				return false;
+
+			CGImageRef cgImage = image.CGImage;
+			if (mode == 1)
+			{
+				size_t w = CGImageGetWidth(cgImage);
+				size_t h = CGImageGetHeight(cgImage);
+				CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+				CGContextRef rgbContext = CGBitmapContextCreate(NULL, w, h, 8, w * 4, rgb, kCGImageAlphaPremultipliedLast);
+				CGColorSpaceRelease(rgb);
+				if (rgbContext == NULL)
+					return false;
+				CGContextDrawImage(rgbContext, CGRectMake(0, 0, w, h), cgImage);
+				CGContextRef alphaContext = CGBitmapContextCreate(NULL, w, h, 8, w, NULL, kCGImageAlphaOnly);
+				if (alphaContext == NULL)
+				{
+					CGContextRelease(rgbContext);
+					return false;
+				}
+				const uint8_t* source = (const uint8_t*)CGBitmapContextGetData(rgbContext);
+				uint8_t* destination = (uint8_t*)CGBitmapContextGetData(alphaContext);
+				size_t sourceRow = CGBitmapContextGetBytesPerRow(rgbContext);
+				size_t destinationRow = CGBitmapContextGetBytesPerRow(alphaContext);
+				for (size_t y = 0; y < h; y++)
+					for (size_t x = 0; x < w; x++)
+						destination[y * destinationRow + x] = source[y * sourceRow + x * 4];
+				CGImageRef alphaImage = CGBitmapContextCreateImage(alphaContext);
+				CGContextRelease(rgbContext);
+				CGContextRelease(alphaContext);
+				UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+				CALayer* mask = [CALayer layer];
+				mask.contents = (__bridge id)alphaImage;
+				mask.contentsGravity = kCAGravityResize;
+				mask.frame = view.bounds;
+				view.layer.mask = mask;
+				CGImageRelease(alphaImage);
+				return true;
+			}
+
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			CALayer* mask = [CALayer layer];
+			mask.contents = (__bridge id)cgImage;
+			mask.contentsGravity = kCAGravityResize;
+			mask.frame = view.bounds;
+			view.layer.mask = mask;
+			if (mode == 2)
+			{
+				CALayer* overlay = [CALayer layer];
+				overlay.name = @"fuseMaskOverlay";
+				overlay.contents = (__bridge id)cgImage;
+				overlay.contentsGravity = kCAGravityResize;
+				overlay.frame = view.bounds;
+				overlay.compositingFilter = @"multiplyBlendMode";
+				[view.layer addSublayer:overlay];
+			}
+			return true;
+		@}
+
+		[Foreign(Language.ObjC)]
+		bool AddFilter(string type, string key, float value)
+		@{
+			static Class filterClass = nil;
+			static SEL filterSelector = nil;
+			if (filterClass == nil)
+			{
+				UIVisualEffectView* effectView = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleRegular]];
+				for (UIView* subview in effectView.subviews)
+				{
+					if ([[NSStringFromClass([subview class]) lowercaseString] containsString:@"backdrop"])
+					{
+						id existing = subview.layer.filters.firstObject;
+						NSString* selectorName = [[[@[@"Type:", @"With", @"filter"] reverseObjectEnumerator] allObjects] componentsJoinedByString:@""];
+						SEL selector = NSSelectorFromString(selectorName);
+						if (existing != nil && [[existing class] respondsToSelector:selector])
+						{
+							filterClass = [existing class];
+							filterSelector = selector;
+						}
+						break;
+					}
+				}
+			}
+			if (filterClass == nil)
+				return false;
+
+			id filter = ((id (*)(id, SEL, id))objc_msgSend)(filterClass, filterSelector, type);
+			if (filter == nil)
+				return false;
+
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			[filter setValue:[NSNumber numberWithFloat:value] forKey:key];
+			NSArray* filters = view.layer.filters != nil ? view.layer.filters : @[];
+			view.layer.filters = [filters arrayByAddingObject:filter];
+			return true;
+		@}
+
+		[Foreign(Language.ObjC)]
+		bool AddColorMatrixFilter(float[] m)
+		@{
+			static Class filterClass = nil;
+			static SEL filterSelector = nil;
+			if (filterClass == nil)
+			{
+				UIVisualEffectView* effectView = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleRegular]];
+				for (UIView* subview in effectView.subviews)
+				{
+					if ([[NSStringFromClass([subview class]) lowercaseString] containsString:@"backdrop"])
+					{
+						id existing = subview.layer.filters.firstObject;
+						NSString* selectorName = [[[@[@"Type:", @"With", @"filter"] reverseObjectEnumerator] allObjects] componentsJoinedByString:@""];
+						SEL selector = NSSelectorFromString(selectorName);
+						if (existing != nil && [[existing class] respondsToSelector:selector])
+						{
+							filterClass = [existing class];
+							filterSelector = selector;
+						}
+						break;
+					}
+				}
+			}
+			if (filterClass == nil)
+				return false;
+
+			id filter = ((id (*)(id, SEL, id))objc_msgSend)(filterClass, filterSelector, @"colorMatrix");
+			if (filter == nil)
+				return false;
+
+			float values[20];
+			for (int i = 0; i < 20; i++)
+				values[i] = [m[i] floatValue];
+			NSValue* matrix = [NSValue valueWithBytes:values objCType:"{CAColorMatrix=ffffffffffffffffffff}"];
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			[filter setValue:matrix forKey:@"inputColorMatrix"];
+			NSArray* filters = view.layer.filters != nil ? view.layer.filters : @[];
+			view.layer.filters = [filters arrayByAddingObject:filter];
+			return true;
+		@}
+
+		[Foreign(Language.ObjC)]
+		void ClearShadow()
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			view.layer.shadowOpacity = 0;
+			view.layer.filters = nil;
+			view.layer.mask = nil;
+			for (CALayer* sublayer in [view.layer.sublayers copy])
+			{
+				if ([sublayer.name isEqualToString:@"fuseMaskOverlay"])
+					[sublayer removeFromSuperlayer];
+			}
+		@}
+
+		[Foreign(Language.ObjC)]
+		void SetShadowImpl(float r, float g, float b, float a, float offsetX, float offsetY, float radius)
+		@{
+			UIView* view = (UIView*)@{ViewHandle:of(_this).NativeHandle:get()};
+			CGColorRef color = CGColorCreateSRGB(r, g, b, 1.0);
+			view.layer.shadowColor = color;
+			CGColorRelease(color);
+			view.layer.shadowOpacity = a;
+			view.layer.shadowOffset = CGSizeMake(offsetX, offsetY);
+			view.layer.shadowRadius = radius;
 		@}
 
 		[Foreign(Language.ObjC)]
@@ -261,6 +668,15 @@ namespace Fuse.Controls.Native
 			[[view layer] setTransform:CATransform3DIdentity];
 			[view setCenter: CGPointZero];
 			[view setFrame: { { 0.0f, 0.0f }, { w, h } } ];
+			if (view.layer.mask != nil)
+			{
+				view.layer.mask.frame = view.bounds;
+				for (CALayer* sublayer in view.layer.sublayers)
+				{
+					if ([sublayer.name isEqualToString:@"fuseMaskOverlay"])
+						sublayer.frame = view.bounds;
+				}
+			}
 
 			if ([[view superview] isKindOfClass:[UIScrollView class]])
 			{
@@ -285,6 +701,15 @@ namespace Fuse.Controls.Native
 			[[view layer] setTransform:CATransform3DIdentity];
 			[view setCenter: CGPointZero];
 			[view setFrame: { { 0.0f, 0.0f }, { w, h } } ];
+			if (view.layer.mask != nil)
+			{
+				view.layer.mask.frame = view.bounds;
+				for (CALayer* sublayer in view.layer.sublayers)
+				{
+					if ([sublayer.name isEqualToString:@"fuseMaskOverlay"])
+						sublayer.frame = view.bounds;
+				}
+			}
 
 			if ([[view superview] isKindOfClass:[UIScrollView class]])
 			{

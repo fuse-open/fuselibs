@@ -9,9 +9,14 @@ namespace Fuse.Controls
 	{
 		protected override SurfacePath CreateSurfacePath(Surface surface)
 		{
+			return surface.CreatePath(GetOutlineSegments());
+		}
+
+		internal override IList<LineSegment> GetOutlineSegments()
+		{
 			var list = new List<LineSegment>();
 			if (Points < 3)
-				return surface.CreatePath(list);
+				return list;
 
 			var t = -2 * Math.PIf / (Points * 2);
 			var center = ActualSize / 2;
@@ -49,7 +54,7 @@ namespace Fuse.Controls
 				}
 			}
 			list.Add(new LineSegment{ Type = LineSegmentType.Close });
-			return Surface.CreatePath(list);
+			return list;
 		}
 	}
 }

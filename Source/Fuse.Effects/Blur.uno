@@ -2,6 +2,7 @@ using Uno;
 using Uno.Graphics;
 using Uno.UX;
 using Fuse.Common;
+using Fuse.Controls.Native;
 using Fuse.Elements;
 using Fuse.Nodes;
 
@@ -37,6 +38,13 @@ namespace Fuse.Effects
 		}
 
 		public override bool Active { get { return Radius > 0; } }
+
+		public override bool ApplyNative(INativeEffectTarget target)
+		{
+			if (!Active)
+				return true;
+			return target.SetBlur(Sigma);
+		}
 
 		public override VisualBounds ModifyRenderBounds( VisualBounds inBounds )
 		{
