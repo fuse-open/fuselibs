@@ -14,6 +14,7 @@
     "../Fuse.Common/Fuse.Common.unoproj",
     "../Fuse.Drawing.Planar/Fuse.Drawing.Planar.unoproj",
     "../Fuse.Drawing.Primitives/Fuse.Drawing.Primitives.unoproj",
+    "../Fuse.Drawing.Surface/Fuse.Drawing.Surface.unoproj",
     "../Fuse.Drawing/Fuse.Drawing.unoproj",
     "../Fuse.Elements/Fuse.Elements.unoproj",
     "../Fuse.Nodes/Fuse.Nodes.unoproj"
@@ -22,11 +23,19 @@
     "Docs/**:file",
     "BasicEffect.uno:source",
     "Blur.uno:source",
+    "ColorAdjust.uno:source",
+    "ColorTransform.uno:source",
+    "InnerShadow.uno:source",
+    "Blend.uno:source",
+    "ClipPath.uno:source",
     "Desaturate.uno:source",
     "Duotone.uno:source",
     "DropShadow.uno:source",
+    "Elevation.uno:source",
     "EffectHelpers.Blur.uno:source",
     "Halftone.uno:source",
-    "Mask.uno:source"
+    "Mask.uno:source",
+    "ShaderEffect.uno:source",
+    "ShaderUniform.uno:source"
   ]
 }

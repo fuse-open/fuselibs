@@ -1,5 +1,6 @@
 using Uno.UX;
 using Uno.Collections;
+using Fuse.Controls.Native;
 
 namespace Fuse.Elements
 {
@@ -18,6 +19,22 @@ namespace Fuse.Elements
 			}
 		}
 
+
+		public void ApplyNativeEffects(INativeEffectTarget target)
+		{
+			target.ClearEffects();
+			if (_effects == null)
+				return;
+
+			foreach (var e in _effects)
+			{
+				if (!e.ApplyNative(target))
+				{
+					var hint = e.NativeUnsupportedHint;
+					Fuse.Diagnostics.Unsupported(e.GetType() + " is not supported in native views" + (hint == null ? "" : ". " + hint), e);
+				}
+			}
+		}
 
 		private bool HasEffects
 		{
@@ -56,8 +73,7 @@ namespace Fuse.Elements
 				_compositionEffects++;
 
 			Effects.Add(e);
-			e.RenderingChanged += OnEffectRenderingChanged;
-			e.RenderBoundsChanged += OnEffectRenderBoundsChanged;
+			NotifyTreeRendererEffectsChanged();
 			InvalidateVisual();
 		}
 
@@ -67,17 +83,17 @@ namespace Fuse.Elements
 				_compositionEffects--;
 
 			Effects.Remove(e);
-			e.RenderingChanged -= OnEffectRenderingChanged;
-			e.RenderBoundsChanged -= OnEffectRenderBoundsChanged;
+			NotifyTreeRendererEffectsChanged();
 			InvalidateVisual();
 		}
 
-		void OnEffectRenderingChanged(Effect e)
+		internal void OnEffectRenderingChanged(Effect e)
 		{
+			NotifyTreeRendererEffectsChanged();
 			InvalidateVisual();
 		}
 
-		void OnEffectRenderBoundsChanged(Effect e)
+		internal void OnEffectRenderBoundsChanged(Effect e)
 		{
 			InvalidateRenderBoundsWithEffects();
 		}

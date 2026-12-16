@@ -208,7 +208,7 @@ namespace Fuse.Controls
 
 			For more information on what notations Color supports, check out [this subpage](articles:ux-markup/literals#colors).
 
-			@default Black
+			@default Transparent
 		*/
 		public float4 Color
 		{
@@ -359,7 +359,7 @@ namespace Fuse.Controls
 
 					_dc.PushViewport(this);
 					_dc.PushScissor( new Recti(0, 0, size.X, size.Y) );
-					_dc.Clear(Color);
+					_dc.Clear(float4(Color.XYZ * Color.W, Color.W));
 
 					if defined(FUSELIBS_DEBUG_DRAW_RECTS)
 						DrawRectVisualizer.StartFrame(_dc.RenderTarget);

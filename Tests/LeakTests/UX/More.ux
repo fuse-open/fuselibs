@@ -24,4 +24,15 @@
 	<Panel ux:Class="UX.Leaks.NavigatorRouter" Height="4"><Router ux:Name="router" /><Navigator DefaultPath="a" SwipeBack="Left"><Page ux:Template="a" /><Fuse.Leaks.Test.LeakCounter /></Navigator></Panel>
 	<Navigator ux:Class="UX.Leaks.NavigatorBusy" DefaultPath="a" Height="4"><Page ux:Template="a"><Busy /></Page><Fuse.Leaks.Test.LeakCounter /></Navigator>
 	<Navigator ux:Class="UX.Leaks.NavigatorTransition" DefaultPath="a" Height="4"><Page ux:Template="a"><Transition /></Page><Fuse.Leaks.Test.LeakCounter /></Navigator>
+	<Rectangle ux:Class="UX.Leaks.ShaderEffectLeak" Height="4"><ShaderEffect Animated="true">vec4 effect(vec2 uv) { return texture2D(uTexture, uv); }</ShaderEffect><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Rectangle ux:Class="UX.Leaks.ShaderEffectInputsLeak" Height="4"><ShaderEffect><ShaderFloat UniformName="uAmount" Value="0.5"/><ShaderVector UniformName="uTint" Value="#ff3300"/>uniform float uAmount; uniform vec4 uTint; vec4 effect(vec2 uv) { return uTint * uAmount * uPointer.z; }</ShaderEffect><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Panel ux:Class="UX.Leaks.PageIndicatorPages" Height="4"><PageControl ux:Name="pci"><Page><Fuse.Leaks.Test.LeakCounter /></Page><Page /></PageControl><PageIndicator Navigation="pci" /></Panel>
+	<Rectangle ux:Class="UX.Leaks.DropShadowEffect" Height="4"><DropShadow /><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Rectangle ux:Class="UX.Leaks.BlurEffect" Height="4"><Blur /><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Rectangle ux:Class="UX.Leaks.DesaturateEffect" Height="4"><Desaturate /><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Rectangle ux:Class="UX.Leaks.DuotoneEffect" Height="4"><Duotone /><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Rectangle ux:Class="UX.Leaks.HalftoneEffect" Height="4"><Halftone /><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Rectangle ux:Class="UX.Leaks.ColorAdjustEffect" Height="4"><ColorAdjust Hue="90" Invert="0.5" Tint="#ff000044" /><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Rectangle ux:Class="UX.Leaks.InnerShadowEffect" Height="4" CornerRadius="4"><InnerShadow /><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Panel ux:Class="UX.Leaks.Clipped" Width="20" Height="20"><Rectangle Color="#f00" /><ClipPath Data="M 0 0 L 10 0 L 10 10 Z" /><Fuse.Leaks.Test.LeakCounter /></Panel>
 </Panel>

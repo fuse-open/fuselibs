@@ -55,6 +55,8 @@ namespace Fuse.Controls
 		/**
 			Limits the corner radius to half the size provided (usually the ActualSize).
 		*/
+		internal override float4 NativeCornerRadiusValue { get { return CornerRadius; } }
+
 		float4 GetConstrainedCornerRadius( float2 sz )
 		{
 			float4 useCornerRadius = CornerRadius;

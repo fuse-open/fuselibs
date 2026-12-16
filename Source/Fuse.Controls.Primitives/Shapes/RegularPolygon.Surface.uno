@@ -9,6 +9,11 @@ namespace Fuse.Controls
 	{
 		protected override SurfacePath CreateSurfacePath(Surface surface)
 		{
+			return surface.CreatePath(GetOutlineSegments());
+		}
+
+		internal override IList<LineSegment> GetOutlineSegments()
+		{
 			var radius = Math.Min(ActualSize.X, ActualSize.Y) * 0.5f;
 			var center = ActualSize / 2;
 			var list = new List<LineSegment>();
@@ -29,7 +34,7 @@ namespace Fuse.Controls
 				list.Add( new LineSegment{ Type = LineSegmentType.Close } );
 			}
 
-			return surface.CreatePath(list);
+			return list;
 		}
 	}
 }

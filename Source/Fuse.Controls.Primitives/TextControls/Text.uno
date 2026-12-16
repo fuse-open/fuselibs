@@ -1,3 +1,4 @@
+using Fuse.Controls.Native;
 
 namespace Fuse.Controls
 {
@@ -12,8 +13,12 @@ namespace Fuse.Controls
 	@seealso Fuse.Controls.TextInput
 	@seealso Fuse.Font
 	*/
-	public class Text: TextControl
+	public class Text: TextControl, INativeEffectShape
 	{
+		float4 INativeEffectShape.NativeCornerRadius { get { return float4(0); } }
+		float[] INativeEffectShape.NativeOutline { get { return null; } }
+		bool INativeEffectShape.NativeOutlineFromText { get { return true; } }
+
 		/** @experimental Does text shaping on a background thread.
 
 		This can be useful if your app has a lot of text since the

@@ -8,6 +8,7 @@ using Fuse.Elements;
 using Fuse.Nodes;
 using Fuse.Resources;
 using Fuse.Resources.Exif;
+using Fuse.Controls.Native;
 
 namespace Fuse.Controls
 {
@@ -62,6 +63,30 @@ namespace Fuse.Controls
 
 			SetContentBox(float4(_drawOrigin,_drawOrigin+_drawSize));
 			UpdateNativeImageTransform();
+		}
+
+		internal override bool NativeOutlineDependsOnSize { get { return true; } }
+
+		float4 INativeEffectShape.NativeCornerRadius { get { return float4(0); } }
+		bool INativeEffectShape.NativeOutlineFromText { get { return false; } }
+
+		float[] INativeEffectShape.NativeOutline
+		{
+			get
+			{
+				var min = _drawOrigin;
+				var max = _drawOrigin + _drawSize;
+				if (_drawSize.X <= 0 || _drawSize.Y <= 0)
+					return null;
+				return new float[]
+				{
+					0, min.X, min.Y, 0, 0, 0, 0,
+					1, max.X, min.Y, 0, 0, 0, 0,
+					1, max.X, max.Y, 0, 0, 0, 0,
+					1, min.X, max.Y, 0, 0, 0, 0,
+					3, 0, 0, 0, 0, 0, 0
+				};
+			}
 		}
 
 		void UpdateNativeImageTransform()

@@ -1,0 +1,3 @@
+<Panel ux:Class="UX.DuotoneRed" Color="#f00">
+	<Duotone Light="0,1,0" Shadow="0,0,1" />
+</Panel>

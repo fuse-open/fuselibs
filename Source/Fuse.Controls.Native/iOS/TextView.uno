@@ -6,6 +6,7 @@ namespace Fuse.Controls.Native.iOS
 	extern(!iOS) public class TextView { }
 
 	[Require("source.include", "UIKit/UIKit.h")]
+	[Require("source.include", "iOS/InnerShadowView.h")]
 	extern(iOS) public class TextView : LeafView, ITextView
 	{
 
@@ -130,6 +131,7 @@ namespace Fuse.Controls.Native.iOS
 		@{
 			::UILabel* label = (::UILabel*)handle;
 			label.attributedText = (NSAttributedString*)attributedString;
+			FCVRefreshTextInnerShadows(label);
 		@}
 
 		[Foreign(Language.ObjC)]
@@ -138,6 +140,7 @@ namespace Fuse.Controls.Native.iOS
 			::UILabel* label = (::UILabel*)handle;
 			label.numberOfLines = line;
 			label.lineBreakMode = NSLineBreakByTruncatingTail;
+			FCVRefreshTextInnerShadows(label);
 		@}
 	}
 }

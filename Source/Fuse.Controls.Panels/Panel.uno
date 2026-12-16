@@ -2,6 +2,7 @@ using Uno;
 using Uno.UX;
 
 using Fuse.Drawing;
+using Fuse.Controls.Native;
 
 namespace Fuse.Controls
 {
@@ -25,8 +26,12 @@ namespace Fuse.Controls
 			</Panel>
 		```
 	*/
-	public partial class Panel: LayoutControl, ISurfaceDrawable
+	public partial class Panel: LayoutControl, ISurfaceDrawable, INativeEffectShape
 	{
+		float4 INativeEffectShape.NativeCornerRadius { get { return float4(0); } }
+		float[] INativeEffectShape.NativeOutline { get { return null; } }
+		bool INativeEffectShape.NativeOutlineFromText { get { return false; } }
+
 		[UXOriginSetter("SetColor")]
 		/**
 			The background color of the panel.

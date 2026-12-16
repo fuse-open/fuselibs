@@ -1,12 +1,15 @@
 using Uno;
 using Uno.Graphics;
 using Uno.UX;
+using Fuse.Controls.Native;
 using Fuse.Nodes;
+using Fuse.Elements;
 
 namespace Fuse.Effects
 {
 	/** Desaturates an @Element.
 		@examples Docs/Desaturate/Examples.md
+		@remarks Docs/Desaturate/Remarks.md
 	*/
 	public sealed class Desaturate : BasicEffect
 	{
@@ -32,30 +35,49 @@ namespace Fuse.Effects
 			}
 		}
 
+		public override bool ApplyNative(INativeEffectTarget target)
+		{
+			return target.SetColorMatrix(NativeColorMatrix.Saturation(Amount).ToArray());
+		}
+
 		protected override void OnRender(DrawContext dc, Rect elementRect)
 		{
 			var original = Element.CaptureRegion(dc, elementRect, int2(0));
 			if (original == null)
 				return;
 
-			draw Fuse.Drawing.Planar.Image
-			{
-				DrawContext: dc;
-				Visual: Element;
-				Position: elementRect.Minimum;
-				Invert: true;
-				Size: elementRect.Size;
-				Texture: original.ColorBuffer;
-				TextureColor: float4(prev TextureColor.XYZ / Math.Max(prev TextureColor.W, 1e-5f), prev TextureColor.W);
-				float3 Primaries: float3(0.299f, 0.587f, 0.114f); // CCIR 601
-				float Luminance: Math.Sqrt(Vector.Dot(TextureColor.XYZ * TextureColor.XYZ, Primaries)); // HSP Color Model
-				PixelColor: float4(Math.Lerp(TextureColor.XYZ, float3(Luminance), Amount), TextureColor.W);
-			};
+			Drawer.Instance.Draw(dc, Element, elementRect, original.ColorBuffer, Amount);
 
 			if defined(FUSELIBS_DEBUG_DRAW_RECTS)
 				DrawRectVisualizer.Capture(elementRect.Minimum, elementRect.Size, Element.WorldTransform, dc);
 
 			FramebufferPool.Release(original);
+		}
+
+		class Drawer
+		{
+			static Drawer _instance;
+			public static Drawer Instance
+			{
+				get { return _instance ?? (_instance = new Drawer()); }
+			}
+
+			public void Draw(DrawContext dc, Element element, Rect elementRect, texture2D texture, float amount)
+			{
+						draw Fuse.Drawing.Planar.Image
+						{
+							DrawContext: dc;
+							Visual: element;
+							Position: elementRect.Minimum;
+							Invert: true;
+							Size: elementRect.Size;
+							Texture: texture;
+							TextureColor: float4(prev TextureColor.XYZ / Math.Max(prev TextureColor.W, 1e-5f), prev TextureColor.W);
+							float3 Primaries: float3(0.299f, 0.587f, 0.114f); // CCIR 601
+							float Luminance: Math.Sqrt(Vector.Dot(TextureColor.XYZ * TextureColor.XYZ, Primaries)); // HSP Color Model
+							PixelColor: float4(Math.Lerp(TextureColor.XYZ, float3(Luminance), amount), TextureColor.W);
+						};
+			}
 		}
 	}
 }
