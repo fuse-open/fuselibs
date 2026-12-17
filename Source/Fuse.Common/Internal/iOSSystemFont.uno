@@ -25,7 +25,8 @@ namespace Fuse.Internal
 					var path = "/System/Library/Fonts/Core/AppleSystemUIFont";
 					var fontName = ".AppleSystemUIFont";
 
-					var ffd = new FontFaceDescriptor(new SystemFileSource(path), GetFontNameStyles(fontName));
+					var file = new SystemFileSource(path, GetSystemFontFilePath(Fuse.SystemFont.Style.Normal, Fuse.SystemFont.Weight.Normal));
+					var ffd = new FontFaceDescriptor(file, GetFontNameStyles(fontName));
 					ffd.SetFontAttributes(Fuse.SystemFont.Style.Normal,Fuse.SystemFont.Weight.Normal,Fuse.SystemFont.Design.Default, 16, false);
 					var result = new List<FontFaceDescriptor>();
 					result.Add(ffd);
@@ -72,7 +73,8 @@ namespace Fuse.Internal
 				var path = "/System/Library/Fonts/Core/AppleSystemUIFont-" + style + weight;
 				var fontName = ".AppleSystemUIFont-" + style + "-" + weight;
 
-				var ffd = new FontFaceDescriptor(new SystemFileSource(path), GetFontNameStyles(fontName));
+				var file = new SystemFileSource(path, GetSystemFontFilePath(style, weight));
+				var ffd = new FontFaceDescriptor(file, GetFontNameStyles(fontName));
 				ffd.SetFontAttributes(style,weight,Fuse.SystemFont.Design.Default, 16, false);
 				var result = new List<FontFaceDescriptor>();
 				result.Add(ffd);
@@ -128,6 +130,34 @@ namespace Fuse.Internal
 				descriptor = GetMatchingFontDescriptor(family, isItalic, "Bold");
 			return descriptor;
 		}
+
+		static Dictionary<int, string> _systemFontFilePaths = new Dictionary<int, string>();
+		static string GetSystemFontFilePath(Fuse.SystemFont.Style style, Fuse.SystemFont.Weight weight)
+		{
+			var key = (int)style * 100 + (int)weight;
+			lock (_systemFontFilePaths)
+			{
+				string path;
+				if (!_systemFontFilePaths.TryGetValue(key, out path))
+				{
+					var descriptor = GetMatchingSystemFontDescriptor(style, weight, Fuse.SystemFont.Design.Default, 16);
+					path = GetDescriptorFilePath(descriptor);
+					_systemFontFilePaths.Add(key, path);
+				}
+				return path;
+			}
+		}
+
+		[Foreign(Language.ObjC)]
+		static string GetDescriptorFilePath(ObjC.Object descriptor)
+		@{
+			CTFontRef font = CTFontCreateWithFontDescriptor((__bridge CTFontDescriptorRef)descriptor, 16.0, nullptr);
+			if (!font)
+				return nil;
+			NSURL* url = (__bridge_transfer NSURL*)CTFontCopyAttribute(font, kCTFontURLAttribute);
+			CFRelease(font);
+			return url != nil && url.isFileURL ? url.path : nil;
+		@}
 
 		static List<FontFaceDescriptor> GetDescriptorsFromFontNames(string[] fontNames)
 		{
