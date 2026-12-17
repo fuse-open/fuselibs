@@ -8,6 +8,11 @@ environment:
 
 install:
   - ps: Install-Product node $env:nodejs_version
+  # Uno requires .NET 10, which is not included in the AppVeyor image.
+  - ps: |
+      Invoke-WebRequest https://dot.net/v1/dotnet-install.ps1 -OutFile dotnet-install.ps1
+      .\dotnet-install.ps1 -Channel 10.0 -InstallDir "$env:ProgramFiles\dotnet"
+      dotnet --version
   - npm install
   - npm install android-build-tools@2.x -g
 
