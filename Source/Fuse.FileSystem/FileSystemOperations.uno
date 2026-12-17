@@ -71,7 +71,6 @@ namespace Fuse.FileSystem
 		public bool ExistsSync(string path)
 		{
 			// File.Exists also returns true special files like named pipes etc in .NET (mono and MS implementation)
-			// and also in uBase::Disk->IsFile. This makes the following work for all file system entries:
 			return File.Exists(path) || Directory.Exists(path);
 		}
 

@@ -1,6 +1,5 @@
 using Uno;
 using Uno.Compiler.ExportTargetInterop;
-using Uno.Platform2;
 using Fuse.Platform;
 
 namespace Fuse.Platform
