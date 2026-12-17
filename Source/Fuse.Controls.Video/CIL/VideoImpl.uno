@@ -85,12 +85,11 @@ namespace Fuse.Controls.VideoImpl.CIL
 			return new VideoPromise(url);
 		}
 
-		static int _tempFileCount = 0;
 		public static Future<IVideoPlayer> Load(FileSource fileSource)
 		{
-			var extension = VideoDiskCache.GetFileExtension(fileSource.Name);
-			var name = "tempVideo" + _tempFileCount.ToString() + "." + extension;
-			_tempFileCount++;
+			// Separate apps (including a preview and its desktop build) share
+			// the temp directory. Each handle must own the file it deletes.
+			var name = "tempVideo" + Guid.NewGuid().ToString() + Uno.IO.Path.GetExtension(fileSource.Name);
 			var data = fileSource.ReadAllBytes();
 			return new VideoPromise(name, data);
 		}

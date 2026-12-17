@@ -42,6 +42,7 @@
 - Fix bugs and improve native rendering for Image, Circle and Shadow (#1507)
 
 ### Fuse.Controls.Video
+- Give each bundled video its own temporary file when multiple desktop apps run together.
 - Upgrade `Fuse.Video.CIL` to .NET 6.0 (#1475)
 
 ### Fuse.Controls.ScrollView

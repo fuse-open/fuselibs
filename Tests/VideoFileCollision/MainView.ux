@@ -1,0 +1,7 @@
+<App>
+	<Panel ux:Name="holder">
+		<Video ux:Name="clip" File="../../Source/Fuse.Nodes/Tests/DrawRectsTest/data/mask.mp4"
+			AutoPlay="true" IsLooping="true" Volume="0" />
+		<Probe Holder="holder" Clip="clip" />
+	</Panel>
+</App>
