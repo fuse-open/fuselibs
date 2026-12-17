@@ -1,3 +1,6 @@
-if (DOTNET || NATIVE) && HOST_MAC {
+if (DOTNET || NATIVE) && HOST_MAC && HOST_X64 {
     OSX: "https://www.nuget.org/api/v2/package/V8.Simple-macOS/5.5.0-net6.0"
+}
+if (DOTNET || NATIVE) && HOST_MAC && HOST_ARM64 {
+    OSX: "https://www.nuget.org/api/v2/package/V8.Simple-macOS-arm64/8.9.255-net10.0"
 }
