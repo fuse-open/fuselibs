@@ -2,5 +2,6 @@
 	<type name="Fuse.Text.Implementation.Harfbuzz">
 		<copyFile sourceFile="hb-ft-cached.cc" />
 		<copyFile headerFile="hb-ft-cached.h" />
+		<require template="freetype" />
 	</type>
 </extensions>

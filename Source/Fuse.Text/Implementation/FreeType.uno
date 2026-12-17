@@ -39,6 +39,7 @@ namespace Fuse.Text.Implementation
 	[Require("source.include", "climits")]
 	[Require("source.declaration", "#include FT_FREETYPE_H")]
 	[Require("source.declaration", "#include FT_SIZES_H")]
+	[extern(CPlusPlus) Require("template", "freetype")]
 	[extern(PInvoke) Require("linkLibrary", "freetype")]
 	[extern(PInvoke) Require("linkLibrary", "z")]
 	[extern(PInvoke) Require("linkLibrary", "png")]
