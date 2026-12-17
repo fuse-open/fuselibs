@@ -1,5 +1,4 @@
 using Uno;
-using Uno.IO;
 using Uno.Compiler.ExportTargetInterop;
 
 namespace Fuse.Resources.Exif
@@ -67,54 +66,176 @@ namespace Fuse.Resources.Exif
 		}
 	}
 
-	[TargetSpecificImplementation, DotNetType("System.Drawing.Image")]
-	extern(DOTNET) class Image
-	{
-		[TargetSpecificImplementation]
-		public extern static Image FromStream(Stream stream);
-
-		[TargetSpecificImplementation]
-		public extern PropertyItem[] PropertyItems { get; }
-	}
-
-	[TargetSpecificImplementation, DotNetType("System.Drawing.Imaging.PropertyItem")]
-	extern(DOTNET) class PropertyItem
-	{
-		[TargetSpecificImplementation]
-		public extern int Id { get; set; }
-
-		[TargetSpecificImplementation]
-		public extern int Len { get; set; }
-
-		[TargetSpecificImplementation]
-		public extern short Type { get; set; }
-
-		[TargetSpecificImplementation]
-		public extern byte[] Value { get; set; }
-	}
-
 	extern(DOTNET) static class ExifDotNetImpl
 	{
-		const int OrientationTagId = 274; //as defined by the exif spec www.exif.org/Exif2-2.PDF (page 16)
+		const int OrientationTagId = 0x0112; // 274, as defined by the EXIF 2.2 spec (page 16)
+		const int TiffTypeShort = 3;
 
 		internal static ExifData FromByteArray(byte[] bytes)
 		{
-			var img = Image.FromStream(new MemoryStream(bytes));
-			return new ExifData(GetOrientation(img));
+			return new ExifData(GetOrientation(bytes));
 		}
 
-		static int GetOrientation(Image img)
+		static int GetOrientation(byte[] bytes)
 		{
-			var properties = img.PropertyItems;
-			foreach (var p in properties)
+			if (bytes == null || bytes.Length < 4)
+				return -1;
+
+			// JPEG SOI marker (0xFF 0xD8)
+			if (bytes[0] != 0xFF || bytes[1] != 0xD8)
+				return -1;
+
+			int pos = 2;
+			while (pos < bytes.Length)
 			{
-				if (p.Id == OrientationTagId)
+				// Every JPEG marker begins with 0xFF (optionally preceded by 0xFF fill bytes)
+				if (bytes[pos] != 0xFF)
+					return -1;
+
+				while (pos < bytes.Length && bytes[pos] == 0xFF)
+					pos++;
+
+				if (pos >= bytes.Length)
+					return -1;
+
+				byte marker = bytes[pos++];
+
+				// Stop at EOI (0xD9) or Start of Scan (0xDA)
+				if (marker == 0xD9 || marker == 0xDA)
+					return -1;
+
+				// Standalone zero-length markers: TEM (0x01) and RST0..RST7 / SOI (0xD0..0xD8)
+				if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD8))
+					continue;
+
+				// 0xFF 0x00 is byte-stuffing inside entropy-coded data, invalid as a header marker
+				if (marker == 0x00)
+					return -1;
+
+				// Variable-length segment: 2-byte big-endian length (inclusive of the 2 length bytes)
+				if (pos > bytes.Length - 2)
+					return -1;
+
+				int segmentLength = ((int)bytes[pos] << 8) | (int)bytes[pos + 1];
+				if (segmentLength < 2)
+					return -1;
+
+				int payloadStart = pos + 2;
+				int payloadLength = segmentLength - 2;
+				if (payloadLength > bytes.Length - payloadStart)
+					return -1;
+
+				// APP1 (0xE1) with "Exif\0\0" identifier (skips non-Exif APP1 such as XMP)
+				if (marker == 0xE1 && HasExifPrefix(bytes, payloadStart, payloadLength))
 				{
-					var orientation = p.Value.GetShort(0, true);
-					return orientation;
+					int orientation = ParseTiffOrientation(bytes, payloadStart + 6, payloadLength - 6);
+					if (orientation >= 0)
+						return orientation;
 				}
+
+				pos = payloadStart + payloadLength;
 			}
+
 			return -1;
+		}
+
+		static bool HasExifPrefix(byte[] bytes, int offset, int length)
+		{
+			return length >= 6
+				&& bytes[offset] == 0x45     // 'E'
+				&& bytes[offset + 1] == 0x78 // 'x'
+				&& bytes[offset + 2] == 0x69 // 'i'
+				&& bytes[offset + 3] == 0x66 // 'f'
+				&& bytes[offset + 4] == 0x00
+				&& bytes[offset + 5] == 0x00;
+		}
+
+		static int ParseTiffOrientation(byte[] bytes, int tiffStart, int tiffLength)
+		{
+			// TIFF header is 8 bytes: 2-byte byte order ("II" / "MM"), 2-byte magic (42), 4-byte IFD0 offset
+			if (tiffLength < 8)
+				return -1;
+
+			bool littleEndian;
+			byte b0 = bytes[tiffStart];
+			byte b1 = bytes[tiffStart + 1];
+			if (b0 == 0x49 && b1 == 0x49) // "II"
+				littleEndian = true;
+			else if (b0 == 0x4D && b1 == 0x4D) // "MM"
+				littleEndian = false;
+			else
+				return -1;
+
+			if (ReadUInt16(bytes, tiffStart + 2, littleEndian) != 42)
+				return -1;
+
+			uint ifdOffsetU = ReadUInt32(bytes, tiffStart + 4, littleEndian);
+			if (ifdOffsetU < 8 || ifdOffsetU > (uint)(tiffLength - 2))
+				return -1;
+
+			int ifdOffset = (int)ifdOffsetU;
+			int entryCount = ReadUInt16(bytes, tiffStart + ifdOffset, littleEndian);
+			int entryOffset = ifdOffset + 2;
+
+			for (int i = 0; i < entryCount; i++)
+			{
+				if (tiffLength - entryOffset < 12)
+					break;
+
+				int pos = tiffStart + entryOffset;
+				int tag = ReadUInt16(bytes, pos, littleEndian);
+				if (tag == OrientationTagId)
+				{
+					int type = ReadUInt16(bytes, pos + 2, littleEndian);
+					uint count = ReadUInt32(bytes, pos + 4, littleEndian);
+					if (type == TiffTypeShort && count >= 1)
+					{
+						int value;
+						if (count <= 2)
+						{
+							value = ReadUInt16(bytes, pos + 8, littleEndian);
+						}
+						else
+						{
+							uint valueOffset = ReadUInt32(bytes, pos + 8, littleEndian);
+							if (valueOffset < 8 || valueOffset > (uint)(tiffLength - 2))
+								return -1;
+
+							int remaining = tiffLength - (int)valueOffset;
+							if (count > (uint)(remaining / 2))
+								return -1;
+
+							value = ReadUInt16(bytes, tiffStart + (int)valueOffset, littleEndian);
+						}
+
+						return (value >= 1 && value <= 8) ? value : -1;
+					}
+				}
+
+				entryOffset += 12;
+			}
+
+			return -1;
+		}
+
+		static int ReadUInt16(byte[] bytes, int offset, bool littleEndian)
+		{
+			if (littleEndian)
+				return (int)bytes[offset] | ((int)bytes[offset + 1] << 8);
+			return ((int)bytes[offset] << 8) | (int)bytes[offset + 1];
+		}
+
+		static uint ReadUInt32(byte[] bytes, int offset, bool littleEndian)
+		{
+			if (littleEndian)
+				return (uint)bytes[offset]
+					| ((uint)bytes[offset + 1] << 8)
+					| ((uint)bytes[offset + 2] << 16)
+					| ((uint)bytes[offset + 3] << 24);
+			return ((uint)bytes[offset] << 24)
+				| ((uint)bytes[offset + 1] << 16)
+				| ((uint)bytes[offset + 2] << 8)
+				| (uint)bytes[offset + 3];
 		}
 	}
 

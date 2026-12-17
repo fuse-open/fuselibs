@@ -50,6 +50,9 @@
 ### Fuse.Drawing.Surface
 - Update assembly references for .NET 6.0 (#1476)
 
+### Fuse.Elements
+- Desktop: Replace `System.Drawing` / `libgdiplus` dependency in `ExifDotNetImpl` with a pure-Uno JPEG APP1/EXIF orientation parser and re-enable EXIF orientation unit tests on macOS
+
 ### Fuse.ImageTools
 - Android: Fix Android 13 permission (#1499)
 
