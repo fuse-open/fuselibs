@@ -19,7 +19,11 @@
 - Clip Android elements to their bounds when ClipToBounds is set (#1521)
 - Fix rendering and layout for Android edge-to-edge windows (#1519)
 
+### Fuse.Controls.Primitives
+- Rasterize transformed `FuseTextRenderer` text crisply at quantized world scale (`1.0x`-`4.0x`) without layout reflows
+
 ### Fuse.Elements
+- Bypass `1.0x` element draw caching and atlas batching when scaled above `1.05x` (unless `CachingMode="Always"`)
 - Replace the System.Drawing EXIF reader with a pure-Uno parser (#1549)
 - Draw effects on native views and add InnerShadow, ColorAdjust, ColorTransform, Elevation, ShaderEffect, Blend, and ClipPath (#1541)
 - Stop retaining removed triggers, animators, transforms, and navigation elements (#1533)

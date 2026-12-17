@@ -76,5 +76,50 @@ namespace Fuse.Test
 				}
 			}
 		}
+
+		[Test]
+		public void ScaledSubtreeSkipsDrawCacheAndBatching()
+		{
+			var scaling = new Scaling();
+			scaling.Factor = 1.0f;
+
+			var child = new Fuse.Controls.Panel();
+			child.Width = 80;
+			child.Height = 30;
+			child.Color = float4(1, 0, 0, 1);
+
+			var parent = new Fuse.Controls.Panel();
+			parent.Children.Add(scaling);
+			parent.Children.Add(child);
+
+			using (var root = TestRootPanel.CreateWithChild(parent, int2(300, 200)))
+			{
+				root.TestDraw();
+				Assert.IsFalse(Cache.IsScaledUp(child));
+				Assert.IsTrue(ElementBatcher.ShouldBatchElement(child));
+
+				// Zoomed out stays eligible for caching/batching
+				scaling.Factor = 0.75f;
+				root.TestDraw();
+				Assert.IsFalse(Cache.IsScaledUp(child));
+				Assert.IsTrue(ElementBatcher.ShouldBatchElement(child));
+
+				// Zoomed in (>1.05x) bypasses 1x bitmap caching & batching unless CachingMode.Always
+				scaling.Factor = 2.5f;
+				root.TestDraw();
+				Assert.IsTrue(Cache.IsScaledUp(child));
+				Assert.IsFalse(ElementBatcher.ShouldBatchElement(child));
+
+				child.CachingMode = CachingMode.Always;
+				Assert.IsTrue(ElementBatcher.ShouldBatchElement(child));
+
+				// Returning to 1.0x restores default caching/batching eligibility
+				child.CachingMode = CachingMode.Optimized;
+				scaling.Factor = 1.0f;
+				root.TestDraw();
+				Assert.IsFalse(Cache.IsScaledUp(child));
+				Assert.IsTrue(ElementBatcher.ShouldBatchElement(child));
+			}
+		}
 	}
 }
