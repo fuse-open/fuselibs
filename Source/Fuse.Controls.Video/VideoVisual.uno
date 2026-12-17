@@ -63,7 +63,7 @@ namespace Fuse.Controls.VideoImpl
 			Stopped
 		}
 
-		PlaybackTarget _playbackTarget = PlaybackTarget.Undefined;
+		PlaybackTarget _pendingPlayback = PlaybackTarget.Undefined;
 
 		protected override void Attach()
 		{
@@ -90,7 +90,7 @@ namespace Fuse.Controls.VideoImpl
 		}
 
 		readonly SizingContainer _sizing;
-		readonly IVideoService _videoService;
+		internal readonly IVideoService _videoService;
 
 		public VideoVisual()
 		{
@@ -130,23 +130,14 @@ namespace Fuse.Controls.VideoImpl
 
 			Control.OnDurationChanged();
 
-			var playback = (IPlayback)this;
-			switch (_playbackTarget)
-			{
-				case PlaybackTarget.Playing:
-					playback.Resume();
-					break;
-
-				case PlaybackTarget.Paused:
-					playback.Pause();
-					break;
-
-				case PlaybackTarget.Stopped:
-					playback.Stop();
-					break;
-			}
-
-			_playbackTarget = PlaybackTarget.Undefined;
+			// Apply one transition to both the decoder and the UX triggers.
+			// An explicit command sent while loading takes precedence over AutoPlay.
+			var target = _pendingPlayback;
+			_pendingPlayback = PlaybackTarget.Undefined;
+			if (target == PlaybackTarget.Undefined && Control.AutoPlay)
+				target = PlaybackTarget.Playing;
+			if (target != PlaybackTarget.Undefined)
+				SetPlayback(target);
 		}
 
 		void IVideoCallbacks.OnCompleted()
@@ -175,30 +166,40 @@ namespace Fuse.Controls.VideoImpl
 
 		void IPlayback.Stop()
 		{
-			_playbackTarget = PlaybackTarget.Stopped;
-			((IPlayback)this).Pause();
-			((IMediaPlayback)this).Position = 0.0;
+			SetPlayback(PlaybackTarget.Stopped);
 		}
 
 		void IPlayback.Pause()
 		{
-			_playbackTarget = PlaybackTarget.Paused;
-			if (_videoService.IsValid)
-			{
-				_videoService.Pause();
-				ResetTriggers();
-				Fuse.Triggers.WhilePaused.SetState(Control, true);
-			}
+			SetPlayback(PlaybackTarget.Paused);
 		}
 
 		void IPlayback.Resume()
 		{
-			_playbackTarget = PlaybackTarget.Playing;
-			if (_videoService.IsValid)
+			SetPlayback(PlaybackTarget.Playing);
+		}
+
+		void SetPlayback(PlaybackTarget target)
+		{
+			if (!_videoService.IsValid)
+			{
+				_pendingPlayback = target;
+				return;
+			}
+
+			if (target == PlaybackTarget.Playing)
 			{
 				ResetTriggers();
 				Fuse.Triggers.WhilePlaying.SetState(Control, true);
 				_videoService.Play();
+			}
+			else
+			{
+				_videoService.Pause();
+				ResetTriggers();
+				Fuse.Triggers.WhilePaused.SetState(Control, true);
+				if (target == PlaybackTarget.Stopped)
+					_videoService.Position = 0.0;
 			}
 		}
 
@@ -248,7 +249,6 @@ namespace Fuse.Controls.VideoImpl
 		void OnParamChanged(object sender, EventArgs args)
 		{
 			_videoService.IsLooping = Control.IsLooping;
-			_videoService.AutoPlay = Control.AutoPlay;
 			_videoService.Volume = Control.Volume;
 		}
 

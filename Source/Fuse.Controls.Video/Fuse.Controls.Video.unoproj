@@ -3,6 +3,9 @@
   "description": "Video",
   "publisher": "Fuse Open",
   "outputType": "library",
+  "internalsVisibleTo": [
+    "Fuse.Controls.Video.Test"
+  ],
   "references": [
     "Uno.Collections",
     "Uno.Threading"

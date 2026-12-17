@@ -1,0 +1,15 @@
+{
+  "outputType": "appTest",
+  "references": [
+    "Fuse.Controls.Video",
+    "Fuse.Nodes",
+    "Fuse.Triggers",
+    "Uno.Testing"
+  ],
+  "projects": [
+    "../../Fuse.Common/Tests/FuseTest/FuseTest.unoproj"
+  ],
+  "includes": [
+    "*.uno:source"
+  ]
+}
