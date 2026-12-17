@@ -23,18 +23,41 @@ namespace Fuse.Desktop
 			_dc = new DrawContext(this);
 		}
 
-		PointerEventData TranslatePointerEvent(Uno.Platform.PointerEventArgs args)
+		internal static PointerEventData TranslatePointerEvent(Uno.Platform.PointerEventArgs args, float pixelsPerOSPoint, float pixelsPerPoint)
 		{
+			Uno.Platform.EventModifiers modifiers = 0;
+			if (args.IsMetaKeyPressed)
+				modifiers |= Uno.Platform.EventModifiers.MetaKey;
+			if (args.IsControlKeyPressed)
+				modifiers |= Uno.Platform.EventModifiers.ControlKey;
+			if (args.IsShiftKeyPressed)
+				modifiers |= Uno.Platform.EventModifiers.ShiftKey;
+			if (args.IsAltKeyPressed)
+				modifiers |= Uno.Platform.EventModifiers.AltKey;
+			if (args.IsLeftButtonPressed)
+				modifiers |= Uno.Platform.EventModifiers.LeftButton;
+			if (args.IsMiddleButtonPressed)
+				modifiers |= Uno.Platform.EventModifiers.MiddleButton;
+			if (args.IsRightButtonPressed)
+				modifiers |= Uno.Platform.EventModifiers.RightButton;
+
 			return new PointerEventData
 			{
 				PointIndex = args.FingerId,
-				WindowPoint = args.Position * PixelsPerOSPoint / PixelsPerPoint,
+				WindowPoint = args.Position * pixelsPerOSPoint / pixelsPerPoint,
 				WheelDelta = args.WheelDelta,
 				WheelDeltaMode = args.WheelDeltaMode,
 				IsPrimary = args.IsPrimary,
 				PointerType = args.PointerType,
+				MouseButton = args.MouseButton,
+				Modifiers = modifiers,
 				Timestamp = Uno.Diagnostics.Clock.GetSeconds() - Time.FrameTimeBase,
 			};
+		}
+
+		PointerEventData TranslatePointerEvent(Uno.Platform.PointerEventArgs args)
+		{
+			return TranslatePointerEvent(args, PixelsPerOSPoint, PixelsPerPoint);
 		}
 
 		bool _dirty = true;

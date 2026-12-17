@@ -1,6 +1,7 @@
 using Uno;
 using Uno.Collections;
 using Uno.Graphics;
+using Uno.IO;
 using Fuse;
 using Fuse.Controls;
 using Uno.Testing;
@@ -321,6 +322,61 @@ namespace Fuse.Controls.Test
 			using (var root = TestRootPanel.CreateWithChild(p))
 			{
 				Assert.AreEqual( float2(20,20), p.a.ActualSize );
+			}
+		}
+
+		[Test]
+		public extern(DOTNET) void CaptureSavePngWritesValidPng()
+		{
+			const int width = 16;
+			const int height = 12;
+			var data = new byte[width * height * 4];
+			for (var i = 0; i < data.Length; i += 4)
+			{
+				data[i] = 200;
+				data[i + 1] = 100;
+				data[i + 2] = 50;
+				data[i + 3] = 255;
+			}
+
+			var cacheDir = Directory.GetUserDirectory(UserDirectory.Cache);
+			if (!Directory.Exists(cacheDir))
+				Directory.CreateDirectory(cacheDir);
+
+			var path = Uno.IO.Path.Combine(cacheDir, "panel-capture-test-" + Guid.NewGuid().ToString() + ".png");
+			try
+			{
+				var panel = new Panel();
+				panel.SavePng(data, width, height, path);
+
+				Assert.IsTrue(File.Exists(path));
+				var bytes = File.ReadAllBytes(path);
+				Assert.IsTrue(bytes.Length > 24);
+
+				// PNG signature
+				Assert.AreEqual((byte)0x89, bytes[0]);
+				Assert.AreEqual((byte)0x50, bytes[1]);
+				Assert.AreEqual((byte)0x4E, bytes[2]);
+				Assert.AreEqual((byte)0x47, bytes[3]);
+				Assert.AreEqual((byte)0x0D, bytes[4]);
+				Assert.AreEqual((byte)0x0A, bytes[5]);
+				Assert.AreEqual((byte)0x1A, bytes[6]);
+				Assert.AreEqual((byte)0x0A, bytes[7]);
+
+				// IHDR chunk header + big-endian dimensions
+				Assert.AreEqual((byte)'I', bytes[12]);
+				Assert.AreEqual((byte)'H', bytes[13]);
+				Assert.AreEqual((byte)'D', bytes[14]);
+				Assert.AreEqual((byte)'R', bytes[15]);
+				int pngWidth = (bytes[16] << 24) | (bytes[17] << 16) | (bytes[18] << 8) | bytes[19];
+				int pngHeight = (bytes[20] << 24) | (bytes[21] << 16) | (bytes[22] << 8) | bytes[23];
+				Assert.AreEqual(width, pngWidth);
+				Assert.AreEqual(height, pngHeight);
+			}
+			finally
+			{
+				if (File.Exists(path))
+					File.Delete(path);
 			}
 		}
 	}
