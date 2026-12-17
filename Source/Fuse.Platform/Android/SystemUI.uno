@@ -305,8 +305,11 @@ namespace Fuse.Platform
 			{
 				@{_systemUIState:set(@{SysUIState.Normal})};
 				View decorView = com.fuse.Activity.getRootActivity().getWindow().getDecorView();
-				// Hide the status bar.
-				decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+				int flags = View.SYSTEM_UI_FLAG_VISIBLE;
+				if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT < 30 && @{_statusbarStyle} == @{StatusBarStyle.Dark})
+					flags |= 0x2000;
+				// Show the status bar.
+				decorView.setSystemUiVisibility(flags);
 				@{HideActionBar():call()};
 				@{CompensateRootLayoutForSystemUI():call()};
 				@{cppOnTopFrameChanged(int):call((int)@{GetStatusBarHeight():call()})};
@@ -356,7 +359,30 @@ namespace Fuse.Platform
 		[Foreign(Language.Java)]
 		public static bool SetDarkStatusBarStyle()
 		@{
-			if (android.os.Build.VERSION.SDK_INT >= 23)
+			if (android.os.Build.VERSION.SDK_INT >= 30)
+			{
+				@{_statusbarStyle:set(@{StatusBarStyle.Dark})};
+				final Window window = com.fuse.Activity.getRootActivity().getWindow();
+				android.view.WindowInsetsController controller = window.getInsetsController();
+				if (controller != null)
+				{
+					controller.setSystemBarsAppearance(
+						android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+						android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+				}
+				else
+				{
+					window.getDecorView().post(new Runnable() { public void run() {
+						android.view.WindowInsetsController c = window.getInsetsController();
+						if (c != null && @{_statusbarStyle} == @{StatusBarStyle.Dark})
+							c.setSystemBarsAppearance(
+								android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+								android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+					}});
+				}
+				return true;
+			}
+			else if (android.os.Build.VERSION.SDK_INT >= 23)
 			{
 				View decorView = com.fuse.Activity.getRootActivity().getWindow().getDecorView();
 				int flags = decorView.getSystemUiVisibility();
@@ -371,7 +397,30 @@ namespace Fuse.Platform
 		[Foreign(Language.Java)]
 		public static bool SetLightStatusBarStyle()
 		@{
-			if (android.os.Build.VERSION.SDK_INT >= 23)
+			if (android.os.Build.VERSION.SDK_INT >= 30)
+			{
+				@{_statusbarStyle:set(@{StatusBarStyle.Light})};
+				final Window window = com.fuse.Activity.getRootActivity().getWindow();
+				android.view.WindowInsetsController controller = window.getInsetsController();
+				if (controller != null)
+				{
+					controller.setSystemBarsAppearance(
+						0,
+						android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+				}
+				else
+				{
+					window.getDecorView().post(new Runnable() { public void run() {
+						android.view.WindowInsetsController c = window.getInsetsController();
+						if (c != null && @{_statusbarStyle} == @{StatusBarStyle.Light})
+							c.setSystemBarsAppearance(
+								0,
+								android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+					}});
+				}
+				return true;
+			}
+			else if (android.os.Build.VERSION.SDK_INT >= 23)
 			{
 				View decorView = com.fuse.Activity.getRootActivity().getWindow().getDecorView();
 				int flags = decorView.getSystemUiVisibility();
