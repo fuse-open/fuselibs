@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <RollForward>Major</RollForward>
+    <UseWPF>true</UseWPF>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <RootNamespace>Fuse.Video.WPF.Tests</RootNamespace>
+    <AssemblyName>Fuse.Video.WPF.Tests</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Fuse.Video.CILInterface\Fuse.Video.CILInterface.csproj" />
+    <ProjectReference Include="..\Fuse.Video.WPF\Fuse.Video.WPF.csproj" />
+  </ItemGroup>
+
+</Project>

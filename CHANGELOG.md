@@ -52,6 +52,9 @@
 - Fix a leak of every `PullToReload`, which also kept the elements its states change and the panel holding them
 - `ScrollingAnimation`: update when the size of the content or the view changes, and when `Range` or `Inverse` changes. `Inverse` starts at 1
 
+### Fuse.Controls.Video
+- Windows: Cache natural video size/position while paused, cap WPF frame uploads to 60 Hz, reuse pinned pixel buffer and `VideoTexture`, and deduplicate `ProgressChanged` notifications
+
 ### Fuse.Desktop
 - Propagate mouse button and modifier flags from `DesktopRootViewport` into `Fuse.Input.Pointer` events
 
