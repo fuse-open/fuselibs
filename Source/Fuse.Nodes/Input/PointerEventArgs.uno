@@ -11,6 +11,8 @@ namespace Fuse.Input
 		public Uno.Platform.WheelDeltaMode WheelDeltaMode;
 		public bool IsPrimary;
 		public Uno.Platform.PointerType PointerType;
+		public Uno.Platform.MouseButton MouseButton;
+		public Uno.Platform.EventModifiers Modifiers;
 		public double Timestamp;
 	}
 
@@ -28,6 +30,16 @@ namespace Fuse.Input
 		public int PointIndex { get { return _data.PointIndex; } }
 		public Uno.Platform.PointerType PointerType { get { return _data.PointerType; } }
 		public bool IsPrimary { get { return _data.IsPrimary; } }
+		public Uno.Platform.MouseButton MouseButton { get { return _data.MouseButton; } }
+		public Uno.Platform.EventModifiers Modifiers { get { return _data.Modifiers; } }
+
+		public bool IsMetaKeyPressed { get { return _data.Modifiers.HasFlag(Uno.Platform.EventModifiers.MetaKey); } }
+		public bool IsControlKeyPressed { get { return _data.Modifiers.HasFlag(Uno.Platform.EventModifiers.ControlKey); } }
+		public bool IsShiftKeyPressed { get { return _data.Modifiers.HasFlag(Uno.Platform.EventModifiers.ShiftKey); } }
+		public bool IsAltKeyPressed { get { return _data.Modifiers.HasFlag(Uno.Platform.EventModifiers.AltKey); } }
+		public bool IsLeftButtonPressed { get { return _data.Modifiers.HasFlag(Uno.Platform.EventModifiers.LeftButton); } }
+		public bool IsMiddleButtonPressed { get { return _data.Modifiers.HasFlag(Uno.Platform.EventModifiers.MiddleButton); } }
+		public bool IsRightButtonPressed { get { return _data.Modifiers.HasFlag(Uno.Platform.EventModifiers.RightButton); } }
 
 		public bool TryHardCapture(object identity, Action lostCallback, Visual captureVisual = null )
 		{

@@ -19,6 +19,12 @@
 - Clip Android elements to their bounds when ClipToBounds is set (#1521)
 - Fix rendering and layout for Android edge-to-edge windows (#1519)
 
+### Fuse.Controls.Panels
+- Desktop: Pin pixel buffer with `GCHandle` in `Panel.Capture` `SavePng` to prevent GC relocation hazards and ensure `Bitmap` disposal
+
+### Fuse.Desktop
+- Propagate mouse button and modifier flags from `DesktopRootViewport` into `Fuse.Input.Pointer` events
+
 ### Fuse.Elements
 - Replace the System.Drawing EXIF reader with a pure-Uno parser (#1549)
 - Draw effects on native views and add InnerShadow, ColorAdjust, ColorTransform, Elevation, ShaderEffect, Blend, and ClipPath (#1541)
@@ -28,6 +34,9 @@
 
 ### Fuse.Gestures
 - Remove the pointer-moved handler when a gesture is removed (#1532)
+
+### Fuse.Nodes
+- Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
 
 ### Fuse.Scripting
 - Stop retaining removed JavaScript trees, HTTP requests, and modules (#1537)

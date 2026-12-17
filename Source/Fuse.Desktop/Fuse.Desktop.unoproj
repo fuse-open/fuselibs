@@ -3,6 +3,9 @@
   "description": "Default bootstrapping for desktop platforms",
   "publisher": "Fuse Open",
   "outputType": "library",
+  "internalsVisibleTo": [
+    "Fuse.Nodes.Test"
+  ],
   "projects": [
     "../Fuse.Common/Fuse.Common.unoproj",
     "../Fuse.Controls.Panels/Fuse.Controls.Panels.unoproj",

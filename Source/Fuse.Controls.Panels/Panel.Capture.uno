@@ -117,7 +117,7 @@ namespace Fuse.Controls
 			}
 		}
 
-		extern(DOTNET) void SavePng(byte[] data, int w, int h, string path)
+		internal extern(DOTNET) void SavePng(byte[] data, int w, int h, string path)
 		{
 			// flip r and b
 			int size = w * h * 4;
@@ -129,14 +129,28 @@ namespace Fuse.Controls
 				data[i + 2] = a;
 			}
 
-			IntPtr buffer =  Fuse.Drawing.DotNetNative.Marshal.UnsafeAddrOfPinnedArrayElement(data, 0);
-			var image = new Bitmap(w, h, w * 4, PixelFormat.Format32bppPArgb, buffer);
-			image.RotateFlip(RotateFlipType.Rotate180FlipX);
-			image.Save(path, ImageFormat.Png);
-			image.Dispose();
+			var handle = GCHandle.Alloc(data, GCHandleType.Pinned);
+			try
+			{
+				var buffer = handle.AddrOfPinnedObject();
+				var image = new Bitmap(w, h, w * 4, PixelFormat.Format32bppPArgb, buffer);
+				try
+				{
+					image.RotateFlip(RotateFlipType.Rotate180FlipX);
+					image.Save(path, ImageFormat.Png);
+				}
+				finally
+				{
+					image.Dispose();
+				}
+			}
+			finally
+			{
+				handle.Free();
+			}
 		}
 
-		extern(CPlusPlus) void SavePng(byte[] data, int w, int h, string path)
+		internal extern(CPlusPlus) void SavePng(byte[] data, int w, int h, string path)
 		@{
 			if (w <= 0 || h <= 0 || w > INT_MAX / 4 || h > INT_MAX / (w * 4) || data->Length() < w * h * 4)
 				U_THROW(@{Exception(string):new(uString::Utf8("Invalid PNG dimensions or pixel buffer"))});
