@@ -539,6 +539,20 @@ namespace Fuse.Controls.Native
 				view.setRotationY(rotationY);
 		@}
 
+		[Foreign(Language.Java)]
+		public void SetClipBounds(int left, int top, int right, int bottom)
+		@{
+			android.view.View view = (android.view.View)@{Fuse.Controls.Native.ViewHandle:of(_this).NativeHandle:get()};
+			view.setClipBounds(new android.graphics.Rect(left, top, right, bottom));
+		@}
+
+		[Foreign(Language.Java)]
+		public void ClearClipBounds()
+		@{
+			android.view.View view = (android.view.View)@{Fuse.Controls.Native.ViewHandle:of(_this).NativeHandle:get()};
+			view.setClipBounds(null);
+		@}
+
 		public virtual float2 Measure(LayoutParams lp, float density)
 		{
 			var handle = NativeHandle;
