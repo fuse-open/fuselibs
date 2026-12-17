@@ -103,6 +103,8 @@ namespace Fuse.Android
 			}
 		}
 
+		internal static bool HasExplicitStyle { get; private set; }
+
 		StatusBarStyle _style = StatusBarStyle.Dark;
 		/** The visual style of the status bar
 		*/
@@ -112,6 +114,7 @@ namespace Fuse.Android
 			set
 			{
 				_style = value;
+				HasExplicitStyle = true;
 				if defined(Android)
 				{
 					if (!SetStatusBarStyle(value))
