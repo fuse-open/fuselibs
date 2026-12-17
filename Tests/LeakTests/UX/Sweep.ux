@@ -1,0 +1,8 @@
+<Panel ux:Class="UX.Leaks.SweepCollection">
+	<Text ux:Class="UX.Leaks.TextFillStroke" Value="x" StrokeWidth="1"><TextFill><RadialGradient><GradientStop Offset="0" Color="#f00" /><GradientStop Offset="1" Color="#00f" /></RadialGradient></TextFill><Fuse.Leaks.Test.LeakCounter /></Text>
+	<BooleanShape ux:Class="UX.Leaks.Combined" Operation="Subtract" Width="20" Height="20" Color="#f00"><Rectangle /><Circle Width="8" Height="8" Alignment="Center" /><Fuse.Leaks.Test.LeakCounter /></BooleanShape>
+	<PathText ux:Class="UX.Leaks.TextOnPath" Data="M 0 0 L 60 0" Value="abc" FontSize="12" Color="#f00"><Fuse.Leaks.Test.LeakCounter /></PathText>
+	<Rectangle ux:Class="UX.Leaks.MeshFill" Height="4"><MeshGradient Columns="2"><MeshPoint Color="#f00" /><MeshPoint Color="#0f0" /><MeshPoint Color="#00f" /><MeshPoint Color="#fff" /></MeshGradient><Stroke Width="1"><MeshGradient Columns="2"><MeshPoint Color="#f00" /><MeshPoint Color="#0f0" /><MeshPoint Color="#00f" /><MeshPoint Color="#fff" /></MeshGradient></Stroke><Fuse.Leaks.Test.LeakCounter /></Rectangle>
+	<Panel ux:Class="UX.Leaks.ClippedToShape" Width="20" Height="20"><Rectangle Color="#f00" /><Star ux:Name="clipSource" Width="20" Height="20" Visibility="Hidden" /><ClipPath Shape="clipSource" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Star ux:Class="UX.Leaks.PatternFill" Width="20" Height="20"><Pattern Kind="Dots" Color="#f00" CellSize="6" /><Stroke Width="2"><Pattern Kind="Stripes" Color="#00f" CellSize="4" /></Stroke><Fuse.Leaks.Test.LeakCounter /></Star>
+</Panel>

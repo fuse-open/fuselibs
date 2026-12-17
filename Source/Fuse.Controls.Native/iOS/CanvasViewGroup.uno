@@ -26,6 +26,25 @@ namespace Fuse.Controls.Native.iOS
 			_nativeSurface = null;
 		}
 
+		public override void Invalidate()
+		{
+			var simple = _surfaceDrawable as ISimpleFillDrawable;
+			float4 color = float4(0);
+			float radius = 0;
+			if (simple != null && simple.TryGetSimpleFill(out color, out radius))
+				SetSimpleFill(NativeHandle, true, color.X, color.Y, color.Z, color.W, radius);
+			else
+				SetSimpleFill(NativeHandle, false, 0, 0, 0, 0, 0);
+			base.Invalidate();
+		}
+
+		[Foreign(Language.ObjC)]
+		static void SetSimpleFill(ObjC.Object handle, bool on, float r, float g, float b, float a, float radius)
+		@{
+			::CanvasViewGroup* cvg = (::CanvasViewGroup*)handle;
+			[cvg setSimpleFill:on r:r g:g b:b a:a radius:radius];
+		@}
+
 		void OnDraw(IntPtr cgContextRef)
 		{
 			if (_nativeSurface == null)
@@ -46,7 +65,6 @@ namespace Fuse.Controls.Native.iOS
 			if (_nativeSurface == null)
 			{
 				SetDrawCallback(NativeHandle, OnDraw);
-				Invalidate();
 				_nativeSurface = new NativeSurface();
 			}
 			return _nativeSurface;

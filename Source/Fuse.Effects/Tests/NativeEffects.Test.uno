@@ -300,6 +300,57 @@ namespace Fuse.Effects.Test
 		}
 
 		[Test]
+		public void ClipPathCanClipToAShape()
+		{
+			var host = new NativeEffectsRenderer();
+			var p = new Panel();
+			p.Width = 200;
+			p.Height = 100;
+			var shape = new Rectangle();
+			shape.Width = 50;
+			shape.Height = 20;
+			shape.Alignment = Alignment.TopLeft;
+			shape.Margin = float4(10, 5, 0, 0);
+			p.Children.Add(shape);
+			var clip = new ClipPath();
+			clip.Shape = shape;
+			p.Children.Add(clip);
+			host.Children.Add(p);
+
+			using (var root = TestRootPanel.CreateWithChild(host))
+			{
+				var target = new RecordingEffectTarget();
+				p.ApplyNativeEffects(target);
+				var minX = 1e9f;
+				var maxX = -1e9f;
+				var minY = 1e9f;
+				var maxY = -1e9f;
+				for (int i = 0; i + 6 < target.ClipOutline.Length; i += 7)
+				{
+					if (target.ClipOutline[i] == 3)
+						continue;
+					minX = Math.Min(minX, target.ClipOutline[i + 1]);
+					maxX = Math.Max(maxX, target.ClipOutline[i + 1]);
+					minY = Math.Min(minY, target.ClipOutline[i + 2]);
+					maxY = Math.Max(maxY, target.ClipOutline[i + 2]);
+				}
+				Assert.AreEqual(10, minX, 1e-3f);
+				Assert.AreEqual(60, maxX, 1e-3f);
+				Assert.AreEqual(5, minY, 1e-3f);
+				Assert.AreEqual(25, maxY, 1e-3f);
+
+				shape.Width = 80;
+				root.StepFrame();
+				p.ApplyNativeEffects(target);
+				maxX = -1e9f;
+				for (int i = 0; i + 6 < target.ClipOutline.Length; i += 7)
+					if (target.ClipOutline[i] != 3)
+						maxX = Math.Max(maxX, target.ClipOutline[i + 1]);
+				Assert.AreEqual(90, maxX, 1e-3f);
+			}
+		}
+
+		[Test]
 		public void BlendSendsItsModeToTheNativeView()
 		{
 			var host = new NativeEffectsRenderer();

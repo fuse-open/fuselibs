@@ -6,14 +6,14 @@ using Fuse.Scripting;
 
 namespace Fuse.Controls.Internal
 {
-	internal struct Line
+	internal struct DrawnLine
 	{
 		public readonly float2 From;
 		public readonly float2 To;
 		public readonly float Width;
 		public readonly float4 Color;
 
-		public Line(float2 from, float2 to, float width, float4 color)
+		public DrawnLine(float2 from, float2 to, float width, float4 color)
 		{
 			From = from;
 			To = to;
@@ -21,9 +21,9 @@ namespace Fuse.Controls.Internal
 			Color = color;
 		}
 
-		public Line Scale(float scale)
+		public DrawnLine Scale(float scale)
 		{
-			return new Line(From * scale, To * scale, Width * scale, Color);
+			return new DrawnLine(From * scale, To * scale, Width * scale, Color);
 		}
 	}
 
@@ -48,7 +48,7 @@ namespace Fuse.Controls.Internal
 
 	internal class Stroke
 	{
-		public readonly List<Line> Lines = new List<Line>();
+		public readonly List<DrawnLine> Lines = new List<DrawnLine>();
 		public readonly List<Circle> Circles = new List<Circle>();
 
 		public Stroke Scale(float scale)

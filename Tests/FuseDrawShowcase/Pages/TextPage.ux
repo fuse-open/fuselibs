@@ -1,0 +1,51 @@
+<Page ux:Class="TextPage">
+	<ScrollView ux:Name="sv">
+		<StackPanel Padding="16,12,16,24">
+
+			<Card Title="Outline and gradient fill" Caption="StrokeColor and StrokeWidth outline native text. A TextFill brings in any gradient, also the mesh gradient.">
+				<StackPanel ItemSpacing="6">
+					<Text Value="OUTLINE" FontSize="44" Color="#e0f2fe" StrokeColor="#0ea5e9" StrokeWidth="1.5" />
+					<Text Value="Sunset gradient" FontSize="34">
+						<TextFill><LinearGradient StartPoint="0,0" EndPoint="1,0"><GradientStop Offset="0" Color="#facc15"/><GradientStop Offset="0.5" Color="#f43f5e"/><GradientStop Offset="1" Color="#6366f1"/></LinearGradient></TextFill>
+					</Text>
+					<Text Value="Mesh text" FontSize="42" StrokeColor="#0f172a" StrokeWidth="1.5">
+						<TextFill>
+							<MeshGradient Columns="3">
+								<MeshPoint Color="#f43f5e"/><MeshPoint Color="#facc15"/><MeshPoint Color="#22c55e"/>
+								<MeshPoint Color="#a855f7"/><MeshPoint ux:Name="tm" Color="#ec4899"/><MeshPoint Color="#06b6d4"/>
+								<MeshPoint Color="#3b82f6"/><MeshPoint Color="#0ea5e9"/><MeshPoint Color="#1e3a8a"/>
+							</MeshGradient>
+						</TextFill>
+						<WhileTrue Value="true"><Cycle Target="tm.X" Low="-0.3" High="0.3" Frequency="0.3"/></WhileTrue>
+					</Text>
+					<Text Value="Glow" FontSize="46">
+						<TextFill><RadialGradient CenterPoint="0.4,0.5" FocalPoint="0.25,0.35" EndRadius="1.1"><GradientStop Offset="0" Color="#ffffff"/><GradientStop Offset="0.45" Color="#67e8f9"/><GradientStop Offset="1" Color="#0e7490"/></RadialGradient></TextFill>
+					</Text>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Text on a path" Caption="PathText sets each letter on a curve. It is a shape, so fill, stroke and gradients work. StartOffset animates the text along the path.">
+				<Panel Height="120">
+					<Path Data="M 4 90 C 70 -10, 170 -10, 236 90" Width="240" Height="100" Alignment="CenterLeft" StrokeColor="#334155" StrokeWidth="1" StrokeDashLength="3" StrokeGapLength="4" />
+					<PathText ux:Name="wave" Data="M 4 90 C 70 -10, 170 -10, 236 90" Value="Letters follow the curve" FontSize="20" Width="240" Height="100" Alignment="CenterLeft" StartOffset="0">
+						<LinearGradient><GradientStop Offset="0" Color="#22d3ee"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient>
+					</PathText>
+					<WhileTrue Value="true"><Cycle Target="wave.StartOffset" Low="-12" High="30" Frequency="0.2"/></WhileTrue>
+				</Panel>
+			</Card>
+
+			<Card Title="A badge with circular text" Caption="A circular path, letter spacing, and a star in the middle.">
+				<Panel Width="170" Height="170" Alignment="Left">
+					<Circle Width="150" Height="150"><Stroke Width="1.5" Color="#334155"/></Circle>
+					<PathText ux:Name="badgeText" Data="M 0 60 A 60 60 0 1 1 120 60 A 60 60 0 1 1 0 60" Value="FUSE DRAWING * NATIVE * FAST * " FontSize="13" LetterSpacing="2.4" Width="120" Height="120" Alignment="Center" Color="#fde68a" />
+					<WhileTrue Value="true"><Spin Target="badgeText" Frequency="0.05" /></WhileTrue>
+					<Star Width="44" Height="44" Alignment="Center">
+						<RadialGradient FocalPoint="0.35,0.3"><GradientStop Offset="0" Color="#fff7ae"/><GradientStop Offset="1" Color="#f59e0b"/></RadialGradient>
+					</Star>
+				</Panel>
+			</Card>
+
+		</StackPanel>
+		<WhileTrue Value="{scrolled}"><ScrollTo Target="sv" RelativePosition="0,1" /></WhileTrue>
+	</ScrollView>
+</Page>

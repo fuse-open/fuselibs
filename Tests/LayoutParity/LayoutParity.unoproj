@@ -1,0 +1,6 @@
+{
+  "Title": "LayoutParity",
+  "RootNamespace": "",
+  "Packages": ["Fuse"],
+  "Includes": ["MainView.ux:UX", "photo.png:Bundle"]
+}

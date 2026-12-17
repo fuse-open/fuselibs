@@ -34,12 +34,12 @@ namespace Fuse.Controls.Native.iOS
 			_ctx.FillRect(rect);
 		}
 
-		public void Draw(Line line)
+		public void Draw(DrawnLine line)
 		{
 			_ctx.DrawLine(line.Scale(_pixelsPerPoint));
 		}
 
-		public void Draw(IList<Line> lines)
+		public void Draw(IList<DrawnLine> lines)
 		{
 			foreach (var line in lines)
 				Draw(line);
@@ -91,7 +91,7 @@ namespace Fuse.Controls.Native.iOS
 
 	extern(iOS) static class CGContextExtensions
 	{
-		public static void DrawLine(this CGContext ctx, Internal.Line line)
+		public static void DrawLine(this CGContext ctx, Internal.DrawnLine line)
 		{
 			ctx.StrokeColor = line.Color;
 			var from = line.From;

@@ -1,0 +1,58 @@
+<Page ux:Class="EffectsPage">
+	<ScrollView ux:Name="sv">
+		<StackPanel Padding="16,12,16,24">
+
+			<Card Title="Elevation, shadows and glows" Caption="Elevation levels 2, 8 and 20; a coloured DropShadow with a Spread; an InnerShadow for a pressed look.">
+				<Panel Background="#e5eaf3" Height="230">
+					<StackPanel Orientation="Horizontal" ItemSpacing="24" Alignment="TopCenter" Margin="0,24,0,0">
+						<Rectangle Width="70" Height="70" CornerRadius="14" Color="#ffffff"><Elevation Level="2"/></Rectangle>
+						<Rectangle Width="70" Height="70" CornerRadius="14" Color="#ffffff"><Elevation Level="8"/></Rectangle>
+						<Rectangle Width="70" Height="70" CornerRadius="14" Color="#ffffff"><Elevation Level="20"/></Rectangle>
+					</StackPanel>
+					<StackPanel Orientation="Horizontal" ItemSpacing="24" Alignment="BottomCenter" Margin="0,0,0,26">
+						<Rectangle Width="84" Height="56" CornerRadius="28" Color="#f43f5e"><DropShadow Color="#f43f5eaa" Size="16" Distance="8" Angle="90" Spread="0.1"/></Rectangle>
+						<Rectangle Width="84" Height="56" CornerRadius="28" Color="#3b82f6"><DropShadow Color="#3b82f6aa" Size="22" Distance="0" Spread="0.2"/></Rectangle>
+						<Rectangle Width="84" Height="56" CornerRadius="14" Color="#dbe3f0"><InnerShadow Color="#00000055" Size="8" Distance="4" Angle="90"/></Rectangle>
+					</StackPanel>
+				</Panel>
+			</Card>
+
+			<Card Title="A gradient shadow (blur a gradient copy)" Caption="A DropShadow has one colour. For a gradient glow, blur a gradient copy behind the element. This works the same in native views and in GL.">
+				<Panel Background="#e5eaf3" Height="130">
+					<Rectangle Width="180" Height="64" CornerRadius="18" Color="#ffffff" Alignment="Center" />
+					<Rectangle Width="170" Height="60" CornerRadius="18" Alignment="Center" Offset="0,18" Opacity="0.8">
+						<LinearGradient StartPoint="0,0" EndPoint="1,0"><GradientStop Offset="0" Color="#f43f5e"/><GradientStop Offset="1" Color="#3b82f6"/></LinearGradient>
+						<Blur Radius="14" />
+					</Rectangle>
+				</Panel>
+			</Card>
+
+			<Card Title="Colour effects on one picture" Caption="Original, Desaturate, Duotone, ColorAdjust and Halftone, all on the same mesh gradient. Halftone needs Android 13 or later.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="8">
+					<Rectangle Width="56" Height="76" CornerRadius="10"><MeshGradient Columns="2"><MeshPoint Color="#f43f5e"/><MeshPoint Color="#facc15"/><MeshPoint Color="#3b82f6"/><MeshPoint Color="#22c55e"/></MeshGradient></Rectangle>
+					<Rectangle Width="56" Height="76" CornerRadius="10"><MeshGradient Columns="2"><MeshPoint Color="#f43f5e"/><MeshPoint Color="#facc15"/><MeshPoint Color="#3b82f6"/><MeshPoint Color="#22c55e"/></MeshGradient><Desaturate Amount="1"/></Rectangle>
+					<Rectangle Width="56" Height="76" CornerRadius="10"><MeshGradient Columns="2"><MeshPoint Color="#f43f5e"/><MeshPoint Color="#facc15"/><MeshPoint Color="#3b82f6"/><MeshPoint Color="#22c55e"/></MeshGradient><Duotone Light="1,0.85,0.4" Shadow="0.1,0.1,0.5"/></Rectangle>
+					<Rectangle Width="56" Height="76" CornerRadius="10"><MeshGradient Columns="2"><MeshPoint Color="#f43f5e"/><MeshPoint Color="#facc15"/><MeshPoint Color="#3b82f6"/><MeshPoint Color="#22c55e"/></MeshGradient><ColorAdjust Saturation="1.6" Contrast="1.15" Brightness="0.05"/></Rectangle>
+					<Rectangle Width="56" Height="76" CornerRadius="10"><MeshGradient Columns="2"><MeshPoint Color="#f43f5e"/><MeshPoint Color="#facc15"/><MeshPoint Color="#3b82f6"/><MeshPoint Color="#22c55e"/></MeshGradient><Halftone Spacing="7"/></Rectangle>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Blur and frosted glass" Caption="Blur softens an element. Glass blurs whatever is behind it, here a scene of coloured circles.">
+				<Panel Height="150">
+					<Panel ux:Name="scene" Layer="Background">
+						<Circle Width="70" Height="70" Color="#f43f5e" Alignment="CenterLeft" Margin="20,0,0,0"/>
+						<Circle Width="90" Height="90" Color="#facc15" Alignment="Center"/>
+						<Circle Width="70" Height="70" Color="#22d3ee" Alignment="CenterRight" Margin="0,0,20,0"/>
+						<Rectangle Layer="Background" Color="#0f172a" CornerRadius="14"/>
+					</Panel>
+					<Rectangle Width="200" Height="64" CornerRadius="16" Color="#ffffff22" Alignment="Center">
+						<Glass Background="scene" Radius="14"/>
+						<Stroke Width="1" Color="#ffffff55"/>
+					</Rectangle>
+				</Panel>
+			</Card>
+
+		</StackPanel>
+		<WhileTrue Value="{scrolled}"><ScrollTo Target="sv" RelativePosition="0,1" /></WhileTrue>
+	</ScrollView>
+</Page>

@@ -67,12 +67,17 @@ namespace Fuse.Controls
 
 		protected override bool NeedSurface
 		{
-			get { return VisualContext != VisualContext.Graphics; }
+			get { return VisualContext != VisualContext.Graphics || HasSurfaceOnlyStroke; }
 		}
 
 		protected override SurfacePath CreateSurfacePath(Surface surface)
 		{
 			return CreateEllipticalPath( surface, Center, float2(Radius), true );
+		}
+
+		internal override SurfacePath CreateStrokeSurfacePath(Surface surface, float delta, StrokeEdges edges)
+		{
+			return CreateEllipticalPath( surface, Center, float2(Math.Max(0, Radius + delta)), true );
 		}
 
 		internal override IList<LineSegment> GetOutlineSegments()

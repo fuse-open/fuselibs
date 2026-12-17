@@ -1,0 +1,88 @@
+<Page ux:Class="ShapesPage">
+	<ScrollView ux:Name="sv">
+		<StackPanel Padding="16,12,16,24">
+
+			<Card Title="Per-side borders and dashed outlines" Caption="Edges draws only the sides you choose, so list rows and accent bars need no extra shapes. DashLength turns any outline into a dashed one.">
+				<StackPanel ItemSpacing="10">
+					<Rectangle Height="52" Color="#111c33" CornerRadius="0">
+						<Stroke Width="2" Color="#38bdf8" Edges="Bottom" />
+						<Text Value="Row with a bottom border" Color="#e2e8f0" Alignment="CenterLeft" Margin="14,0,0,0" FontSize="14"/>
+					</Rectangle>
+					<Rectangle Height="52" Color="#111c33" CornerRadius="10">
+						<Stroke Width="5" Color="#f43f5e" Edges="Left" />
+						<Text Value="Card with an accent bar on the left" Color="#e2e8f0" Alignment="CenterLeft" Margin="18,0,0,0" FontSize="14"/>
+					</Rectangle>
+					<Rectangle Height="56" CornerRadius="14">
+						<Stroke Width="2" Color="#94a3b8" DashLength="7" GapLength="5" LineCap="Round" />
+						<Text Value="+ Drop a file here" Color="#cbd5e1" Alignment="Center" FontSize="15"/>
+					</Rectangle>
+					<Rectangle Height="56" CornerRadius="14">
+						<Stroke ux:Name="march" Width="2.5" Color="#facc15" DashLength="9" GapLength="6" />
+						<WhileTrue Value="true"><Cycle Target="march.DashOffset" Low="0" High="15" Frequency="1.2" Waveform="Sawtooth"/></WhileTrue>
+						<Text Value="Marching ants selection" Color="#fde68a" Alignment="Center" FontSize="15"/>
+					</Rectangle>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Corners: circular, squircle, elliptical" Caption="CornerSmoothing makes the continuous curve of app icons. CornerRadiusY gives the horizontal and vertical radius of a corner their own value.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="12">
+					<Panel Width="76" Height="76">
+						<Rectangle CornerRadius="26"><LinearGradient><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#6366f1"/></LinearGradient></Rectangle>
+						<Text Value="26" Color="#fff" Alignment="Center" FontSize="13"/>
+					</Panel>
+					<Panel Width="76" Height="76">
+						<Rectangle CornerRadius="26" CornerSmoothing="0.6"><LinearGradient><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#6366f1"/></LinearGradient></Rectangle>
+						<Text Value="0.6" Color="#fff" Alignment="Center" FontSize="13"/>
+					</Panel>
+					<Panel Width="76" Height="76">
+						<Rectangle CornerRadius="26" CornerSmoothing="1"><LinearGradient><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#6366f1"/></LinearGradient></Rectangle>
+						<Text Value="1" Color="#fff" Alignment="Center" FontSize="13"/>
+					</Panel>
+				</StackPanel>
+				<StackPanel Orientation="Horizontal" ItemSpacing="12" Margin="0,6,0,0">
+					<Rectangle Width="110" Height="60" CornerRadius="55" CornerRadiusY="22" Color="#f97316" />
+					<Rectangle Width="110" Height="60" CornerRadius="60,6,60,6" CornerRadiusY="30,30,30,30" Color="#10b981" />
+					<Rectangle Width="60" Height="60" CornerRadius="30,0,30,0" CornerRadiusY="60,0,60,0" Color="#ec4899" />
+				</StackPanel>
+			</Card>
+
+			<Card Title="Trim: progress ring and a checkmark that draws itself" Caption="TrimStart and TrimEnd draw only a part of an outline. They animate like any property.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="24">
+					<Panel Width="96" Height="96">
+						<Text Value="Trim" Color="#e2e8f0" Alignment="Center" FontSize="14"/>
+						<Circle>
+							<Stroke ux:Name="ringStroke" Width="10" Color="#22c55e" LineCap="Round" TrimEnd="0.6" />
+							<Rotation Degrees="-90" />
+						</Circle>
+						<Circle Layer="Background"><Stroke Width="10" Color="#26365a" /></Circle>
+						<WhileTrue Value="true"><Cycle Target="ringStroke.TrimEnd" Low="0.08" High="1" Frequency="0.25"/></WhileTrue>
+					</Panel>
+					<Panel Width="96" Height="96">
+						<Circle Layer="Background" Color="#14532d" />
+						<Path Data="M 18 50 L 40 72 L 80 26" Width="60" Height="46" Alignment="Center">
+							<Stroke ux:Name="tick" Width="7" Color="#4ade80" LineCap="Round" LineJoin="Round" TrimEnd="1"/>
+						</Path>
+						<WhileTrue Value="true"><Cycle Target="tick.TrimEnd" Low="0" High="1" Frequency="0.35" Waveform="Sawtooth"/></WhileTrue>
+					</Panel>
+				</StackPanel>
+			</Card>
+
+			<Card Title="New shapes" Caption="Line, Polyline, Polygon and Ring: a sparkline, a hexagon badge, and a donut made of three Ring slices.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="18">
+					<Polyline Width="110" Height="60" Points="0,0.83 0.16,0.5 0.33,0.63 0.49,0.2 0.65,0.43 0.82,0.1 1,0.33"><Stroke Width="3" Color="#38bdf8" LineJoin="Round" LineCap="Round" /></Polyline>
+					<Polygon Width="66" Height="66" Points="0.5,0 0.95,0.25 0.95,0.75 0.5,1 0.05,0.75 0.05,0.25" Color="#a855f7">
+						<Stroke Width="2" Color="#e9d5ff" />
+					</Polygon>
+					<Panel Width="78" Height="78">
+						<Ring InnerRadius="0.62" StartAngleDegrees="-90" LengthAngleDegrees="140" Color="#f43f5e" />
+						<Ring InnerRadius="0.62" StartAngleDegrees="55" LengthAngleDegrees="110" Color="#facc15" />
+						<Ring InnerRadius="0.62" StartAngleDegrees="170" LengthAngleDegrees="100" Color="#22d3ee" />
+					</Panel>
+				</StackPanel>
+				<Line Height="6" StrokeColor="#475569" StrokeWidth="2" StrokeDashLength="4" StrokeGapLength="4" Margin="0,4,0,0" />
+			</Card>
+
+		</StackPanel>
+		<WhileTrue Value="{scrolled}"><ScrollTo Target="sv" RelativePosition="0,1" /></WhileTrue>
+	</ScrollView>
+</Page>

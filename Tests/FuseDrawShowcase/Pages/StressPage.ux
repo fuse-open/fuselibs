@@ -1,0 +1,23 @@
+<Page ux:Class="StressPage">
+	<DockPanel>
+		<StackPanel Dock="Top" Padding="12,8,12,8" ItemSpacing="6" Background="#0b1224">
+			<StackPanel Orientation="Horizontal" ItemSpacing="4">
+				<Each Items="{modeChips}"><Chip Label="{label}" Active="{active}" Clicked="{go}" /></Each>
+			</StackPanel>
+			<StackPanel Orientation="Horizontal" ItemSpacing="4">
+				<Each Items="{tileChips}"><Chip Label="{label}" Active="{active}" Clicked="{go}" /></Each>
+				<Panel Height="32" Padding="14,0" Clicked="{toggleSoak}" Margin="12,0,0,0">
+					<Text ux:Name="soakText" Value="Start soak" Color="#ffffff" FontSize="13" Alignment="Center" />
+					<Rectangle ux:Name="soakBg" Layer="Background" CornerRadius="16" Color="#16a34a" />
+					<WhileTrue Value="{soakRunning}"><Change soakBg.Color="#dc2626" /><Change soakText.Value="Stop soak" /></WhileTrue>
+				</Panel>
+			</StackPanel>
+			<Text Value="{soakStatus}" Color="#fbbf24" FontSize="12" TextWrapping="Wrap" />
+		</StackPanel>
+		<Match Value="{stressMode}">
+			<Case String="animated"><StressAnimated /></Case>
+			<Case String="churn"><StressChurn /></Case>
+
+		</Match>
+	</DockPanel>
+</Page>

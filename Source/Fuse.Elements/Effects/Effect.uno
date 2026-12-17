@@ -65,6 +65,8 @@ namespace Fuse.Effects
 
 		public abstract void Render(DrawContext dc);
 
+		public virtual bool ClipsHitTest(float2 localPoint) { return false; }
+
 		public virtual bool UsesNativeShape
 		{
 			get { return false; }

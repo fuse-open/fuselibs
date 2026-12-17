@@ -3,12 +3,36 @@ using Uno.Collections;
 
 using Fuse.Drawing;
 using Fuse.Controls.Native;
+using Fuse.Effects;
 
 namespace Fuse.Controls
 {
-	public abstract partial class Shape : INativeEffectShape
+	public abstract partial class Shape : INativeEffectShape, IClipShape
 	{
 		internal virtual IList<LineSegment> GetOutlineSegments() { return null; }
+		internal virtual IList<LineSegment> GetGeometrySegments() { return GetOutlineSegments(); }
+
+		IList<LineSegment> Fuse.Effects.IClipShape.GetClipSegments() { return GetGeometrySegments(); }
+		Visual Fuse.Effects.IClipShape.ClipVisual { get { return this; } }
+		bool Fuse.Effects.IClipShape.ClipEvenOdd { get { return ClipUsesEvenOdd; } }
+		internal virtual bool ClipUsesEvenOdd { get { return false; } }
+
+		Action _clipChanged;
+		void Fuse.Effects.IClipShape.AddClipListener(Action changed) { _clipChanged += changed; }
+		void Fuse.Effects.IClipShape.RemoveClipListener(Action changed) { _clipChanged -= changed; }
+
+		void NotifyClipChanged()
+		{
+			if (_clipChanged != null)
+				_clipChanged();
+		}
+
+		protected override void InvalidateLocalTransform()
+		{
+			base.InvalidateLocalTransform();
+			NotifyClipChanged();
+		}
+		internal virtual SurfacePath CreateStrokeSurfacePath(Surface surface, float delta, StrokeEdges edges) { return null; }
 		internal override bool NativeOutlineDependsOnSize { get { return true; } }
 		internal virtual float4 NativeCornerRadiusValue { get { return float4(0); } }
 
@@ -76,6 +100,8 @@ namespace Fuse.Controls
 			return result;
 		}
 
+		internal bool HasSurface { get { return _surface != null; } }
+
 		virtual protected bool NeedSurface { get { return true; } }
 
 		bool _surfacePathDirty;
@@ -83,7 +109,8 @@ namespace Fuse.Controls
 
 		protected virtual void OnSurfaceRooted()
 		{
-			_watcher = new DrawObjectWatcher();
+			if (_watcher == null)
+				_watcher = new DrawObjectWatcher();
 			_watcher.OnRooted(this);
 		}
 
@@ -106,17 +133,24 @@ namespace Fuse.Controls
 
 			This should be used even in non-surface mode. It will invalidate the visual.
 		*/
+		internal void InvalidateCombinedPath()
+		{
+			InvalidateSurfacePath();
+		}
+
 		protected virtual void InvalidateSurfacePath()
 		{
 			_surfacePathDirty = true;
 			InvalidateVisual();
 			NativeOutlineChanged();
+			NotifyClipChanged();
+			var combined = Parent as BooleanShape;
+			if (combined != null)
+				combined.InvalidateCombinedPath();
 		}
 
 		void IDrawObjectWatcherFeedback.Changed(object obj)
 		{
-			if (obj is Stroke)
-				InvalidateLayout(); //TODO: optimize, since only `Path` needs a Layout invalidation, and only sometimes
 			InvalidateVisual();
 		}
 
@@ -146,7 +180,7 @@ namespace Fuse.Controls
 				_surface.Unprepare(b);
 		}
 
-		void ISurfaceDrawable.Draw(Surface surface)
+		internal void SyncWatcher()
 		{
 			Watcher.Reset();
 			//TODO: convert to indexed loop, also other places in Shape
@@ -161,6 +195,29 @@ namespace Fuse.Controls
 					Watcher.Add(stroke);
 			}
 			Watcher.Sync();
+		}
+
+		internal virtual bool TryGetSimpleFill(out float4 color, out float cornerRadius)
+		{
+			color = float4(0);
+			cornerRadius = 0;
+			return false;
+		}
+
+		bool ISimpleFillDrawable.TryGetSimpleFill(out float4 color, out float cornerRadius)
+		{
+			if (_surface == null || _watcher == null)
+			{
+				color = float4(0);
+				cornerRadius = 0;
+				return false;
+			}
+			return TryGetSimpleFill(out color, out cornerRadius);
+		}
+
+		void ISurfaceDrawable.Draw(Surface surface)
+		{
+			SyncWatcher();
 
 			var path = GetSurfacePath(surface);
 			if (HasFills)
@@ -172,7 +229,21 @@ namespace Fuse.Controls
 			if (HasStrokes)
 			{
 				foreach (var stroke in Strokes)
-					surface.StrokePath(path,stroke);
+				{
+					var delta = stroke.Offset;
+					if (stroke.Alignment == StrokeAlignment.Inside)
+						delta -= stroke.Width * 0.5f;
+					else if (stroke.Alignment == StrokeAlignment.Outside)
+						delta += stroke.Width * 0.5f;
+
+					if (stroke.Edges == StrokeEdges.None)
+						continue;
+
+					var aligned = delta != 0 || !stroke.HasAllEdges ? CreateStrokeSurfacePath(surface, delta, stroke.Edges) : null;
+					surface.StrokePath(aligned ?? path, stroke);
+					if (aligned != null)
+						surface.DisposePath(aligned);
+				}
 			}
 		}
 

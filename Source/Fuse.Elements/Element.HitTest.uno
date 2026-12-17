@@ -56,6 +56,9 @@ namespace Fuse.Elements
 			if (ClipToBounds && !IsPointInside(htc.LocalPoint))
 				return;
 
+			if (HitTestClippedByEffect(htc.LocalPoint))
+				return;
+
 			if (HitTestMode.HasFlag(HitTestMode.Children))
 				OnHitTestChildren(htc);
 			if (HitTestMode.HasFlag(HitTestMode.LocalVisual))

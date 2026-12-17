@@ -1,0 +1,49 @@
+<ScrollView ux:Class="StressAnimated">
+	<WrapPanel Padding="8,8,8,16">
+		<Each Count="{tileCount}">
+			<Panel Width="104" Height="104" Margin="3">
+				<Rectangle CornerRadius="16">
+					<MeshGradient Columns="3">
+						<MeshPoint Color="#f43f5e"/><MeshPoint Color="#f59e0b"/><MeshPoint Color="#22c55e"/>
+						<MeshPoint Color="#a855f7"/><MeshPoint ux:Name="mp" Color="#ffffff"/><MeshPoint Color="#06b6d4"/>
+						<MeshPoint Color="#6366f1"/><MeshPoint Color="#ec4899"/><MeshPoint Color="#facc15"/>
+					</MeshGradient>
+				</Rectangle>
+				<WhileTrue Value="true"><Cycle Target="mp.X" Low="-0.25" High="0.25" Frequency="0.4"/><Cycle Target="mp.Y" Low="-0.25" High="0.25" Frequency="0.55"/></WhileTrue>
+			</Panel>
+		</Each>
+		<Each Count="{tileCount}">
+			<Panel Width="104" Height="104" Margin="3">
+				<Circle Width="80" Height="80"><Stroke ux:Name="ring" Width="9" LineCap="Round" Color="#38bdf8" TrimEnd="0.5"/><Rotation Degrees="-90"/></Circle>
+				<Circle Width="80" Height="80"><Stroke ux:Name="dash" Width="2" Color="#e879f9" DashLength="5" GapLength="4"/></Circle>
+				<WhileTrue Value="true"><Cycle Target="ring.TrimEnd" Low="0.05" High="1" Frequency="0.5"/><Cycle Target="dash.DashOffset" Low="0" High="9" Frequency="1.5" Waveform="Sawtooth"/></WhileTrue>
+			</Panel>
+		</Each>
+		<Each Count="{tileCount}">
+			<Panel Width="104" Height="104" Margin="3">
+				<Rectangle CornerRadius="16"><Pattern ux:Name="pat" Kind="Stripes" Color="#7dd3fc" BackgroundColor="#0369a1" CellSize="12" Thickness="6"/></Rectangle>
+				<WhileTrue Value="true"><Cycle Target="pat.AngleDegrees" Low="0" High="90" Frequency="0.3"/></WhileTrue>
+			</Panel>
+		</Each>
+		<Each Count="{tileCount}">
+			<Panel Width="104" Height="104" Margin="3">
+				<Rectangle Color="#22c55e" CornerRadius="16" />
+				<Circle ux:Name="spot" Width="60" Height="60" Alignment="CenterLeft" Visibility="Hidden"><Translation ux:Name="spotMove"/></Circle>
+				<ClipPath Shape="spot" />
+				<WhileTrue Value="true"><Cycle Target="spotMove.X" Low="0" High="44" Frequency="0.7"/></WhileTrue>
+			</Panel>
+		</Each>
+		<Each Count="{tileCount}">
+			<Panel Width="104" Height="104" Margin="3">
+				<Rectangle CornerRadius="16"><LinearGradient><GradientStop Offset="0" Color="#f97316"/><GradientStop Offset="1" Color="#be123c"/></LinearGradient><Blur ux:Name="blurEffect" Radius="4"/></Rectangle>
+				<WhileTrue Value="true"><Cycle Target="blurEffect.Radius" Low="0" High="10" Frequency="0.4"/></WhileTrue>
+			</Panel>
+		</Each>
+		<Each Count="{tileCount}">
+			<Panel Width="104" Height="104" Margin="3">
+				<PathText ux:Name="wave" Data="M 4 60 C 30 -10, 70 -10, 96 60" Value="Stress test text" FontSize="13" Width="100" Height="64" Alignment="Center" Color="#fde68a" />
+				<WhileTrue Value="true"><Cycle Target="wave.StartOffset" Low="-10" High="20" Frequency="0.5"/></WhileTrue>
+			</Panel>
+		</Each>
+	</WrapPanel>
+</ScrollView>

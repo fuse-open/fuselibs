@@ -1,0 +1,71 @@
+<Page ux:Class="GradientsPage">
+	<ScrollView ux:Name="sv">
+		<StackPanel Padding="16,12,16,24">
+
+			<Card Title="Gradient panel backgrounds" Caption="Any gradient is now drawn as a Panel background in native views, and follows resizing and changed stops.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="10">
+					<Panel Width="96" Height="96">
+						<LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#f43f5e"/><GradientStop Offset="1" Color="#6366f1"/></LinearGradient>
+						<Text Value="Linear" Color="#fff" FontSize="13" Alignment="Center"/>
+					</Panel>
+					<Panel Width="96" Height="96">
+						<RadialGradient><GradientStop Offset="0" Color="#fde047"/><GradientStop Offset="1" Color="#be123c"/></RadialGradient>
+						<Text Value="Radial" Color="#fff" FontSize="13" Alignment="Center"/>
+					</Panel>
+					<Panel Width="96" Height="96">
+						<AngularGradient StartAngleDegrees="-90"><GradientStop Offset="0" Color="#22d3ee"/><GradientStop Offset="0.5" Color="#a855f7"/><GradientStop Offset="1" Color="#22d3ee"/></AngularGradient>
+						<Text Value="Angular" Color="#fff" FontSize="13" Alignment="Center"/>
+					</Panel>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Focal point" Caption="The highlight of the sphere is the FocalPoint, the edge stays where the outer circle is. A StartRadius makes a hollow glow.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="14">
+					<Circle Width="90" Height="90">
+						<RadialGradient><GradientStop Offset="0" Color="#ffffff"/><GradientStop Offset="0.4" Color="#fbbf24"/><GradientStop Offset="1" Color="#b45309"/></RadialGradient>
+					</Circle>
+					<Circle Width="90" Height="90">
+						<RadialGradient FocalPoint="0.3,0.3"><GradientStop Offset="0" Color="#ffffff"/><GradientStop Offset="0.4" Color="#fbbf24"/><GradientStop Offset="1" Color="#b45309"/></RadialGradient>
+					</Circle>
+					<Circle Width="90" Height="90">
+						<RadialGradient ux:Name="orb" FocalPoint="0.35,0.35" StartRadius="0.1" EndRadius="0.5"><GradientStop Offset="0" Color="#a5f3fc"/><GradientStop Offset="1" Color="#0e7490"/></RadialGradient>
+						<WhileTrue Value="true"><Cycle Target="orb.EndRadius" Low="0.35" High="0.55" Frequency="0.3"/></WhileTrue>
+					</Circle>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Angular gradient: colour wheel and spinner" Caption="Conic gradients as a fill and as a stroke. The ring uses TrimEnd and spins.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="22">
+					<Circle Width="96" Height="96">
+						<AngularGradient StartAngleDegrees="-90">
+							<GradientStop Offset="0" Color="#ef4444"/><GradientStop Offset="0.17" Color="#f59e0b"/><GradientStop Offset="0.33" Color="#84cc16"/>
+							<GradientStop Offset="0.5" Color="#06b6d4"/><GradientStop Offset="0.67" Color="#6366f1"/><GradientStop Offset="0.83" Color="#d946ef"/><GradientStop Offset="1" Color="#ef4444"/>
+						</AngularGradient>
+					</Circle>
+					<Circle Width="96" Height="96">
+						<Stroke Width="10" LineCap="Round" TrimEnd="0.75">
+							<AngularGradient StartAngleDegrees="-90"><GradientStop Offset="0" Color="#0ea5e9"/><GradientStop Offset="0.75" Color="#a855f7"/><GradientStop Offset="1" Color="#a855f7"/></AngularGradient>
+						</Stroke>
+						<WhileTrue Value="true"><Spin Frequency="0.5" /></WhileTrue>
+					</Circle>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Mesh gradient with moving points" Caption="A 3 by 3 grid of colours. The centre point moves and changes colour, the rest of the field follows.">
+				<Rectangle Height="150" CornerRadius="16">
+					<MeshGradient Columns="3">
+						<MeshPoint Color="#0ea5e9"/><MeshPoint Color="#6366f1"/><MeshPoint Color="#a855f7"/>
+						<MeshPoint Color="#22d3ee"/><MeshPoint ux:Name="centre" Color="#f472b6"/><MeshPoint Color="#f43f5e"/>
+						<MeshPoint Color="#10b981"/><MeshPoint Color="#facc15"/><MeshPoint Color="#fb923c"/>
+					</MeshGradient>
+					<WhileTrue Value="true">
+						<Cycle Target="centre.X" Low="-0.22" High="0.22" Frequency="0.17"/>
+						<Cycle Target="centre.Y" Low="-0.22" High="0.22" Frequency="0.23"/>
+					</WhileTrue>
+				</Rectangle>
+			</Card>
+
+		</StackPanel>
+		<WhileTrue Value="{scrolled}"><ScrollTo Target="sv" RelativePosition="0,1"/></WhileTrue>
+	</ScrollView>
+</Page>

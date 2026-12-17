@@ -60,6 +60,12 @@ namespace Fuse.Drawing
 						item.Prepared = false;
 					}
 
+					if (item.Listening)
+					{
+						item.DrawObject.RemovePropertyListener(this);
+						item.Listening = false;
+					}
+
 					_items.RemoveAt(i);
 				}
 			}

@@ -1,0 +1,103 @@
+<Page ux:Class="BlendPage">
+	<ScrollView ux:Name="sv">
+		<StackPanel Padding="16,12,16,24">
+			<Card Title="Blend modes" Caption="The same gradient square blended with the same backdrop, in the modes of CSS mix-blend-mode. The last eight rows of modes (HardLight to Luminosity) draw on iOS; on Android they are reported as unsupported for now.">
+				<WrapPanel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Multiply" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Multiply"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Screen" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Screen"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Add" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Add"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Overlay" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Overlay"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Darken" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Darken"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Lighten" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Lighten"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="ColorDodge" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="ColorDodge"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="ColorBurn" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="ColorBurn"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="HardLight" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="HardLight"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="SoftLight" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="SoftLight"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Difference" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Difference"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Exclusion" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Exclusion"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Hue" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Hue"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Saturation" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Saturation"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Color" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Color"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+					<Panel Width="76" Height="96" Margin="0,0,8,8">
+						<Text Value="Luminosity" Color="#cbd5e1" FontSize="10" Alignment="Bottom" />
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8"><LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#38bdf8"/><GradientStop Offset="1" Color="#e879f9"/></LinearGradient><Blend Mode="Luminosity"/></Rectangle>
+						<Rectangle Width="70" Height="70" Alignment="Top" CornerRadius="8" Layer="Background"><MeshGradient Columns="2"><MeshPoint Color="#f97316"/><MeshPoint Color="#facc15"/><MeshPoint Color="#16a34a"/><MeshPoint Color="#dc2626"/></MeshGradient></Rectangle>
+					</Panel>
+				</WrapPanel>
+			</Card>
+			<Card Title="Multiply as a tint, Screen as a glow" Caption="Practical uses: a colour overlay that keeps the texture below it, and a light that adds to the scene.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="14">
+					<Panel Width="130" Height="90">
+						<Rectangle Alignment="Center" Width="120" Height="80" CornerRadius="12" Color="#38bdf8"><Blend Mode="Multiply"/></Rectangle>
+						<Rectangle Layer="Background" CornerRadius="12"><Pattern Kind="Stripes" Color="#f8fafc" BackgroundColor="#fb923c" CellSize="14" AngleDegrees="45"/></Rectangle>
+					</Panel>
+					<Panel Width="130" Height="90">
+						<Circle Width="80" Height="80" Alignment="Center"><Blend Mode="Screen"/><RadialGradient><GradientStop Offset="0" Color="#fde047"/><GradientStop Offset="1" Color="#00000000"/></RadialGradient></Circle>
+						<Rectangle Layer="Background" CornerRadius="12" Color="#1e1b4b"/>
+					</Panel>
+				</StackPanel>
+			</Card>
+		</StackPanel>
+		<WhileTrue Value="{scrolled}"><ScrollTo Target="sv" RelativePosition="0,1"/></WhileTrue>
+	</ScrollView>
+</Page>

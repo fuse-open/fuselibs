@@ -90,6 +90,8 @@ namespace Fuse.Controls
 			}
 		}
 
+		internal override bool ClipUsesEvenOdd { get { return _fillRule == FillRule.EvenOdd; } }
+
 		FillRule _fillRule;
 		/**
 			Which regions of the polygon are filled by the brushes.

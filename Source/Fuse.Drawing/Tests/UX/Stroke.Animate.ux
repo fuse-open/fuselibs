@@ -1,0 +1,11 @@
+<Panel ux:Class="UX.Stroke.Animate">
+	<Rectangle Width="50" Height="50">
+		<Stroke ux:Name="S" Width="2" TrimEnd="0.2" DashLength="4" DashOffset="0" />
+	</Rectangle>
+	<WhileTrue ux:Name="Go">
+		<Change S.TrimEnd="0.9" />
+		<Change S.TrimStart="0.1" />
+		<Change S.DashOffset="6" />
+		<Change S.GapLength="2" />
+	</WhileTrue>
+</Panel>

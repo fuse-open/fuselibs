@@ -1,0 +1,6 @@
+{
+  "Title": "DrawPerf",
+  "RootNamespace": "",
+  "Packages": ["Fuse"],
+  "Includes": ["MainView.ux:UX", "ModeSwitcher.uno:Source"]
+}

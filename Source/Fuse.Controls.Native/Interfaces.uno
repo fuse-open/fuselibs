@@ -38,6 +38,13 @@ namespace Fuse.Controls.Native
 		TextTruncation TextTruncation { set; }
 	}
 
+	/** Native text views that can draw an outline and fill the text with a brush. */
+	public interface ITextStyle
+	{
+		void SetStroke(float4 color, float width, float pixelsPerPoint);
+		void SetFill(Brush brush, float2 size, float pixelsPerPoint);
+	}
+
 	public interface ITextEditHost
 	{
 		void OnValueChanged(string newValue);

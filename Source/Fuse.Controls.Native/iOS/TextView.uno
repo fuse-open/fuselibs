@@ -7,7 +7,7 @@ namespace Fuse.Controls.Native.iOS
 
 	[Require("source.include", "UIKit/UIKit.h")]
 	[Require("source.include", "iOS/InnerShadowView.h")]
-	extern(iOS) public class TextView : LeafView, ITextView
+	extern(iOS) public class TextView : LeafView, ITextView, ITextStyle
 	{
 
 		public TextView(ObjC.Object handle) : base(handle) { }
@@ -119,6 +119,18 @@ namespace Fuse.Controls.Native.iOS
 				if (value == TextTruncation.Standard)
 					SetTextLines(Handle, 1);
 			}
+		}
+
+		void ITextStyle.SetStroke(float4 color, float width, float pixelsPerPoint)
+		{
+			_builder.SetStroke(color, width);
+			UpdateText();
+		}
+
+		void ITextStyle.SetFill(Fuse.Drawing.Brush brush, float2 size, float pixelsPerPoint)
+		{
+			_builder.SetFillPattern(brush == null ? null : TextGradientImage.Create(brush, size, pixelsPerPoint));
+			UpdateText();
 		}
 
 		void UpdateText()

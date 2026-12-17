@@ -1,4 +1,6 @@
+using Uno;
 using Uno.Testing;
+using Fuse.Drawing;
 using FuseTest;
 
 namespace Fuse.Controls.Primitives.Test
@@ -84,6 +86,39 @@ namespace Fuse.Controls.Primitives.Test
 				var bigSize = e.ActualSize;
 
 				Assert.IsTrue(bigSize.Y > smallSize.Y);
+			}
+		}
+
+		[Test]
+		public void OutlineAndFillDefaults()
+		{
+			var t = new Text();
+			Assert.AreEqual(0, t.StrokeWidth);
+			Assert.AreEqual(float4(0, 0, 0, 1), t.StrokeColor);
+			Assert.IsTrue(t.Fill == null);
+
+			t.StrokeWidth = 3;
+			t.StrokeColor = float4(1, 0, 0, 1);
+			Assert.AreEqual(3, t.StrokeWidth);
+			Assert.AreEqual(float4(1, 0, 0, 1), t.StrokeColor);
+		}
+
+		[Test]
+		public void TextFillSetsTheFillOfItsText()
+		{
+			var brush = new LinearGradient(new GradientStop(float4(1), 0), new GradientStop(float4(0), 1));
+			var text = new Text{ Value = "gradient" };
+			var fill = new TextFill{ Brush = brush };
+			text.Children.Add(fill);
+
+			using (var diagnostics = new RecordDiagnosticGuard())
+			using (var root = TestRootPanel.CreateWithChild(text))
+			{
+				Assert.IsTrue(text.Fill == brush);
+
+				text.Children.Remove(fill);
+				Assert.IsTrue(text.Fill == null);
+				Assert.AreEqual(1, diagnostics.DequeueAll().Count);
 			}
 		}
 	}

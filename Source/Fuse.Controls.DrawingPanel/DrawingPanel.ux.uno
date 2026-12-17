@@ -11,8 +11,8 @@ namespace Fuse.Controls
 	internal interface ICanvas : IDisposable
 	{
 		void Clear(float4 color);
-		void Draw(Line line);
-		void Draw(IList<Line> lines);
+		void Draw(DrawnLine line);
+		void Draw(IList<DrawnLine> lines);
 		void Draw(Internal.Circle circle);
 		void Draw(IList<Internal.Circle> circles);
 		void Draw(Stroke stroke);
@@ -259,7 +259,7 @@ namespace Fuse.Controls
 
 		void DrawLine(float2 from, float2 to)
 		{
-			var line = new Line(from, to, StrokeWidth, StrokeColor);
+			var line = new DrawnLine(from, to, StrokeWidth, StrokeColor);
 			_history.LastOrDefault().Lines.Add(line);
 			Canvas.Draw(line);
 		}
@@ -361,8 +361,8 @@ namespace Fuse.Controls
 	{
 		public static readonly ICanvas Instance = new DummyCanvas();
 		void ICanvas.Clear(float4 color) {}
-		void ICanvas.Draw(Line line) {}
-		void ICanvas.Draw(IList<Line> lines) {}
+		void ICanvas.Draw(DrawnLine line) {}
+		void ICanvas.Draw(IList<DrawnLine> lines) {}
 		void ICanvas.Draw(Internal.Circle circle) {}
 		void ICanvas.Draw(IList<Internal.Circle> circles) {}
 		void ICanvas.Draw(Stroke stroke) {}

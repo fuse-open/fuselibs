@@ -48,9 +48,18 @@ namespace Fuse.Leaks.Test
 				_make = make;
 			}
 
+			RecordDiagnosticGuard _guard;
+
+			void CollectDiagnostics()
+			{
+				foreach (var d in _guard.DequeueAll())
+					Diagnostics.Add(d.ToString());
+			}
+
 			public void All()
 			{
 				var diagnostics = new RecordDiagnosticGuard();
+				_guard = diagnostics;
 				try
 				{
 					_parent = new Panel();
@@ -61,6 +70,7 @@ namespace Fuse.Leaks.Test
 						for (int i = 0; i < Cycles; i++)
 							InPool(Cycle);
 						InPool(TwoFrames);
+						InPool(CollectDiagnostics);
 						Kept = LeakCounter.Alive;
 					}
 					_parent = null;
@@ -68,8 +78,7 @@ namespace Fuse.Leaks.Test
 				}
 				finally
 				{
-					foreach (var d in diagnostics.DequeueAll())
-						Diagnostics.Add(d.ToString());
+					CollectDiagnostics();
 					diagnostics.Dispose();
 				}
 			}

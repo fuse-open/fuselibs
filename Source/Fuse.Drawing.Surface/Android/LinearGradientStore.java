@@ -8,6 +8,10 @@ public class LinearGradientStore
 {
 	public int[] colors;
 	public float[] stops;
+	public android.graphics.SweepGradient sweep;
+	public float sweepX;
+	public float sweepY;
+	public android.graphics.Matrix matrix;
 
 	public String toString()
 	{

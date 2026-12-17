@@ -1,0 +1,101 @@
+<Page ux:Class="ClipPage">
+	<ScrollView ux:Name="sv">
+		<StackPanel Padding="16,12,16,24">
+
+			<Card Title="Clip any element to a path" Caption="ClipPath takes SVG path data. An avatar, a star and a speech bubble are all the same effect with different data.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="14">
+					<Panel Width="90" Height="90">
+						<Rectangle><LinearGradient AngleDegrees="45"><GradientStop Offset="0" Color="#f472b6"/><GradientStop Offset="1" Color="#6366f1"/></LinearGradient></Rectangle>
+						<Text Value="AB" Color="#fff" FontSize="30" Alignment="Center"/>
+						<ClipPath Data="M 0 50 A 50 50 0 1 1 100 50 A 50 50 0 1 1 0 50 Z" />
+					</Panel>
+					<Panel Width="90" Height="90">
+						<Rectangle><MeshGradient Columns="2"><MeshPoint Color="#fde047"/><MeshPoint Color="#fb923c"/><MeshPoint Color="#a3e635"/><MeshPoint Color="#22d3ee"/></MeshGradient></Rectangle>
+						<ClipPath Data="M 50 0 L 61 35 L 98 35 L 68 57 L 79 91 L 50 70 L 21 91 L 32 57 L 2 35 L 39 35 Z" />
+					</Panel>
+					<Panel Width="90" Height="90">
+						<Rectangle Color="#14b8a6" />
+						<Text Value="Hi" Color="#042f2e" FontSize="24" Alignment="Center" Margin="0,-6,0,0"/>
+						<ClipPath Data="M 10 0 L 90 0 Q 100 0 100 10 L 100 60 Q 100 70 90 70 L 40 70 L 20 90 L 25 70 L 10 70 Q 0 70 0 60 L 0 10 Q 0 0 10 0 Z" />
+					</Panel>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Clip to a live shape: a moving spotlight" Caption="ClipPath Shape follows another shape, here a circle that is animated. The hidden circle is the clip, the rainbow shows only inside it.">
+				<Panel Height="130">
+					<Rectangle Layer="Background" Color="#0b1224" CornerRadius="14" />
+					<Panel ux:Name="stage" Margin="10">
+						<Rectangle CornerRadius="10">
+							<LinearGradient StartPoint="0,0" EndPoint="1,0">
+								<GradientStop Offset="0" Color="#ef4444"/><GradientStop Offset="0.25" Color="#f59e0b"/><GradientStop Offset="0.5" Color="#22c55e"/><GradientStop Offset="0.75" Color="#3b82f6"/><GradientStop Offset="1" Color="#a855f7"/>
+							</LinearGradient>
+						</Rectangle>
+						<Circle ux:Name="spot" Width="90" Height="90" Alignment="CenterLeft" Visibility="Hidden">
+							<Translation ux:Name="spotMove" />
+							<Scaling ux:Name="spotScale" />
+						</Circle>
+						<ClipPath Shape="spot" />
+					</Panel>
+					<WhileTrue Value="true">
+						<Cycle Target="spotMove.X" Low="0" High="190" Frequency="0.25"/>
+						<Cycle Target="spotScale.Factor" Low="0.6" High="1.2" Frequency="0.5"/>
+					</WhileTrue>
+				</Panel>
+			</Card>
+
+			<Card Title="Boolean shapes" Caption="Union, Subtract, Intersect and Exclude combine shapes into one that takes a fill and stroke. A ticket with notches, a crescent, a cloud and an overlap.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="12">
+					<BooleanShape Operation="Subtract" Width="110" Height="64" Color="#f59e0b">
+						<Rectangle CornerRadius="10" />
+						<Circle Width="22" Height="22" Alignment="CenterLeft" Margin="-11,0,0,0" />
+						<Circle Width="22" Height="22" Alignment="CenterRight" Margin="0,0,-11,0" />
+					</BooleanShape>
+					<BooleanShape Operation="Subtract" Width="64" Height="64" Color="#fde68a">
+						<Circle />
+						<Circle Width="56" Height="56" Alignment="TopRight" Margin="0,-4,-14,0" />
+					</BooleanShape>
+					<BooleanShape Operation="Union" Width="92" Height="64" Color="#e0f2fe">
+						<Circle Width="44" Height="44" Alignment="BottomLeft" />
+						<Circle Width="56" Height="56" Alignment="Top" />
+						<Circle Width="44" Height="44" Alignment="BottomRight" />
+						<Rectangle Width="60" Height="26" Alignment="Bottom" />
+					</BooleanShape>
+				</StackPanel>
+				<StackPanel Orientation="Horizontal" ItemSpacing="12" Margin="0,8,0,0">
+					<BooleanShape Operation="Intersect" Width="96" Height="64" Color="#22c55e">
+						<Circle Width="64" Height="64" Alignment="Left" />
+						<Circle Width="64" Height="64" Alignment="Right" />
+					</BooleanShape>
+					<BooleanShape Operation="Exclude" Width="96" Height="64" Color="#a855f7">
+						<Circle Width="64" Height="64" Alignment="Left" />
+						<Circle Width="64" Height="64" Alignment="Right" />
+					</BooleanShape>
+					<BooleanShape Operation="Subtract" Width="64" Height="64" Color="#38bdf8">
+						<Star />
+						<Circle Width="22" Height="22" Alignment="Center" />
+					</BooleanShape>
+				</StackPanel>
+			</Card>
+
+			<Card Title="A boolean ring as the clip" Caption="Any shape works as the clip, also a BooleanShape, so the mesh gradient shows only in the ring.">
+				<Panel Width="150" Height="150" Alignment="Left">
+					<Rectangle ux:Name="meshFill">
+						<MeshGradient Columns="3">
+							<MeshPoint Color="#f43f5e"/><MeshPoint Color="#f59e0b"/><MeshPoint Color="#22c55e"/>
+							<MeshPoint Color="#a855f7"/><MeshPoint ux:Name="mp" Color="#ffffff"/><MeshPoint Color="#06b6d4"/>
+							<MeshPoint Color="#6366f1"/><MeshPoint Color="#ec4899"/><MeshPoint Color="#facc15"/>
+						</MeshGradient>
+					</Rectangle>
+					<BooleanShape ux:Name="ring" Operation="Subtract" Visibility="Hidden">
+						<Circle />
+						<Circle Width="80" Height="80" Alignment="Center" />
+					</BooleanShape>
+					<ClipPath Shape="ring" />
+					<WhileTrue Value="true"><Cycle Target="mp.X" Low="-0.3" High="0.3" Frequency="0.2"/><Cycle Target="mp.Y" Low="-0.3" High="0.3" Frequency="0.27"/></WhileTrue>
+				</Panel>
+			</Card>
+
+		</StackPanel>
+		<WhileTrue Value="{scrolled}"><ScrollTo Target="sv" RelativePosition="0,1" /></WhileTrue>
+	</ScrollView>
+</Page>

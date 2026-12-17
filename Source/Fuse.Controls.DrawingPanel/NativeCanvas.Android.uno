@@ -35,7 +35,7 @@ namespace Fuse.Controls.Native.Android
 			_bitmap.Erase(color);
 		}
 
-		public void Draw(Line line)
+		public void Draw(DrawnLine line)
 		{
 			_bitmapCanvas.Draw(line.Scale(_pixelsPerPoint));
 		}
@@ -45,7 +45,7 @@ namespace Fuse.Controls.Native.Android
 			_bitmapCanvas.Draw(circle.Scale(_pixelsPerPoint));
 		}
 
-		public void Draw(IList<Line> lines)
+		public void Draw(IList<DrawnLine> lines)
 		{
 			foreach (var line in lines)
 				Draw(line);
@@ -144,7 +144,7 @@ namespace Fuse.Controls.Native.Android
 			((Canvas)canvasHandle).drawARGB(a, r, g, b);
 		@}
 
-		public static void Draw(this Java.Object canvasHandle, Line line)
+		public static void Draw(this Java.Object canvasHandle, DrawnLine line)
 		{
 			DrawLine(
 				canvasHandle,

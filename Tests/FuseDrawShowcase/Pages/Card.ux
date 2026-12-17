@@ -1,0 +1,14 @@
+<Container ux:Class="Card" Subtree="content">
+	<string ux:Property="Title" />
+	<string ux:Property="Caption" />
+	<Panel ux:Binding="Children" Margin="0,0,0,14">
+		<Rectangle Layer="Background" CornerRadius="18" Color="#17233f">
+			<Stroke Width="1" Color="#26365a" />
+		</Rectangle>
+		<StackPanel Padding="16" ItemSpacing="10">
+			<Text Value="{ReadProperty this.Title}" FontSize="16" Color="#f1f5f9" />
+			<Text Value="{ReadProperty this.Caption}" FontSize="12" Color="#94a3b8" TextWrapping="Wrap" />
+			<StackPanel ux:Name="content" Margin="0,4,0,0" />
+		</StackPanel>
+	</Panel>
+</Container>

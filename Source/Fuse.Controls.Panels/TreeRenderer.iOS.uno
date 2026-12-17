@@ -107,7 +107,8 @@ namespace Fuse.Controls
 
 		void ITreeRenderer.BackgroundChanged(Element e, Brush background)
 		{
-			_elements[e].SetBackgroundColor(background.GetColor());
+			if (!NativeBackground.TryApply(e, background, _elements[e]))
+				_elements[e].SetBackgroundColor(background.GetColor());
 			UpdatePassThrough(e);
 		}
 
@@ -137,6 +138,10 @@ namespace Fuse.Controls
 				viewHandle.SetSizeAndVisualBounds(e.ActualSize, e.RenderBoundsWithoutEffects);
 			else
 				viewHandle.SetSize(e.ActualSize);
+
+			var control = e as Control;
+			if (control != null && NativeBackground.IsGradient(control.Background))
+				NativeBackground.TryApply(e, control.Background, viewHandle);
 		}
 
 		void ITreeRenderer.IsVisibleChanged(Element e, bool isVisible)

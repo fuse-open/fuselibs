@@ -18,6 +18,19 @@ namespace Fuse.Effects
 		None,
 	}
 
+	/** Something that can give the outline of a shape for a @ClipPath to clip to. */
+	public interface IClipShape
+	{
+		/** The outline in the local coordinates of `ClipVisual`, or `null` if it has none. */
+		IList<LineSegment> GetClipSegments();
+		/** The element the outline belongs to, which gives its position and transform. */
+		Visual ClipVisual { get; }
+		/** Whether the outline has to be filled with the even-odd rule. */
+		bool ClipEvenOdd { get; }
+		void AddClipListener(Action changed);
+		void RemoveClipListener(Action changed);
+	}
+
 	/**
 		Clips an @Element and its children to a shape. What falls outside the shape is not drawn.
 
@@ -30,15 +43,79 @@ namespace Fuse.Effects
 		</Image>
 		```
 
+		Instead of `Data` the clip can be another shape, given by its name in `Shape`. It can be any @Shape, also a @BooleanShape, anywhere in the app: its outline is
+		taken at its own position, size and transform, and the clip follows when they change. Hide the shape, for example with `Visibility="Hidden"`, if it should not be drawn itself.
+
+		```xml
+		<Panel Width="120" Height="120">
+			<Rectangle Color="#3b82f6" />
+			<Star ux:Name="clipStar" Width="120" Height="120" Visibility="Hidden" />
+			<ClipPath Shape="clipStar" />
+		</Panel>
+		```
+
 		With `Fit="None"` the coordinates are points of the element and the path keeps its size. The edges are smooth. `FillRule` decides which areas
 		inside a path that crosses itself are kept.
 
-		Touches are not clipped: the element can still be hit where it is clipped away. In native views the element needs to be a container such as a @Panel, @Image does not support it.
+		Touches are clipped too: the element can not be hit where it is clipped away. In native views the element needs to be a container such as a @Panel, @Image does not support it.
 	*/
 	public sealed class ClipPath : BasicEffect
 	{
 		public ClipPath() : base(EffectType.Composition)
 		{
+		}
+
+		static Selector _shapeName = "Shape";
+		[WeakReference]
+		IClipShape _shape;
+
+		/** A shape to clip to, instead of `Data`. */
+		public IClipShape Shape
+		{
+			get { return _shape; }
+			set
+			{
+				if (_shape != value)
+				{
+					Unsubscribe();
+					_shape = value;
+					Subscribe();
+					Invalidate();
+				}
+			}
+		}
+
+		Action _shapeListener;
+		bool _subscribed;
+
+		void Subscribe()
+		{
+			if (_shape == null || Element == null || _subscribed)
+				return;
+			_subscribed = true;
+			_shapeListener = OnShapeChanged;
+			_shape.AddClipListener(_shapeListener);
+		}
+
+		void Unsubscribe()
+		{
+			if (!_subscribed)
+				return;
+			_subscribed = false;
+			_shape.RemoveClipListener(_shapeListener);
+			_shapeListener = null;
+		}
+
+		void OnShapeChanged()
+		{
+			_segments = null;
+			Invalidate();
+		}
+
+		protected override void OnRooted()
+		{
+			base.OnRooted();
+			Subscribe();
 		}
 
 		static Selector _dataName = "Data";
@@ -76,6 +153,8 @@ namespace Fuse.Effects
 			}
 		}
 
+		bool EvenOdd { get { return _fillRule == FillRule.EvenOdd || (_shape != null && _shape.ClipEvenOdd); } }
+
 		FillRule _fillRule = FillRule.NonZero;
 
 		/** Which areas inside the path are kept. The default is `NonZero`. */
@@ -111,10 +190,55 @@ namespace Fuse.Effects
 			if (_segments == null)
 			{
 				_segments = new List<LineSegment>();
-				if (!string.IsNullOrEmpty(_data))
+				if (_shape != null)
+				{
+					var outline = _shape.GetClipSegments();
+					var visual = _shape.ClipVisual;
+					if (outline != null && visual != null && Element != null)
+					{
+						var transform = Matrix.Mul(visual.WorldTransform, Element.WorldTransformInverse);
+						var current = float2(0);
+						var start = float2(0);
+						var arcs = new List<LineSegment>();
+						for (int i = 0; i < outline.Count; ++i)
+						{
+							var s = outline[i];
+							if (s.Type == LineSegmentType.EllipticArc)
+							{
+								arcs.Clear();
+								SurfaceUtil.EllipticArcToBezierCurve(current, s, arcs);
+								current = s.To;
+								for (int j = 0; j < arcs.Count; ++j)
+									_segments.Add(Placed(arcs[j], transform));
+								continue;
+							}
+							if (s.Type == LineSegmentType.Move)
+								start = s.To;
+							current = s.Type == LineSegmentType.Close ? start : s.To;
+							_segments.Add(Placed(s, transform));
+						}
+					}
+				}
+				else if (!string.IsNullOrEmpty(_data))
+				{
 					LineParser.ParseSVGPath(_data, _segments);
+				}
 			}
 			return _segments;
+		}
+
+		static LineSegment Placed(LineSegment s, float4x4 transform)
+		{
+			if (s.Type != LineSegmentType.Close)
+			{
+				s.To = Vector.Transform(float4(s.To, 0, 1), transform).XY;
+				if (s.Type == LineSegmentType.BezierCurve)
+				{
+					s.A = Vector.Transform(float4(s.A, 0, 1), transform).XY;
+					s.B = Vector.Transform(float4(s.B, 0, 1), transform).XY;
+				}
+			}
+			return s;
 		}
 
 		List<LineSegment> Fitted(float2 size)
@@ -142,7 +266,7 @@ namespace Fuse.Effects
 				curves.Add(s);
 			}
 
-			if (_fit == ClipFit.Stretch && curves.Count > 0)
+			if (_fit == ClipFit.Stretch && _shape == null && curves.Count > 0)
 			{
 				var bounds = LineMetrics.GetBounds(curves);
 				var span = bounds.Maximum - bounds.Minimum;
@@ -186,12 +310,20 @@ namespace Fuse.Effects
 			return result;
 		}
 
+		public override bool ClipsHitTest(float2 localPoint)
+		{
+			var size = Element.ActualSize;
+			if (size.X <= 0 || size.Y <= 0 || Parse().Count == 0)
+				return false;
+			return !GeometryHitTest.Contains(Fitted(size), localPoint, EvenOdd);
+		}
+
 		public override bool ApplyNative(INativeEffectTarget target)
 		{
 			var size = Element.ActualSize;
 			if (Parse().Count == 0 || size.X <= 0 || size.Y <= 0)
 				return true;
-			return target.SetClipPath(Encode(Fitted(size)), size.X, size.Y, Element.Viewport.PixelsPerPoint, _fillRule == FillRule.EvenOdd);
+			return target.SetClipPath(Encode(Fitted(size)), size.X, size.Y, Element.Viewport.PixelsPerPoint, EvenOdd);
 		}
 
 		public override string NativeUnsupportedHint
@@ -213,6 +345,7 @@ namespace Fuse.Effects
 
 		protected override void OnUnrooted()
 		{
+			Unsubscribe();
 			DisposeTexture();
 			base.OnUnrooted();
 		}
@@ -230,7 +363,7 @@ namespace Fuse.Effects
 			var scale = Math.Min(Element.Viewport.PixelsPerPoint, 4.0f);
 			var width = Math.Clamp((int)Math.Ceil(size.X * scale), 1, 1024);
 			var height = Math.Clamp((int)Math.Ceil(size.Y * scale), 1, 1024);
-			var pixels = PathRasterizer.Rasterize(Fitted(size), size, width, height, _fillRule == FillRule.EvenOdd);
+			var pixels = PathRasterizer.Rasterize(Fitted(size), size, width, height, EvenOdd);
 			_texture = new texture2D(int2(width, height), Format.RGBA8888, false);
 			_texture.Update(pixels);
 			_textureSize = size;
