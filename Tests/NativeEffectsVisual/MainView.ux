@@ -10,7 +10,7 @@
 			<WhileTrue Value="{scrolled}">
 				<ScrollTo Target="sv" RelativePosition="0, 1" />
 			</WhileTrue>
-			<Grid ColumnCount="3" RowCount="15" Margin="6">
+			<Grid ColumnCount="3" RowCount="3" Margin="6">
 				<Panel Height="100" Background="#F6F1EA"><!-- shadow --><Rectangle Width="110" Height="50" Color="#ffffff" CornerRadius="10" Alignment="Center"><DropShadow Size="12" Distance="6" Angle="90" Color="#000000aa"/></Rectangle></Panel>
 				<Panel Height="100" Background="#F6F1EA"><!-- shadow_spread --><Rectangle Width="110" Height="50" Color="#ffffff" CornerRadius="10" Alignment="Center"><DropShadow Size="12" Distance="6" Angle="90" Color="#000000aa" Spread="0.5"/></Rectangle></Panel>
 				<Panel Height="100" Background="#F6F1EA"><!-- shadow_color --><Rectangle Width="110" Height="50" Color="#ffffff" CornerRadius="10" Alignment="Center"><DropShadow Size="14" Distance="9" Angle="45" Color="#ff0000cc"/></Rectangle></Panel>
@@ -55,7 +55,15 @@
 				<Panel Height="60" Background="#00aaff"><!-- gv_translucent --><GraphicsView Color="#44ff0066"><Rectangle Width="44" Height="44" Color="#ffffff" Alignment="Center"/></GraphicsView></Panel>
 				<Panel Height="60" Background="#f97316"><!-- blend_modes --><StackPanel Orientation="Horizontal" ItemSpacing="4" Alignment="Center"><Rectangle Width="24" Height="30" Color="#3b82f6"/><Rectangle Width="24" Height="30" Color="#3b82f6"><Blend Mode="Multiply"/></Rectangle><Rectangle Width="24" Height="30" Color="#3b82f6"><Blend Mode="Screen"/></Rectangle><Rectangle Width="24" Height="30" Color="#3b82f6"><Blend Mode="Add"/></Rectangle></StackPanel></Panel>
 				<Panel Height="60" Background="#f97316"><!-- blend_more --><StackPanel Orientation="Horizontal" ItemSpacing="4" Alignment="Center"><Rectangle Width="24" Height="30" Color="#3b82f6"><Blend Mode="Overlay"/></Rectangle><Rectangle Width="24" Height="30" Color="#3b82f6"><Blend Mode="Darken"/></Rectangle><Rectangle Width="24" Height="30" Color="#3b82f6"><Blend Mode="Lighten"/></Rectangle><Rectangle Width="24" Height="30" Color="#3b82f6"><Blend Mode="ColorBurn"/></Rectangle></StackPanel></Panel>
-			</Grid>
+				<Panel Height="60" Background="#F6F1EA"><!-- radial_focal --><Circle Width="50" Height="50" Alignment="Center"><RadialGradient FocalPoint="0.3,0.3"><GradientStop Offset="0" Color="#ffffff"/><GradientStop Offset="0.4" Color="#fbbf24"/><GradientStop Offset="1" Color="#7c2d12"/></RadialGradient></Circle></Panel>
+			<Panel Height="60" Background="#F6F1EA"><!-- text_focal --><Text Value="Focal" FontSize="34" Alignment="Center"><TextFill><RadialGradient FocalPoint="0.2,0.3" EndRadius="0.6"><GradientStop Offset="0" Color="#facc15"/><GradientStop Offset="1" Color="#be123c"/></RadialGradient></TextFill></Text></Panel>
+			<Panel Height="60" Background="#F6F1EA"><!-- text_mesh --><Text Value="Mesh" FontSize="34" Alignment="Center"><TextFill><MeshGradient Columns="3"><MeshPoint Color="#f43f5e"/><MeshPoint Color="#facc15"/><MeshPoint Color="#22c55e"/><MeshPoint Color="#a855f7"/><MeshPoint Color="#ec4899"/><MeshPoint Color="#06b6d4"/><MeshPoint Color="#3b82f6"/><MeshPoint Color="#0ea5e9"/><MeshPoint Color="#1e3a8a"/></MeshGradient></TextFill></Text></Panel>
+			<Panel Height="60" Background="#F6F1EA"><!-- text_mesh_outline --><Text Value="Soft" FontSize="34" StrokeColor="#111827" StrokeWidth="1.5" Alignment="Center"><TextFill><MeshGradient Columns="2"><MeshPoint Color="#fde047"/><MeshPoint Color="#fb7185"/><MeshPoint Color="#34d399"/><MeshPoint Color="#60a5fa"/></MeshGradient></TextFill></Text></Panel>
+			<Panel Height="60" Background="#F6F1EA"><!-- text_mesh_wrap --><Text Value="Wraps over two lines" TextWrapping="Wrap" FontSize="18" Width="110" Alignment="Center"><TextFill><MeshGradient Columns="2"><MeshPoint Color="#7c3aed"/><MeshPoint Color="#06b6d4"/><MeshPoint Color="#f43f5e"/><MeshPoint Color="#f59e0b"/></MeshGradient></TextFill></Text></Panel>
+			<Panel Height="60" Background="#F6F1EA"><!-- text_outline --><Text Value="Outline" FontSize="30" Color="#ffffff" StrokeColor="#1e3a8a" StrokeWidth="3" Alignment="Center"/></Panel>
+			<Panel Height="60" Background="#F6F1EA"><!-- text_gradient --><Text Value="Gradient" FontSize="30" Alignment="Center"><TextFill><LinearGradient StartPoint="0,0" EndPoint="1,0"><GradientStop Offset="0" Color="#f43f5e"/><GradientStop Offset="1" Color="#3b82f6"/></LinearGradient></TextFill></Text></Panel>
+			<Panel Height="60" Background="#F6F1EA"><!-- text_both --><Text Value="Both" FontSize="30" StrokeColor="#111827" StrokeWidth="1.5" Alignment="Center"><TextFill><AngularGradient><GradientStop Offset="0" Color="#facc15"/><GradientStop Offset="0.5" Color="#22c55e"/><GradientStop Offset="1" Color="#facc15"/></AngularGradient></TextFill></Text></Panel>
+		</Grid>
 		</ScrollView>
 	</ClientPanel>
 </App>

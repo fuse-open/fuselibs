@@ -371,5 +371,35 @@ namespace Fuse.Leaks.Test
 		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
 		public void InnerShadowEffect() { LeakCheck.AssertFreed(NewInnerShadowEffect); }
 		static Node NewInnerShadowEffect() { return new UX.Leaks.InnerShadowEffect(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void SweepTextFillStroke() { LeakCheck.AssertFreed(NewSweepTextFillStroke, 1, true); }
+		static Node NewSweepTextFillStroke() { return new UX.Leaks.TextFillStroke(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void SweepMeshFill() { LeakCheck.AssertFreed(NewSweepMeshFill); }
+		static Node NewSweepMeshFill() { return new UX.Leaks.MeshFill(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void SweepCombinedShape() { LeakCheck.AssertFreed(NewSweepCombined); }
+		static Node NewSweepCombined() { return new UX.Leaks.Combined(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void SweepTextOnPath() { LeakCheck.AssertFreed(NewSweepTextOnPath); }
+		static Node NewSweepTextOnPath() { return new UX.Leaks.TextOnPath(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void SweepPatternFill() { LeakCheck.AssertFreed(NewSweepPatternFill); }
+		static Node NewSweepPatternFill() { return new UX.Leaks.PatternFill(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void SweepClipToShape() { LeakCheck.AssertFreed(NewSweepClipToShape); }
+		static Node NewSweepClipToShape() { return new UX.Leaks.ClippedToShape(); }
 	}
 }

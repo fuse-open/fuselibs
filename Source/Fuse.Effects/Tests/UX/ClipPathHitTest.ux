@@ -1,0 +1,6 @@
+<Panel ux:Class="UX.ClipPathHitTest">
+	<Panel ux:Name="tri" Color="#AAA" Width="100" Height="100" Alignment="TopLeft">
+		<ClipPath Data="M 0,100 L 50,0 L 100,100 Z"/>
+	</Panel>
+	<Panel ux:Name="plain" Color="#AAA" Width="100" Height="100" Alignment="TopRight"/>
+</Panel>

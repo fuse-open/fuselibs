@@ -1,0 +1,19 @@
+<ScrollView ux:Class="StressChurn">
+	<StackPanel>
+		<Text Value="Cycles: {churnCycles}" Color="#94a3b8" FontSize="13" Margin="14,10,14,4"/>
+		<WrapPanel Padding="8,0,8,16">
+			<Each Items="{churnItems}">
+				<Panel Width="76" Height="76" Margin="3">
+					<Panel Width="60" Height="60" Alignment="Center">
+						<Rectangle CornerRadius="14" CornerSmoothing="0.6">
+							<LinearGradient AngleDegrees="45"><GradientStop Offset="0" Color="{c1}"/><GradientStop Offset="1" Color="{c2}"/></LinearGradient>
+							<DropShadow Color="{shadow}" Size="8" Distance="3" Angle="90"/>
+						</Rectangle>
+						<Circle Width="22" Height="22" Alignment="Center"><Pattern Kind="Dots" Color="#ffffffcc" CellSize="5" Thickness="2.5"/></Circle>
+						<ClipPath Data="M 0 50 A 50 50 0 1 1 100 50 A 50 50 0 1 1 0 50 Z" />
+					</Panel>
+				</Panel>
+			</Each>
+		</WrapPanel>
+	</StackPanel>
+</ScrollView>

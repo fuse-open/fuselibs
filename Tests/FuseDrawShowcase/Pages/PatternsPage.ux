@@ -1,0 +1,83 @@
+<Page ux:Class="PatternsPage">
+	<ScrollView ux:Name="sv">
+		<StackPanel Padding="16,12,16,24">
+
+			<Card Title="Four patterns, no image needed" Caption="Stripes, Grid, Dots and Checkers repeat every CellSize points. Color goes over BackgroundColor, and AngleDegrees turns the pattern.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="10">
+					<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Stripes" Color="#60a5fa" BackgroundColor="#1e3a8a" CellSize="12" AngleDegrees="45"/></Rectangle>
+					<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Grid" Color="#f472b6" BackgroundColor="#500724" CellSize="14" Thickness="2"/></Rectangle>
+					<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Dots" Color="#4ade80" BackgroundColor="#052e16" CellSize="12" Thickness="6"/></Rectangle>
+					<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Checkers" Color="#fbbf24" BackgroundColor="#451a03" CellSize="10"/></Rectangle>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Warning banner and a striped progress bar" Caption="Hazard stripes need only an angle. The progress bar slides in with a transform, so nothing is laid out again each frame.">
+				<StackPanel ItemSpacing="14">
+					<Panel Height="44">
+						<Panel Width="170" Height="24" Alignment="Center" Background="#facc15"><Text Value="CAUTION  WET FLOOR" Color="#111827" FontSize="13" Alignment="Center"/></Panel>
+						<Rectangle Layer="Background" CornerRadius="8"><Pattern Kind="Stripes" Color="#111827" BackgroundColor="#facc15" CellSize="26" Thickness="13" AngleDegrees="45"/></Rectangle>
+					</Panel>
+					<Panel Height="22" ClipToBounds="true">
+						<Rectangle Alignment="Left" Width="290" CornerRadius="11">
+							<Pattern Kind="Stripes" Color="#7dd3fc" BackgroundColor="#0284c7" CellSize="14" Thickness="7" AngleDegrees="45"/>
+							<Translation ux:Name="barSlide" X="-150" />
+						</Rectangle>
+						<Rectangle Layer="Background" CornerRadius="11" Color="#1e293b" />
+						<WhileTrue Value="true"><Cycle Target="barSlide.X" Low="-250" High="0" Frequency="0.2"/></WhileTrue>
+					</Panel>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Blueprint backdrop" Caption="A fine grid as a backdrop, with a dashed outline and a dot grid on top. Patterns work on any shape, also on strokes.">
+				<Panel Height="150">
+					<Circle Width="70" Height="70" Alignment="Center"><Stroke Width="2" Color="#e0f2fe"/></Circle>
+					<Rectangle Width="150" Height="100" Alignment="Center" CornerRadius="6"><Stroke Width="1.5" Color="#bae6fd" DashLength="6" GapLength="4"/></Rectangle>
+					<Rectangle Layer="Background" CornerRadius="12"><Pattern Kind="Grid" Color="#38bdf855" BackgroundColor="#0c4a6e" CellSize="20" Thickness="1"/></Rectangle>
+				</Panel>
+			</Card>
+
+			<Card Title="Transparency checkerboard" Caption="Translucent colours over a checkerboard, the way image editors show transparency.">
+				<Panel Height="100">
+					<Circle Width="70" Height="70" Alignment="CenterLeft" Margin="30,0,0,0" Color="#f43f5e99"/>
+					<Circle Width="70" Height="70" Alignment="Center" Color="#22c55e99"/>
+					<Circle Width="70" Height="70" Alignment="CenterRight" Margin="0,0,30,0" Color="#3b82f699"/>
+					<Rectangle Layer="Background" CornerRadius="12"><Pattern Kind="Checkers" Color="#cbd5e1" BackgroundColor="#f8fafc" CellSize="10"/></Rectangle>
+				</Panel>
+			</Card>
+
+			<Card Title="Pattern strokes and a moving pattern" Caption="The star outline is a striped stroke. The square animates the angle of a grid, which only turns the baked tile.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="22">
+					<Star Width="100" Height="100"><Stroke Width="14"><Pattern Kind="Stripes" Color="#f97316" BackgroundColor="#fed7aa" CellSize="9" AngleDegrees="30"/></Stroke></Star>
+					<Rectangle Width="100" Height="100" CornerRadius="14">
+						<Pattern ux:Name="opArt" Kind="Grid" Color="#a5b4fc" BackgroundColor="#312e81" CellSize="14" Thickness="3"/>
+						<WhileTrue Value="true"><Cycle Target="opArt.AngleDegrees" Low="0" High="45" Frequency="0.12"/></WhileTrue>
+					</Rectangle>
+				</StackPanel>
+			</Card>
+
+			<Card Title="More kinds" Caption="Crosses, Waves, Zigzag, Diamonds, Bricks and Triangles. Thickness is the width of the line or the mortar.">
+				<StackPanel ItemSpacing="10">
+					<StackPanel Orientation="Horizontal" ItemSpacing="10">
+						<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Crosses" Color="#e879f9" BackgroundColor="#4a044e" CellSize="14" Thickness="4"/></Rectangle>
+						<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Waves" Color="#67e8f9" BackgroundColor="#164e63" CellSize="16" Thickness="3"/></Rectangle>
+						<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Zigzag" Color="#fde047" BackgroundColor="#422006" CellSize="16" Thickness="3"/></Rectangle>
+					</StackPanel>
+					<StackPanel Orientation="Horizontal" ItemSpacing="10">
+						<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Diamonds" Color="#fb923c" BackgroundColor="#431407" CellSize="14"/></Rectangle>
+						<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Bricks" Color="#d6d3d1" BackgroundColor="#9a3412" CellSize="12" Thickness="2"/></Rectangle>
+						<Rectangle Width="70" Height="70" CornerRadius="12"><Pattern Kind="Triangles" Color="#86efac" BackgroundColor="#14532d" CellSize="14"/></Rectangle>
+					</StackPanel>
+				</StackPanel>
+			</Card>
+
+			<Card Title="Your own tile" Caption="Kind Custom repeats the SVG path in Data, drawn in a 100 by 100 box that is one cell.">
+				<StackPanel Orientation="Horizontal" ItemSpacing="10">
+					<Rectangle Width="100" Height="100" CornerRadius="12"><Pattern Kind="Custom" CellSize="32" Color="#f59e0b" BackgroundColor="#1e293b" Data="M 50,10 L 61,38 L 90,38 L 67,56 L 76,85 L 50,68 L 24,85 L 33,56 L 10,38 L 39,38 Z"/></Rectangle>
+					<Rectangle Width="100" Height="100" CornerRadius="12"><Pattern Kind="Custom" CellSize="28" Color="#38bdf8" BackgroundColor="#0f172a" FillRule="EvenOdd" Data="M 10,10 L 90,10 L 90,90 L 10,90 Z M 32,32 L 68,32 L 68,68 L 32,68 Z"/></Rectangle>
+				</StackPanel>
+			</Card>
+
+		</StackPanel>
+		<WhileTrue Value="{scrolled}"><ScrollTo Target="sv" RelativePosition="0,1" /></WhileTrue>
+	</ScrollView>
+</Page>

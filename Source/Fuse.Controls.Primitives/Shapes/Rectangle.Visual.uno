@@ -19,6 +19,8 @@ namespace Fuse.Controls
 				ActualSize, CornerRadius, stroke, float2(0), Smoothness);
 		}
 
+		internal override bool HitTestsGeometry { get { return false; } }
+
 		protected override void OnHitTestLocalVisual(Fuse.HitTestContext htc)
 		{
 			base.OnHitTestLocalVisual(htc);

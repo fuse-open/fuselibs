@@ -1,0 +1,17 @@
+{
+  "Title": "Fuse Draw Showcase",
+  "RootNamespace": "",
+  "Packages": [
+    "Fuse"
+  ],
+  "Includes": [
+    "*",
+    "Pages/*.ux:UX"
+  ],
+  "iOS": {
+    "BundleIdentifier": "com.apps.fusedrawshowcase"
+  },
+  "Android": {
+    "Package": "com.apps.fusedrawshowcase"
+  }
+}

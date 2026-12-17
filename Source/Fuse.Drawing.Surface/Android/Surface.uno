@@ -29,7 +29,12 @@ namespace Fuse.Drawing
 		"android.opengl.GLUtils",
 		"android.opengl.GLES20",
 		"android.graphics.Paint",
+		"android.graphics.DashPathEffect",
+		"android.graphics.PathMeasure",
+		"java.util.ArrayList",
 		"android.graphics.LinearGradient",
+		"android.graphics.RadialGradient",
+		"android.graphics.SweepGradient",
 		"android.graphics.Shader.TileMode",
 		"android.graphics.Color",
 		"android.graphics.PorterDuffXfermode",
@@ -67,6 +72,11 @@ namespace Fuse.Drawing
 		{
 			SurfaceContext = null;
 			_gradientBrushes.Clear();
+			_pathPool.Clear();
+			_fillPaint = null;
+			_strokePaint = null;
+			_trimPath = null;
+			_trimMeasure = null;
 
 			foreach (var item in _imageBrushes)
 				recycleBitmap(item.Value);
@@ -96,10 +106,24 @@ namespace Fuse.Drawing
 
 		public override SurfacePath CreatePath( IList<LineSegment> segments, FillRule fillRule = FillRule.NonZero)
 		{
-			var path = PathCreateMutable();
+			Java.Object path;
+			if (_pathPool.Count > 0)
+			{
+				path = _pathPool[_pathPool.Count - 1];
+				_pathPool.RemoveAt(_pathPool.Count - 1);
+				PathRewind(path);
+			}
+			else
+				path = PathCreateMutable();
 			AddSegments( path, segments, float2(0) );
 			return new AndroidCanvasPath{ Path = path, FillRule = fillRule };
 		}
+
+		List<Java.Object> _pathPool = new List<Java.Object>();
+		Java.Object _fillPaint;
+		Java.Object _strokePaint;
+		Java.Object _trimPath;
+		Java.Object _trimMeasure;
 
 		Dictionary<Brush, Java.Object> _imageBrushes = new Dictionary<Brush,Java.Object>();
 
@@ -144,8 +168,10 @@ namespace Fuse.Drawing
 		public override void FillPath( SurfacePath path, Brush fill )
 		{
 			var cgPath = (AndroidCanvasPath)path;
-			Java.Object paint = CreateFillPaint();
-			DrawPath(cgPath.Path, fill, cgPath.FillRule, paint);
+			if (_fillPaint == null)
+				_fillPaint = NewPaint();
+			ConfigureFillPaint(_fillPaint);
+			DrawPath(cgPath.Path, fill, cgPath.FillRule, _fillPaint);
 		}
 
 		/*
@@ -184,6 +210,70 @@ namespace Fuse.Drawing
 				var ends = linearGradient.GetEffectiveEndPoints(ElementSize) * _pixelsPerPoint;
 
 				FillPathLinearGradient(SurfaceContext, path, gradient, ends[0], ends[1], ends[2], ends[3], eoFill, paint);
+				return;
+			}
+
+			var patternFill = fill as Pattern;
+			if (patternFill != null)
+			{
+				Java.Object tile;
+				if (!_gradientBrushes.TryGetValue( fill, out tile ))
+				{
+					Fuse.Diagnostics.InternalError( "Unprepared Pattern", fill );
+					return;
+				}
+
+				var shift = patternFill.Shift * _pixelsPerPoint;
+				FillPathPattern(SurfaceContext, path, tile, patternFill.Period * _pixelsPerPoint, patternFill.AngleDegrees, shift.X, shift.Y, paint);
+				return;
+			}
+
+			var meshFill = fill as MeshGradient;
+			if (meshFill != null)
+			{
+				Java.Object bitmap;
+				if (!_gradientBrushes.TryGetValue( fill, out bitmap ))
+				{
+					Fuse.Diagnostics.InternalError( "Unprepared MeshGradient", fill );
+					return;
+				}
+
+				var meshSize = ElementSize * _pixelsPerPoint;
+				FillPathMesh(SurfaceContext, path, bitmap, meshSize.X, meshSize.Y, paint);
+				return;
+			}
+
+			var radialGradient = fill as RadialGradient;
+			if (radialGradient != null)
+			{
+				Java.Object gradient;
+				if (!_gradientBrushes.TryGetValue( fill, out gradient ))
+				{
+					Fuse.Diagnostics.InternalError( "Unprepared RadialGradient", fill );
+					return;
+				}
+
+				var center = radialGradient.GetEffectiveCenter(ElementSize) * _pixelsPerPoint;
+				var radius = radialGradient.GetEffectiveEndRadius(ElementSize) * _pixelsPerPoint;
+				var focus = radialGradient.GetEffectiveFocus(ElementSize) * _pixelsPerPoint;
+				var startRadius = radialGradient.GetEffectiveStartRadius(ElementSize) * _pixelsPerPoint;
+				FillPathRadialGradient(SurfaceContext, path, gradient, center.X, center.Y, radius, radialGradient.HasFocalPoint, focus.X, focus.Y, startRadius, paint);
+				return;
+			}
+
+			var angularGradient = fill as AngularGradient;
+			if (angularGradient != null)
+			{
+				Java.Object gradient;
+				if (!_gradientBrushes.TryGetValue( fill, out gradient ))
+				{
+					Fuse.Diagnostics.InternalError( "Unprepared AngularGradient", fill );
+					return;
+				}
+
+				var center = angularGradient.GetEffectiveCenter(ElementSize) * _pixelsPerPoint;
+				FillPathSweepGradient(SurfaceContext, path, gradient, center.X, center.Y,
+					Math.RadiansToDegrees(angularGradient.StartAngle), paint);
 				return;
 			}
 
@@ -275,6 +365,136 @@ namespace Fuse.Drawing
 		@}
 
 		[Foreign(Language.Java)]
+		static Java.Object CreateMeshBitmap(int[] colors, int size)
+		@{
+			return android.graphics.Bitmap.createBitmap(colors.copyArray(), size, size, android.graphics.Bitmap.Config.ARGB_8888);
+		@}
+
+		[Foreign(Language.Java)]
+		static void FillPathPattern(Java.Object cp, Java.Object path, Java.Object bitmapObject,
+			float period, float angleDegrees, float shiftX, float shiftY, Java.Object pretendPaint)
+		@{
+			GraphicsSurfaceContext context = (GraphicsSurfaceContext) cp;
+
+			Paint paint = (Paint) pretendPaint;
+			if (paint == null) paint = new Paint();
+
+			Bitmap bitmap = (Bitmap) bitmapObject;
+			BitmapShader shader = new BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
+			Matrix matrix = new Matrix();
+			matrix.setScale(period / bitmap.getWidth(), period / bitmap.getHeight());
+			matrix.postRotate(angleDegrees);
+			matrix.postTranslate(shiftX, shiftY);
+			shader.setLocalMatrix(matrix);
+			paint.setShader(shader);
+			paint.setFilterBitmap(true);
+
+			Canvas canvas = context.canvas;
+			int index = canvas.save();
+			canvas.drawPath((Path) path, paint);
+			canvas.restoreToCount(index);
+		@}
+
+		[Foreign(Language.Java)]
+		static void FillPathMesh(Java.Object cp, Java.Object path, Java.Object bitmapObject,
+			float width, float height, Java.Object pretendPaint)
+		@{
+			GraphicsSurfaceContext context = (GraphicsSurfaceContext) cp;
+
+			Paint paint = (Paint) pretendPaint;
+			if (paint == null) paint = new Paint();
+
+			Bitmap bitmap = (Bitmap) bitmapObject;
+			BitmapShader shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+			Matrix matrix = new Matrix();
+			matrix.setScale(width / bitmap.getWidth(), height / bitmap.getHeight());
+			shader.setLocalMatrix(matrix);
+			paint.setShader(shader);
+			paint.setFilterBitmap(true);
+
+			Canvas canvas = context.canvas;
+			int index = canvas.save();
+			canvas.drawPath((Path) path, paint);
+			canvas.restoreToCount(index);
+		@}
+
+		[Foreign(Language.Java)]
+		static int SdkInt()
+		@{
+			return android.os.Build.VERSION.SDK_INT;
+		@}
+
+		[Foreign(Language.Java)]
+		static void FillPathRadialGradient(
+			Java.Object cp, Java.Object path,
+			Java.Object gradientStore, float centerX, float centerY, float radius,
+			bool focal, float focusX, float focusY, float startRadius,
+			Java.Object pretendPaint
+		)
+		@{
+			GraphicsSurfaceContext context = (GraphicsSurfaceContext) cp;
+
+			Paint paint = (Paint) pretendPaint;
+			if (paint == null) paint = new Paint();
+
+			LinearGradientStore store = (LinearGradientStore) gradientStore;
+
+			if (store.colors.length >= 2 && focal && android.os.Build.VERSION.SDK_INT >= 34)
+			{
+				long[] packed = new long[store.colors.length];
+				for (int i = 0; i < packed.length; i++)
+					packed[i] = android.graphics.Color.pack(store.colors[i]);
+				paint.setShader(new RadialGradient(focusX, focusY, startRadius, centerX, centerY, radius, packed, store.stops, TileMode.CLAMP));
+			}
+			else if (store.colors.length >= 2)
+				paint.setShader(new RadialGradient(centerX, centerY, radius, store.colors, store.stops, TileMode.CLAMP));
+			else
+				paint.setColor(store.colors.length == 1 ? store.colors[0] : 0);
+
+			Canvas canvas = context.canvas;
+			int index = canvas.save();
+			canvas.drawPath((Path) path, paint);
+			canvas.restoreToCount(index);
+		@}
+
+		[Foreign(Language.Java)]
+		static void FillPathSweepGradient(
+			Java.Object cp, Java.Object path,
+			Java.Object gradientStore, float centerX, float centerY, float startDegrees,
+			Java.Object pretendPaint
+		)
+		@{
+			GraphicsSurfaceContext context = (GraphicsSurfaceContext) cp;
+
+			Paint paint = (Paint) pretendPaint;
+			if (paint == null) paint = new Paint();
+
+			LinearGradientStore store = (LinearGradientStore) gradientStore;
+
+			if (store.colors.length >= 2)
+			{
+				if (store.sweep == null || store.sweepX != centerX || store.sweepY != centerY)
+				{
+					store.sweep = new SweepGradient(centerX, centerY, store.colors, store.stops);
+					store.sweepX = centerX;
+					store.sweepY = centerY;
+					if (store.matrix == null)
+						store.matrix = new Matrix();
+				}
+				store.matrix.setRotate(startDegrees, centerX, centerY);
+				store.sweep.setLocalMatrix(store.matrix);
+				paint.setShader(store.sweep);
+			}
+			else
+				paint.setColor(store.colors.length == 1 ? store.colors[0] : 0);
+
+			Canvas canvas = context.canvas;
+			int index = canvas.save();
+			canvas.drawPath((Path) path, paint);
+			canvas.restoreToCount(index);
+		@}
+
+		[Foreign(Language.Java)]
 		static void FillPathImage(Java.Object cp, Java.Object pathAsObject, Java.Object imageAsObject,
 			float originX, float originY, float tileSizeX, float tileSizeY,
 			float width, float height,
@@ -336,14 +556,82 @@ namespace Fuse.Drawing
 
 			var cgPath = (AndroidCanvasPath)path;
 
-			var strokedPaint = CreateStrokedPaint(stroke.Width * _pixelsPerPoint,
-					(int)stroke.LineJoin, (int)stroke.LineCap, stroke.LineJoinMiterLimit);
-			DrawPath(cgPath.Path, stroke.Brush, FillRule.NonZero, strokedPaint);
+			var outline = cgPath.Path;
+			if (stroke.IsTrimmed)
+			{
+				var from = Math.Clamp(stroke.TrimStart, 0.0f, 1.0f);
+				var to = Math.Clamp(stroke.TrimEnd, 0.0f, 1.0f);
+				if (from == to)
+					return;
+				if (_trimPath == null)
+				{
+					_trimPath = PathCreateMutable();
+					_trimMeasure = NewPathMeasure();
+				}
+				outline = TrimPath(outline, _trimPath, _trimMeasure, from, to);
+			}
+
+			var dash = stroke.IsDashed ? Math.Max(stroke.DashLength, 0.001f) * _pixelsPerPoint : 0.0f;
+			var gap = stroke.IsDashed ? stroke.GapLength * _pixelsPerPoint : 0.0f;
+			if (_strokePaint == null)
+				_strokePaint = NewPaint();
+			ConfigureStrokedPaint(_strokePaint, stroke.Width * _pixelsPerPoint,
+					(int)stroke.LineJoin, (int)stroke.LineCap, stroke.LineJoinMiterLimit,
+					dash, gap, stroke.DashOffset * _pixelsPerPoint);
+			DrawPath(outline, stroke.Brush, FillRule.NonZero, _strokePaint);
 		}
 
 		[Foreign(Language.Java)]
-		static Java.Object CreateStrokedPaint(float width,
-			int fjoin, int fcap, float miterLimit)
+		static Java.Object TrimPath(Java.Object pathObject, Java.Object scratch, Java.Object measureObject, float from, float to)
+		@{
+			Path source = (Path) pathObject;
+			Path result = (Path) scratch;
+			result.rewind();
+
+			ArrayList<Float> lengths = new ArrayList<Float>();
+			float total = 0;
+			PathMeasure measure = (PathMeasure) measureObject;
+			measure.setPath(source, false);
+			do
+			{
+				float length = measure.getLength();
+				lengths.add(length);
+				total += length;
+			}
+			while (measure.nextContour());
+
+			if (total <= 0)
+				return result;
+
+			float[] ranges = from <= to
+				? new float[] { from, to }
+				: new float[] { from, 1, 0, to };
+
+			for (int r = 0; r < ranges.length; r += 2)
+			{
+				float lo = ranges[r] * total;
+				float hi = ranges[r + 1] * total;
+				float base = 0;
+				int i = 0;
+				PathMeasure pm = measure;
+				pm.setPath(source, false);
+				do
+				{
+					float length = lengths.get(i++);
+					float a = Math.max(lo - base, 0);
+					float b = Math.min(hi - base, length);
+					if (b > a)
+						pm.getSegment(a, b, result, true);
+					base += length;
+				}
+				while (pm.nextContour());
+			}
+			return result;
+		@}
+
+		[Foreign(Language.Java)]
+		static void ConfigureStrokedPaint(Java.Object paintObject, float width,
+			int fjoin, int fcap, float miterLimit, float dash, float gap, float phase)
 		@{
 			//supported by test SurfaceTest.EnumChecks
 			Paint.Join[] joinMap = { Paint.Join.MITER, Paint.Join.ROUND, Paint.Join.BEVEL };
@@ -351,7 +639,8 @@ namespace Fuse.Drawing
 			Paint.Cap[] capMap = { Paint.Cap.BUTT, Paint.Cap.ROUND, Paint.Cap.SQUARE };
 			Paint.Cap cap = capMap[Math.max(0,Math.min(2,fcap))];
 
-			Paint paint = new Paint();
+			Paint paint = (Paint) paintObject;
+			paint.reset();
 
 			paint.setStrokeMiter(miterLimit);
 			paint.setStrokeCap(cap);
@@ -360,7 +649,8 @@ namespace Fuse.Drawing
 			paint.setStrokeWidth(width);
 			paint.setFlags(Paint.ANTI_ALIAS_FLAG);
 
-			return paint;
+			if (dash > 0 && gap > 0)
+				paint.setPathEffect(new DashPathEffect(new float[] { dash, gap }, phase));
 		@}
 
 		public override void Begin(DrawContext dc, framebuffer fb, float pixelsPerPoint)
@@ -374,6 +664,13 @@ namespace Fuse.Drawing
 		public override void Prepare( Brush brush )
 		{
 			VerifyCreated();
+			var tiled = brush as Pattern;
+			if (tiled != null)
+			{
+				int version = 0;
+				if (_gradientBrushes.ContainsKey(tiled) && _patternVersions.TryGetValue(tiled, out version) && version == tiled.TileVersion)
+					return;
+			}
 			Unprepare(brush);
 
 			if (brush is ISolidColor)
@@ -381,10 +678,25 @@ namespace Fuse.Drawing
 				return;
 			}
 
-			var linearGradient = brush as LinearGradient;
-			if (linearGradient != null)
+			var meshGradient = brush as MeshGradient;
+			if (meshGradient != null)
 			{
-				PrepareLinearGradient(linearGradient);
+				_gradientBrushes[meshGradient] = CreateMeshBitmap(meshGradient.BakeArgb(MeshGradient.NativeBakedSize), MeshGradient.NativeBakedSize);
+				return;
+			}
+
+			var pattern = brush as Pattern;
+			if (pattern != null)
+			{
+				_gradientBrushes[pattern] = CreateMeshBitmap(pattern.BakeArgb(_pixelsPerPoint), pattern.TilePixels(_pixelsPerPoint));
+				_patternVersions[pattern] = pattern.TileVersion;
+				return;
+			}
+
+			var gradientBrush = brush as GradientBrush;
+			if (gradientBrush != null)
+			{
+				PrepareGradient(gradientBrush);
 				return;
 			}
 
@@ -408,6 +720,7 @@ namespace Fuse.Drawing
 				VerifyCreated();
 
 				_gradientBrushes.Remove(brush);
+				_patternVersions.Remove(brush);
 			}
 			if (_imageBrushes.TryGetValue( brush, out ip ))
 			{
@@ -474,7 +787,8 @@ namespace Fuse.Drawing
 			be updated
 		*/
 		Dictionary<Brush, Java.Object> _gradientBrushes = new Dictionary<Brush,Java.Object>();
-		void PrepareLinearGradient(LinearGradient lg)
+		Dictionary<Brush, int> _patternVersions = new Dictionary<Brush,int>();
+		void PrepareGradient(GradientBrush lg)
 		{
 			var stops = lg.SortedStops;
 
@@ -489,11 +803,55 @@ namespace Fuse.Drawing
 				offsets[i] = stop.Offset;
 			}
 
+			var radial = lg as RadialGradient;
+			if (radial != null && stops.Length > 0 && radial.StartRadius > 0 && radial.EndRadius > radial.StartRadius && !(radial.HasFocalPoint && SdkInt() >= 34))
+			{
+				var ratio = radial.StartRadius / radial.EndRadius;
+				var ringColors = new int[stops.Length + 1];
+				var ringOffsets = new float[stops.Length + 1];
+				ringColors[0] = colors[0];
+				ringOffsets[0] = 0;
+				for (int i=0; i < stops.Length; ++i)
+				{
+					ringColors[i + 1] = colors[i];
+					ringOffsets[i + 1] = ratio + Math.Clamp(offsets[i], 0.0f, 1.0f) * (1 - ratio);
+				}
+				colors = ringColors;
+				offsets = ringOffsets;
+			}
+
 			_gradientBrushes[lg] = CreateLinearGradient(
 				colors,
 				offsets
 			);
 		}
+
+		public override SurfacePath CombinePaths( SurfacePath a, SurfacePath b, PathOperation operation )
+		{
+			var first = a as AndroidCanvasPath;
+			var second = b as AndroidCanvasPath;
+			if (first == null || second == null)
+				return null;
+			var result = CombineImpl(first.Path, second.Path, (int)operation);
+			if (result == null)
+				return null;
+			return new AndroidCanvasPath{ Path = result, FillRule = FillRule.EvenOdd };
+		}
+
+		[Foreign(Language.Java)]
+		static Java.Object CombineImpl( Java.Object a, Java.Object b, int operation )
+		@{
+			android.graphics.Path result = new android.graphics.Path((android.graphics.Path)a);
+			android.graphics.Path.Op[] ops = new android.graphics.Path.Op[] {
+				android.graphics.Path.Op.UNION,
+				android.graphics.Path.Op.DIFFERENCE,
+				android.graphics.Path.Op.INTERSECT,
+				android.graphics.Path.Op.XOR
+			};
+			if (!result.op((android.graphics.Path)b, ops[operation]))
+				return null;
+			return result;
+		@}
 
 		public override void DisposePath( SurfacePath path )
 		{
@@ -505,8 +863,30 @@ namespace Fuse.Drawing
 				return;
 			}
 
+			if (_pathPool.Count < 64)
+				_pathPool.Add(cgPath.Path);
 			cgPath.Path = null;
 		}
+
+		[Foreign(Language.Java)]
+		static void PathRewind(Java.Object pathAsObject)
+		@{
+			Path path = (Path) pathAsObject;
+			path.rewind();
+			path.setFillType(Path.FillType.WINDING);
+		@}
+
+		[Foreign(Language.Java)]
+		static Java.Object NewPaint()
+		@{
+			return new Paint();
+		@}
+
+		[Foreign(Language.Java)]
+		static Java.Object NewPathMeasure()
+		@{
+			return new PathMeasure();
+		@}
 
 		[Foreign(Language.Java)]
 		static Java.Object PathCreateMutable()
@@ -599,11 +979,11 @@ namespace Fuse.Drawing
 		@}
 
 		[Foreign(Language.Java)]
-		static Java.Object CreateFillPaint()
+		static void ConfigureFillPaint(Java.Object paintObject)
 		@{
-			Paint paint = new Paint();
+			Paint paint = (Paint) paintObject;
+			paint.reset();
 			paint.setFlags(Paint.ANTI_ALIAS_FLAG);
-			return paint;
 		@}
 
 	}

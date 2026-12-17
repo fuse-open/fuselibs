@@ -18,6 +18,29 @@ namespace Fuse.Drawing
 		Outside,
 	}
 
+	/** Which sides of a @Rectangle a @Stroke is drawn on. */
+	[Flags]
+	public enum StrokeEdges
+	{
+		None = 0,
+		Top = 1,
+		Right = 2,
+		Bottom = 4,
+		Left = 8,
+		TopAndRight = Top | Right,
+		TopAndBottom = Top | Bottom,
+		TopAndLeft = Top | Left,
+		RightAndBottom = Right | Bottom,
+		RightAndLeft = Right | Left,
+		BottomAndLeft = Bottom | Left,
+		TopRightAndBottom = Top | Right | Bottom,
+		TopRightAndLeft = Top | Right | Left,
+		TopBottomAndLeft = Top | Bottom | Left,
+		RightBottomAndLeft = Right | Bottom | Left,
+		/** All four sides. This is the default. */
+		All = 15,
+	}
+
 	public class Stroke: PropertyObject, IPropertyListener
 	{
 		//https://github.com/fusetools/fuselibs-private/issues/3655
@@ -293,6 +316,143 @@ namespace Fuse.Drawing
 				_lineJoinMiterLimit = value;
 				OnPropertyChanged(_lineJoinMiterLimitName);
 			}
+		}
+
+		static Selector _dashLengthName = "DashLength";
+		float _dashLength;
+		/**
+			The length of the dashes of a dashed stroke, in points. The default is `0`, which draws a solid stroke.
+
+			With `LineCap="Round"` or `"Square"` the caps add half the stroke width to each end of a dash, so a `DashLength` of `0`
+			with a `GapLength` draws dots.
+		*/
+		public float DashLength
+		{
+			get { return _dashLength; }
+			set
+			{
+				if (value == _dashLength) return;
+				_dashLength = value;
+				OnPropertyChanged(_dashLengthName);
+			}
+		}
+
+		static Selector _gapLengthName = "GapLength";
+		float _gapLength = -1;
+		/**
+			The length of the gaps between the dashes, in points. If it is not set it is the same as `DashLength`.
+		*/
+		public float GapLength
+		{
+			get { return _gapLength < 0 ? _dashLength : _gapLength; }
+			set
+			{
+				if (value == _gapLength) return;
+				_gapLength = value;
+				OnPropertyChanged(_gapLengthName);
+			}
+		}
+
+		static Selector _dashOffsetName = "DashOffset";
+		float _dashOffset;
+		/**
+			How far into the dash pattern the stroke starts, in points. Animating this makes the dashes travel along the shape.
+		*/
+		public float DashOffset
+		{
+			get { return _dashOffset; }
+			set
+			{
+				if (value == _dashOffset) return;
+				_dashOffset = value;
+				OnPropertyChanged(_dashOffsetName);
+			}
+		}
+
+		static Selector _edgesName = "Edges";
+		StrokeEdges _edges = StrokeEdges.All;
+		/**
+			The sides of a @Rectangle the stroke is drawn on. The default is `All`.
+
+			Use it to draw only a bottom line, a left accent bar and so on. Every combination of sides has a name that lists
+			them in the order top, right, bottom, left, for example `TopAndBottom`, `RightAndLeft` or `TopRightAndLeft`.
+			Neighbouring sides join into one line along the corner between them. A side ends in the middle of a rounded corner,
+			cut straight across.
+
+			```xml
+			<Rectangle Color="#fff">
+				<Stroke Edges="Bottom" Width="1" Color="#e5e7eb" />
+				<Stroke Edges="Left" Width="4" Color="#3b82f6" />
+			</Rectangle>
+			```
+
+			Shapes other than @Rectangle draw the whole outline. A stroke with `Edges` set is drawn through the surface, also in a @GraphicsView.
+		*/
+		public StrokeEdges Edges
+		{
+			get { return _edges; }
+			set
+			{
+				if (value == _edges) return;
+				_edges = value;
+				OnPropertyChanged(_edgesName);
+			}
+		}
+
+		/** True if the stroke goes all the way around the shape. */
+		public bool HasAllEdges
+		{
+			get { return _edges == StrokeEdges.All; }
+		}
+
+		static Selector _trimStartName = "TrimStart";
+		float _trimStart;
+		/**
+			Where the visible part of the stroke starts, from `0` (the start of the shape's outline) to `1` (the end).
+
+			Together with `TrimEnd` this draws only part of the outline. Animating them makes a line draw itself or a ring fill up.
+			If `TrimEnd` is smaller than `TrimStart` the visible part wraps past the end of the outline.
+		*/
+		public float TrimStart
+		{
+			get { return _trimStart; }
+			set
+			{
+				if (value == _trimStart) return;
+				_trimStart = value;
+				OnPropertyChanged(_trimStartName);
+			}
+		}
+
+		static Selector _trimEndName = "TrimEnd";
+		float _trimEnd = 1;
+		/**
+			Where the visible part of the stroke ends, from `0` to `1`. The default is `1`.
+
+			A @Rectangle starts in the top-left corner, a @Circle and an @Ellipse at 3 o'clock, and all of them go clockwise.
+			To start a ring at the top, rotate the circle by -90 degrees.
+		*/
+		public float TrimEnd
+		{
+			get { return _trimEnd; }
+			set
+			{
+				if (value == _trimEnd) return;
+				_trimEnd = value;
+				OnPropertyChanged(_trimEndName);
+			}
+		}
+
+		/** True if only part of the outline is stroked. */
+		public bool IsTrimmed
+		{
+			get { return _trimStart != 0 || _trimEnd != 1; }
+		}
+
+		/** True if the stroke is drawn as dashes. */
+		public bool IsDashed
+		{
+			get { return GapLength > 0 && (DashLength > 0 || LineCap != Fuse.Drawing.LineCap.Butt); }
 		}
 
 		public Stroke() { }

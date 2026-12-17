@@ -52,6 +52,73 @@ namespace Fuse.Controls
 			set { SetCornerRadius(value, this); }
 		}
 
+		static Selector _cornerRadiusYName = "CornerRadiusY";
+		float4 _cornerRadiusY;
+		bool _hasCornerRadiusY;
+		/**
+			The vertical size of the rounded corners, in points, which makes them elliptical.
+
+			`CornerRadius` is then the horizontal size, and `CornerRadiusY` the vertical size, of the top-left, top-right,
+			bottom-right and bottom-left corner. As in CSS `border-radius: 40px / 20px`, a radius is limited to half the width
+			(horizontal) or half the height (vertical) of the rectangle. If it isn't set, the corners are circular.
+
+			```xml
+			<Rectangle Width="200" Height="100" Color="#3b82f6" CornerRadius="60" CornerRadiusY="30" />
+			```
+
+			Elliptical corners are drawn through the surface (also inside a @GraphicsView) and are not smoothed: `CornerSmoothing` has no effect on them. Native
+			effects such as shadows follow the elliptical outline.
+		*/
+		public float4 CornerRadiusY
+		{
+			get { return _cornerRadiusY; }
+			set
+			{
+				if (!_hasCornerRadiusY || _cornerRadiusY != value)
+				{
+					_hasCornerRadiusY = true;
+					_cornerRadiusY = value;
+					OnPropertyChanged(_cornerRadiusYName);
+					EnsureSurface();
+					InvalidateSurfacePath();
+				}
+			}
+		}
+
+		internal bool HasCornerRadiusY { get { return _hasCornerRadiusY; } }
+
+		static Selector _cornerSmoothingName = "CornerSmoothing";
+		float _cornerSmoothing;
+		/**
+			Makes the rounded corners continuous, like the corners of iOS icons, instead of plain circular arcs.
+
+			The corner curve starts to bend earlier and eases into the arc, so there is no visible point where the straight
+			edge ends and the circle begins. `0` (the default) gives circular corners and `1` the smoothest corners. A value
+			of about `0.6` matches iOS. It has no effect on a rectangle without `CornerRadius`.
+
+			```xml
+			<Rectangle Width="120" Height="120" Color="#3b82f6" CornerRadius="28" CornerSmoothing="0.6" />
+			```
+
+			A rectangle that has a smoothing is drawn through the surface, also inside a @GraphicsView.
+
+			@default 0
+		*/
+		public float CornerSmoothing
+		{
+			get { return _cornerSmoothing; }
+			set
+			{
+				if (_cornerSmoothing != value)
+				{
+					_cornerSmoothing = value;
+					OnPropertyChanged(_cornerSmoothingName);
+					EnsureSurface();
+					InvalidateSurfacePath();
+				}
+			}
+		}
+
 		/**
 			Limits the corner radius to half the size provided (usually the ActualSize).
 		*/

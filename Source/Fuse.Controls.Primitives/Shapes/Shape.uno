@@ -48,7 +48,7 @@ namespace Fuse.Controls
 
 		It is undefined what happens if the different ways of specifying a stroke are combined.
 	*/
-	public abstract partial class Shape : LayoutControl, ISurfaceDrawable, IPropertyListener,
+	public abstract partial class Shape : LayoutControl, ISurfaceDrawable, ISimpleFillDrawable, IPropertyListener,
 		IDrawObjectWatcherFeedback
 	{
 		/**
@@ -192,6 +192,7 @@ namespace Fuse.Controls
 				InvalidateVisual();
 				if (property == _widthName || property == _offsetName)
 					InvalidateRenderBounds();
+				EnsureSurface();
 			}
 			else base.OnPropertyChanged(sender, property);
 
@@ -297,6 +298,85 @@ namespace Fuse.Controls
 			set { DefaultStroke.Alignment = value; }
 		}
 
+		/**
+			Sets the length of the dashes of the stroke for the shape, in points. See @Stroke.DashLength.
+		*/
+		public float StrokeDashLength
+		{
+			get { return HasStrokes ? DefaultStroke.DashLength : 0; }
+			set { DefaultStroke.DashLength = value; }
+		}
+
+		/**
+			Sets the length of the gaps of the stroke for the shape, in points. See @Stroke.GapLength.
+		*/
+		public float StrokeGapLength
+		{
+			get { return HasStrokes ? DefaultStroke.GapLength : 0; }
+			set { DefaultStroke.GapLength = value; }
+		}
+
+		/**
+			Sets how far into the dash pattern the stroke for the shape starts, in points. See @Stroke.DashOffset.
+		*/
+		public float StrokeDashOffset
+		{
+			get { return HasStrokes ? DefaultStroke.DashOffset : 0; }
+			set { DefaultStroke.DashOffset = value; }
+		}
+
+		/**
+			Sets where the visible part of the stroke for the shape starts, from 0 to 1. See @Stroke.TrimStart.
+		*/
+		public float StrokeTrimStart
+		{
+			get { return HasStrokes ? DefaultStroke.TrimStart : 0; }
+			set { DefaultStroke.TrimStart = value; }
+		}
+
+		/**
+			Sets where the visible part of the stroke for the shape ends, from 0 to 1. See @Stroke.TrimEnd.
+		*/
+		public float StrokeTrimEnd
+		{
+			get { return HasStrokes ? DefaultStroke.TrimEnd : 1; }
+			set { DefaultStroke.TrimEnd = value; }
+		}
+
+		/**
+			Sets the sides of the shape the stroke is drawn on. See @Stroke.Edges.
+		*/
+		public StrokeEdges StrokeEdges
+		{
+			get { return HasStrokes ? DefaultStroke.Edges : StrokeEdges.All; }
+			set { DefaultStroke.Edges = value; }
+		}
+
+		internal bool HasSurfaceOnlyStroke
+		{
+			get
+			{
+				if (_strokes == null)
+					return false;
+				for (int i = 0; i < _strokes.Count; ++i)
+					if (_strokes[i].IsDashed || _strokes[i].IsTrimmed || !_strokes[i].HasAllEdges)
+						return true;
+				return false;
+			}
+		}
+
+		internal void EnsureSurface()
+		{
+			if (_surface != null || !IsRootingCompleted || !NeedSurface)
+				return;
+			_surface = SurfaceManager.FindOrCreate(this);
+			if (_surface != null)
+			{
+				OnSurfaceRooted();
+				InvalidateSurfacePath();
+			}
+		}
+
 		void OnStrokeAdded(Stroke s)
 		{
 			// When style is reset s is null (this should never happen anymore)
@@ -313,6 +393,7 @@ namespace Fuse.Controls
 
 			InvalidateRenderBounds();
 			UpdateNativeShape();
+			EnsureSurface();
 		}
 
 		void OnStrokeRemoved(Stroke s)
@@ -414,7 +495,14 @@ namespace Fuse.Controls
 
 			_surface = NeedSurface ? SurfaceManager.FindOrCreate(this) : SurfaceManager.Find(this);
 			if (_surface != null)
+			{
 				OnSurfaceRooted();
+				if defined(iOS)
+				{
+					if (ViewHandle != null)
+						ViewHandle.Invalidate();
+				}
+			}
 		}
 
 		protected override void OnUnrooted()

@@ -48,6 +48,8 @@ namespace Fuse.Controls
 					Smoothness);
 		}
 
+		internal override bool HitTestsGeometry { get { return false; } }
+
 		protected override void OnHitTestLocalVisual(Fuse.HitTestContext htc)
 		{
 			base.OnHitTestLocalVisual(htc);

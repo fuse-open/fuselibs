@@ -101,44 +101,10 @@ namespace Fuse.Drawing
 		<LinearGradient AngleDegrees="45" />
 		```
 	*/
-	public class LinearGradient: DynamicBrush, IPropertyListener
+	public class LinearGradient: GradientBrush
 	{
-		static Selector _stopsName = "Stops";
-		static Selector _stopOffsetName = "Offset";
-		static Selector _stopColorName = "Color";
-		static Selector _interpolationName = "Interpolation";
-
-		void IPropertyListener.OnPropertyChanged(PropertyObject sender, Selector property)
-		{
-			if (property == _stopOffsetName || property == _stopColorName)
-			{
-				_invalid = true;
-			}
-			OnPropertyChanged(_stopsName);
-		}
-
-		RootableList<GradientStop> _stops = new RootableList<GradientStop>();
-
-		static GradientStop[] _emptySortedStops = new GradientStop[0];
-		public GradientStop[] SortedStops { get { return ToArray(_stops) ?? _emptySortedStops; } }
-
-		[UXContent]
-		public IList<GradientStop> Stops { get { return _stops; } }
-
 		static Selector _startPointName = "StartPoint";
 		float2 _startPoint;
-
-		/**
-			Check to ensure that stops are in the right order. If they are not, throw an exception, as the code assumes they are ordered correctly.
-		*/
-		static void ValidateStopsSorted(IList<GradientStop> stops)
-		{
-			for (int i = 1; i < stops.Count; ++i)
-			{
-				if (stops[i].Offset < stops[i - 1].Offset)
-					throw new Exception(String.Format("Gradient stop offsets must be in order! Expected something bigger or equal to {0}, but got {1}!", stops[i - 1].Offset, stops[i].Offset));
-			}
-		}
 
 		/**
 			The starting point of the gradient. Can be used together with `EndPoint` instead of specifying an `Angle`.
@@ -206,104 +172,13 @@ namespace Fuse.Drawing
 
 		public bool HasAngle { get { return _hasAngle; } }
 
-		LinearGradientInterpolation _interpolation = LinearGradientInterpolation.Linear;
-		/**
-			Defines how the colors are interpolatied between the points.
-
-			The default is `Linear`.
-		*/
-		public LinearGradientInterpolation Interpolation
-		{
-			get { return _interpolation; }
-			set
-			{
-				if (_interpolation == value)
-					return;
-
-				_interpolation = value;
-				OnPropertyChanged(_interpolationName);
-			}
-		}
-
-		static int SelectOffset(GradientStop a, GradientStop b)
-		{
-			return (int)Math.Sign(a.Offset - b.Offset);
-		}
-
-		void OnAdded(GradientStop gs)
-		{
-			gs.AddPropertyListener(this);
-			_invalid = true;
-
-			if (IsPinned)
-			{
-				OnPropertyChanged(_stopsName);
-				ValidateStopsSorted(_stops);
-			}
-		}
-
-		void OnRemoved(GradientStop gs)
-		{
-			gs.RemovePropertyListener(this);
-			_invalid = true;
-
-			if (IsPinned)
-				OnPropertyChanged(_stopsName);
-		}
-
 		public LinearGradient()
 		{
 		}
 
 		public LinearGradient(params GradientStop[] stops)
 		{
-			foreach (var s in stops) _stops.Add(s);
-		}
-
-		protected override void OnPinned()
-		{
-			base.OnPinned();
-			_stops.RootSubscribe(OnAdded, OnRemoved);
-		}
-
-		static LinearGradient()
-		{
-			_gradientSize = Math.Min( 1028, texture2D.MaxSize );
-		}
-
-		static int _gradientSize = 256;
-
-		//public for `draw`
-		public framebuffer _gradientBuffer;
-		public float2 _gradientStart;
-		bool _invalid = true;
-		protected override void OnPrepare(DrawContext dc, float2 canvasSize)
-		{
-			if (_gradientBuffer == null)
-			{
-				_gradientBuffer = FramebufferPool.Lock( int2(_gradientSize,1), Format.RGBA8888, false );
-				_invalid = true;
-			}
-
-			if (_invalid)
-			{
-				_gradientStart = LinearGradientDrawable.Singleton.FillBuffer(dc, this, _gradientBuffer);
-				_invalid = false;
-			}
-		}
-
-		protected override void OnUnpinned()
-		{
-			_stops.RootUnsubscribe();
-
-			if (_gradientBuffer != null)
-			{
-				FramebufferPool.Release(_gradientBuffer);
-				_gradientBuffer = null;
-				_invalid = true;
-			}
-
-			base.OnUnpinned();
+			foreach (var s in stops) Stops.Add(s);
 		}
 
 		public float4 GetEffectiveEndPoints( float2 size )
@@ -341,7 +216,7 @@ namespace Fuse.Drawing
 	{
 		static public LinearGradientDrawable Singleton = new LinearGradientDrawable();
 
-		public float2 FillBuffer(DrawContext dc, LinearGradient lg, framebuffer fb)
+		public float2 FillBuffer(DrawContext dc, GradientBrush lg, framebuffer fb)
 		{
 			var stops = lg.SortedStops;
 			if (stops.Length < 2)

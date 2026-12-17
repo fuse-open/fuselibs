@@ -449,6 +449,7 @@ namespace Fuse.Controls.Native.iOS
 		static ObjC.Object Create()
 		@{
 			::UITextView* tv = [[::UITextView alloc] init];
+			tv.contentInsetAdjustmentBehavior = ::UIScrollViewContentInsetAdjustmentNever;
 			[tv setBackgroundColor:[::UIColor colorWithRed:(CGFloat)0.0f green:(CGFloat)0.0f blue:(CGFloat)0.0f alpha:(CGFloat)0.0f]];
 			return tv;
 		@}

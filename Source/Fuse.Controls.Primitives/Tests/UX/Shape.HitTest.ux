@@ -1,0 +1,8 @@
+<Panel ux:Class="UX.Shape.HitTest">
+	<Path ux:Name="tri" Color="#AAA" X="0" Y="0" Width="100" Height="100" Data="M 0,100 L 50,0 L 100,100 Z"/>
+	<Path ux:Name="outline" StrokeColor="#000" StrokeWidth="2" X="100" Y="0" Width="100" Height="100" Data="M 0,100 L 50,0 L 100,100 Z"/>
+	<Ring ux:Name="ring" Color="#AAA" X="200" Y="0" Width="100" Height="100" InnerRadius="0.5"/>
+	<RegularPolygon ux:Name="poly" Color="#AAA" X="0" Y="100" Width="100" Height="100" Sides="3"/>
+	<Star ux:Name="star" Color="#AAA" X="100" Y="100" Width="100" Height="100" Points="5" Ratio="0.4"/>
+	<Path ux:Name="curve" Color="#AAA" X="200" Y="100" Width="100" Height="100" Data="M 0,0 C 0,100 100,100 100,0 Z"/>
+</Panel>

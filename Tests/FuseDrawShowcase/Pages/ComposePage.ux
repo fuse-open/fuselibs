@@ -1,0 +1,328 @@
+<Page ux:Class="ComposePage">
+	<ScrollView ux:Name="sv">
+		<StackPanel Padding="16,12,16,24">
+
+			<Card
+                Title="Music player"
+                Caption="A mesh gradient backdrop, a squircle album cover, a trimmed progress ring and animated level bars. Only UX, no images."
+            >
+				<Panel Height="190">
+					<StackPanel
+                        Orientation="Horizontal"
+                        ItemSpacing="16"
+                        Alignment="CenterLeft"
+                        Margin="16,0,0,0"
+                    >
+						<Panel Width="110" Height="110">
+							<Rectangle CornerRadius="30" CornerSmoothing="0.7">
+								<MeshGradient Columns="3">
+									<MeshPoint Color="#fde047" /><MeshPoint Color="#fb923c" /><MeshPoint
+                                        Color="#f43f5e"
+                                    />
+									<MeshPoint Color="#a3e635" /><MeshPoint
+                                        ux:Name="coverPoint"
+                                        Color="#ffffff"
+                                    /><MeshPoint Color="#c026d3" />
+									<MeshPoint Color="#22d3ee" /><MeshPoint Color="#3b82f6" /><MeshPoint
+                                        Color="#6d28d9"
+                                    />
+								</MeshGradient>
+							</Rectangle>
+							<Circle Width="44" Height="44" Alignment="Center"><RadialGradient
+                                    FocalPoint="0.35,0.3"
+                                ><GradientStop
+                                        Offset="0"
+                                        Color="#ffffffcc"
+                                    /><GradientStop
+                                        Offset="1"
+                                        Color="#00000066"
+                                    /></RadialGradient></Circle>
+						</Panel>
+						<StackPanel ItemSpacing="6">
+							<Text
+                                Value="Neon Drive"
+                                FontSize="22"
+                                StrokeColor="#00000033"
+                                StrokeWidth="1"
+                            ><TextFill><LinearGradient
+                                        StartPoint="0,0"
+                                        EndPoint="1,0"
+                                    ><GradientStop
+                                            Offset="0"
+                                            Color="#ffffff"
+                                        /><GradientStop
+                                            Offset="1"
+                                            Color="#fbcfe8"
+                                        /></LinearGradient></TextFill></Text>
+							<Text Value="Fuse Orchestra" FontSize="13" Color="#e9d5ff" />
+							<StackPanel
+                                Orientation="Horizontal"
+                                ItemSpacing="4"
+                                Height="30"
+                                Margin="0,8,0,0"
+                            >
+								<Rectangle Width="6" Height="28" Alignment="VerticalCenter" CornerRadius="3" Color="#f9a8d4"><Scaling ux:Name="bar1" Y="0.4"/></Rectangle>
+								<Rectangle Width="6" Height="28" Alignment="VerticalCenter" CornerRadius="3" Color="#f9a8d4"><Scaling ux:Name="bar2" Y="0.4"/></Rectangle>
+								<Rectangle Width="6" Height="28" Alignment="VerticalCenter" CornerRadius="3" Color="#f9a8d4"><Scaling ux:Name="bar3" Y="0.4"/></Rectangle>
+								<Rectangle Width="6" Height="28" Alignment="VerticalCenter" CornerRadius="3" Color="#f9a8d4"><Scaling ux:Name="bar4" Y="0.4"/></Rectangle>
+								<Rectangle Width="6" Height="28" Alignment="VerticalCenter" CornerRadius="3" Color="#f9a8d4"><Scaling ux:Name="bar5" Y="0.4"/></Rectangle>
+							</StackPanel>
+						</StackPanel>
+					</StackPanel>
+					<Panel Width="56" Height="56" Alignment="BottomRight" Margin="0,0,16,12">
+						<Polygon
+                            Width="20"
+                            Height="22"
+                            Alignment="Center"
+                            Points="0,0 1,0.5 0,1"
+                            Color="#ffffff"
+                        />
+						<Circle><Stroke
+                                ux:Name="playRing"
+                                Width="4"
+                                Color="#ffffff"
+                                LineCap="Round"
+                                TrimEnd="0.4"
+                            /><Rotation Degrees="-90" /></Circle>
+						<Circle Layer="Background"><Stroke Width="4" Color="#ffffff33" /></Circle>
+					</Panel>
+					<Rectangle Layer="Background" CornerRadius="22">
+						<MeshGradient Columns="3">
+							<MeshPoint Color="#4c1d95" /><MeshPoint Color="#7e22ce" /><MeshPoint
+                                Color="#be185d"
+                            />
+							<MeshPoint Color="#312e81" /><MeshPoint
+                                ux:Name="bgPoint"
+                                Color="#a21caf"
+                            /><MeshPoint Color="#e11d48" />
+							<MeshPoint Color="#1e1b4b" /><MeshPoint Color="#6d28d9" /><MeshPoint
+                                Color="#fb7185"
+                            />
+						</MeshGradient>
+					</Rectangle>
+					<WhileTrue Value="true">
+						<Cycle Target="playRing.TrimEnd" Low="0.1" High="0.95" Frequency="0.1" />
+						<Cycle Target="bgPoint.X" Low="-0.2" High="0.2" Frequency="0.15" />
+						<Cycle Target="bgPoint.Y" Low="-0.2" High="0.2" Frequency="0.21" />
+						<Cycle Target="coverPoint.X" Low="-0.25" High="0.25" Frequency="0.2" />
+						<Cycle Target="bar1.Y" Low="0.21" High="0.93" Frequency="1.3"/>
+						<Cycle Target="bar2.Y" Low="0.29" High="1.00" Frequency="1.0"/>
+						<Cycle Target="bar3.Y" Low="0.18" High="0.86" Frequency="1.6"/>
+						<Cycle Target="bar4.Y" Low="0.32" High="1.00" Frequency="0.8"/>
+						<Cycle Target="bar5.Y" Low="0.18" High="0.79" Frequency="1.9"/>
+					</WhileTrue>
+				</Panel>
+			</Card>
+
+			<Card
+                Title="Weather"
+                Caption="A radial sky, a sphere with a focal highlight and a soft glow from a blurred copy, outlined temperature text and a rounded bar chart."
+            >
+				<Panel Height="170">
+					<Panel Width="76" Height="76" Alignment="TopRight" Margin="0,18,18,0">
+						<Circle
+                            Width="76"
+                            Height="76"
+                            Layer="Background"
+                            Color="#fde68a"
+                            Opacity="0.6"
+                        ><Blur Radius="14" /></Circle>
+						<Circle><RadialGradient FocalPoint="0.35,0.3"><GradientStop
+                                    Offset="0"
+                                    Color="#fffbeb"
+                                /><GradientStop
+                                    Offset="0.5"
+                                    Color="#fde047"
+                                /><GradientStop
+                                    Offset="1"
+                                    Color="#f59e0b"
+                                /></RadialGradient></Circle>
+					</Panel>
+					<StackPanel Alignment="TopLeft" Margin="18,14,0,0">
+						<Text
+                            Value="24°"
+                            FontSize="56"
+                            Color="#ffffff"
+                            StrokeColor="#0369a1"
+                            StrokeWidth="1.2"
+                        />
+						<Text Value="Sunny, light breeze" FontSize="13" Color="#e0f2fe" />
+					</StackPanel>
+					<StackPanel
+                        Orientation="Horizontal"
+                        ItemSpacing="10"
+                        Alignment="BottomLeft"
+                        Margin="18,0,0,14"
+                    >
+						<Rectangle Width="18" Height="34" CornerRadius="9"><LinearGradient><GradientStop
+                                    Offset="0"
+                                    Color="#fef08a"
+                                /><GradientStop
+                                    Offset="1"
+                                    Color="#fb923c"
+                                /></LinearGradient></Rectangle>
+						<Rectangle Width="18" Height="46" CornerRadius="9"><LinearGradient><GradientStop
+                                    Offset="0"
+                                    Color="#fef08a"
+                                /><GradientStop
+                                    Offset="1"
+                                    Color="#fb923c"
+                                /></LinearGradient></Rectangle>
+						<Rectangle Width="18" Height="28" CornerRadius="9"><LinearGradient><GradientStop
+                                    Offset="0"
+                                    Color="#fef08a"
+                                /><GradientStop
+                                    Offset="1"
+                                    Color="#fb923c"
+                                /></LinearGradient></Rectangle>
+						<Rectangle Width="18" Height="40" CornerRadius="9"><LinearGradient><GradientStop
+                                    Offset="0"
+                                    Color="#fef08a"
+                                /><GradientStop
+                                    Offset="1"
+                                    Color="#fb923c"
+                                /></LinearGradient></Rectangle>
+						<Rectangle Width="18" Height="22" CornerRadius="9"><LinearGradient><GradientStop
+                                    Offset="0"
+                                    Color="#fef08a"
+                                /><GradientStop
+                                    Offset="1"
+                                    Color="#fb923c"
+                                /></LinearGradient></Rectangle>
+					</StackPanel>
+					<Rectangle Layer="Background" CornerRadius="22"><RadialGradient
+                            CenterPoint="0.85,0.15"
+                            EndRadius="1.1"
+                        ><GradientStop
+                                Offset="0"
+                                Color="#38bdf8"
+                            /><GradientStop
+                                Offset="1"
+                                Color="#1d4ed8"
+                            /></RadialGradient></Rectangle>
+				</Panel>
+			</Card>
+
+			<Card
+                Title="Boarding pass"
+                Caption="The ticket is a BooleanShape: a rounded card with two half circles cut out. A dashed line separates the stub, and a clipped badge shows the seat."
+            >
+				<Panel Height="120">
+					<BooleanShape Operation="Subtract" Alignment="Center" Width="300" Height="110">
+						<LinearGradient StartPoint="0,0" EndPoint="1,1"><GradientStop
+                                Offset="0"
+                                Color="#0ea5e9"
+                            /><GradientStop
+                                Offset="1"
+                                Color="#6366f1"
+                            /></LinearGradient>
+						<Rectangle CornerRadius="18" />
+						<Circle Width="26" Height="26" Alignment="TopLeft" Margin="201,-13,0,0" />
+						<Circle Width="26" Height="26" Alignment="BottomLeft" Margin="201,0,0,-13" />
+						<Text
+                            Value="FUSE 242"
+                            Color="#ffffff"
+                            FontSize="26"
+                            Alignment="TopLeft"
+                            Margin="26,16,0,0"
+                        />
+						<Text
+                            Value="JKT  to  DPS"
+                            Color="#e0f2fe"
+                            FontSize="14"
+                            Alignment="TopLeft"
+                            Margin="26,52,0,0"
+                        />
+						<Text
+                            Value="Gate B7 · 09:40"
+                            Color="#e0f2fe"
+                            FontSize="12"
+                            Alignment="BottomLeft"
+                            Margin="26,0,0,16"
+                        />
+						<Text
+                            Value="14A"
+                            Color="#ffffff"
+                            FontSize="26"
+                            Alignment="CenterRight"
+                            Margin="0,0,24,0"
+                        />
+						<Path
+                            Data="M 0 0 L 0 100"
+                            Width="2"
+                            Height="76"
+                            Alignment="CenterLeft"
+                            Margin="213,0,0,0"
+                            StrokeColor="#ffffff99"
+                            StrokeWidth="2"
+                            StrokeDashLength="5"
+                            StrokeGapLength="5"
+                        />
+					</BooleanShape>
+				</Panel>
+			</Card>
+
+			<Card
+                Title="Dashboard"
+                Caption="A donut from three Ring slices, a sparkline with a gradient stroke and a pattern-filled usage bar."
+            >
+				<StackPanel Orientation="Horizontal" ItemSpacing="18">
+					<Panel Width="100" Height="100">
+						<Text Value="72%" Color="#f1f5f9" FontSize="20" Alignment="Center" />
+						<Ring
+                            InnerRadius="0.7"
+                            StartAngleDegrees="-90"
+                            LengthAngleDegrees="190"
+                            Color="#38bdf8"
+                        />
+						<Ring
+                            InnerRadius="0.7"
+                            StartAngleDegrees="104"
+                            LengthAngleDegrees="90"
+                            Color="#a78bfa"
+                        />
+						<Ring
+                            InnerRadius="0.7"
+                            StartAngleDegrees="198"
+                            LengthAngleDegrees="68"
+                            Color="#f472b6"
+                        />
+					</Panel>
+					<StackPanel ItemSpacing="14" Width="170">
+						<Polyline
+                            Height="46"
+                            Points="0,0.9 0.15,0.6 0.3,0.75 0.45,0.3 0.6,0.5 0.78,0.1 1,0.35"
+                        >
+							<Stroke Width="3" LineJoin="Round" LineCap="Round"><LinearGradient
+                                    StartPoint="0,0"
+                                    EndPoint="1,0"
+                                ><GradientStop
+                                        Offset="0"
+                                        Color="#22d3ee"
+                                    /><GradientStop
+                                        Offset="1"
+                                        Color="#e879f9"
+                                    /></LinearGradient></Stroke>
+						</Polyline>
+						<Panel Height="16">
+							<Rectangle Width="118" Alignment="Left" CornerRadius="8"><Pattern
+                                    Kind="Stripes"
+                                    Color="#6ee7b7"
+                                    BackgroundColor="#059669"
+                                    CellSize="12"
+                                    Thickness="6"
+                                    AngleDegrees="45"
+                                /></Rectangle>
+							<Rectangle Layer="Background" CornerRadius="8" Color="#1e293b" />
+						</Panel>
+					</StackPanel>
+				</StackPanel>
+			</Card>
+
+		</StackPanel>
+		<WhileTrue Value="{scrolled}"><ScrollTo
+                Target="sv"
+                RelativePosition="0,1"
+            /></WhileTrue>
+	</ScrollView>
+</Page>

@@ -34,6 +34,23 @@ namespace Fuse.Controls.Native.iOS
 			return this;
 		}
 
+		float4 _strokeColor;
+		float _strokeWidth;
+		ObjC.Object _fillPattern;
+
+		public NSAttributedStringBuilder SetStroke(float4 color, float width)
+		{
+			_strokeColor = color;
+			_strokeWidth = width;
+			return this;
+		}
+
+		public NSAttributedStringBuilder SetFillPattern(ObjC.Object image)
+		{
+			_fillPattern = image;
+			return this;
+		}
+
 		public NSAttributedStringBuilder SetLineSpacing(float lineSpacing)
 		{
 			_lineSpacing = lineSpacing;
@@ -78,7 +95,12 @@ namespace Fuse.Controls.Native.iOS
 		public ObjC.Object BuildAttributes()
 		{
 			var attributes = NewDictionary();
-			SetForegroundColor(attributes, _color.X, _color.Y, _color.Z, _color.W);
+			if (_fillPattern != null)
+				SetForegroundPattern(attributes, _fillPattern);
+			else
+				SetForegroundColor(attributes, _color.X, _color.Y, _color.Z, _color.W);
+			if (_strokeWidth > 0)
+				SetStroke(attributes, _font, _strokeColor.X, _strokeColor.Y, _strokeColor.Z, _strokeColor.W, _strokeWidth);
 			SetParagraphStyle(attributes, _lineSpacing, GetTextAlignment(_alignment), (_textWrapping == TextWrapping.Wrap));
 			SetFont(attributes, _font);
 			return attributes;
@@ -96,6 +118,23 @@ namespace Fuse.Controls.Native.iOS
 			auto dict = (NSMutableDictionary*)handle;
 			auto color = [::UIColor colorWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a];
 			dict[NSForegroundColorAttributeName] = color;
+		@}
+
+		[Foreign(Language.ObjC)]
+		static void SetForegroundPattern(ObjC.Object handle, ObjC.Object image)
+		@{
+			auto dict = (NSMutableDictionary*)handle;
+			dict[NSForegroundColorAttributeName] = [::UIColor colorWithPatternImage:(UIImage*)image];
+		@}
+
+		[Foreign(Language.ObjC)]
+		static void SetStroke(ObjC.Object handle, ObjC.Object fontHandle, float r, float g, float b, float a, float width)
+		@{
+			auto dict = (NSMutableDictionary*)handle;
+			auto font = (UIFont*)fontHandle;
+			CGFloat size = font != nil ? font.pointSize : 17.0;
+			dict[NSStrokeColorAttributeName] = [::UIColor colorWithRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a];
+			dict[NSStrokeWidthAttributeName] = [NSNumber numberWithDouble:-(double)width / size * 100.0];
 		@}
 
 		[Foreign(Language.ObjC)]

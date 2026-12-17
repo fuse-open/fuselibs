@@ -36,6 +36,19 @@ namespace Fuse.Elements
 			}
 		}
 
+		bool HitTestClippedByEffect(float2 localPoint)
+		{
+			if (_effects == null)
+				return false;
+
+			for (int i = 0; i < _effects.Count; ++i)
+			{
+				if (_effects[i].Active && _effects[i].ClipsHitTest(localPoint))
+					return true;
+			}
+			return false;
+		}
+
 		private bool HasEffects
 		{
 			get { return _effects != null && _effects.Count > 0; }

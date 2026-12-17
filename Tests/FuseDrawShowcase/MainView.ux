@@ -1,0 +1,35 @@
+<App Background="#0f172a">
+	<Router ux:Name="router" />
+	<JavaScript File="app.js" />
+
+	<ClientPanel>
+		<Panel Dock="Top" Height="56" Padding="16,0" Background="#111c33">
+			<Text Value="Fuse Draw" Color="#e2e8f0" FontSize="18" Alignment="CenterLeft"/>
+			<StackPanel Orientation="Horizontal" Alignment="CenterRight" ItemSpacing="8">
+				<Text Value="{memory}" Color="#fbbf24" FontSize="13" Alignment="VerticalCenter"/>
+				<Text Value="Tour" Color="#94a3b8" FontSize="13" Alignment="VerticalCenter"/>
+				<Switch Value="{tour}" />
+			</StackPanel>
+		</Panel>
+
+		<Panel Dock="Bottom" Height="92" Background="#111c33">
+			<Grid ColumnCount="5" RowCount="2" Padding="6,6">
+				<Each Items="{tabs}">
+					<TabItem Label="{label}" Active="{active}" Clicked="{go}" />
+				</Each>
+			</Grid>
+		</Panel>
+
+		<Navigator DefaultPath="gradients">
+			<GradientsPage ux:Template="gradients" />
+			<ShapesPage ux:Template="shapes" />
+			<ClipPage ux:Template="clip" />
+			<TextPage ux:Template="text" />
+			<PatternsPage ux:Template="patterns" />
+			<EffectsPage ux:Template="effects" />
+			<BlendPage ux:Template="blend" />
+			<ComposePage ux:Template="compose" />
+			<StressPage ux:Template="stress" />
+		</Navigator>
+	</ClientPanel>
+</App>
