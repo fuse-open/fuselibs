@@ -15,7 +15,8 @@ namespace Fuse.Controls.Test
 			public int Plays, Pauses;
 			public double Position { get; set; }
 			public float Volume { get; set; }
-			public double Duration { get { return 10; } }
+			public double Duration { get; set; }
+			public Player() { Duration = 10; }
 			public int2 Size { get { return int2(64); } }
 			public int RotationDegrees { get { return 0; } }
 			public VideoTexture VideoTexture { get { return null; } }
@@ -59,6 +60,43 @@ namespace Fuse.Controls.Test
 				Assert.AreEqual(2, player.Plays);
 				Assert.AreEqual(1, TriggerProgress(playing));
 				Assert.AreEqual(0, TriggerProgress(paused));
+			}
+		}
+
+		int _progressChanged;
+		void OnProgressChanged(object s, Uno.UX.ValueChangedArgs<double> args)
+		{
+			_progressChanged++;
+		}
+
+		[Test]
+		public void ProgressChangedOnlyWhenItMoves()
+		{
+			//the duration of a live stream is not known
+			CheckProgressChanged(10);
+			CheckProgressChanged(0);
+		}
+
+		void CheckProgressChanged(double duration)
+		{
+			var video = new Video();
+			using (var root = TestRootPanel.CreateWithChild(video))
+			{
+				var player = new Player { Duration = duration, Position = 1 };
+				Service(video).OnLoaded(player);
+				root.StepFrame();
+
+				video.ProgressChanged += OnProgressChanged;
+				_progressChanged = 0;
+				root.StepFrame();
+				root.StepFrame();
+				Assert.AreEqual(0, _progressChanged);
+
+				player.Position = 2;
+				root.StepFrame();
+				root.StepFrame();
+				Assert.AreEqual(1, _progressChanged);
+				video.ProgressChanged -= OnProgressChanged;
 			}
 		}
 
