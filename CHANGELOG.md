@@ -43,6 +43,7 @@
 
 ### Fuse.Controls.Video
 - Upgrade `Fuse.Video.CIL` to .NET 6.0 (#1475)
+- Activate `WhilePlaying` when a graphics video starts automatically and respect playback commands issued while loading (#341).
 
 ### Fuse.Controls.ScrollView
 - ScrollView push to native for property changes (#1510)

@@ -27,7 +27,6 @@ namespace Fuse.Controls.VideoImpl
 		int RotationDegrees { get; }
 
 		bool IsLooping { set; }
-		bool AutoPlay { set; }
 		bool IsValid { get; }
 
 		VideoTexture VideoTexture { get; }
@@ -156,9 +155,6 @@ namespace Fuse.Controls.VideoImpl
 		bool _isLooping = false;
 		bool IVideoService.IsLooping { set { _isLooping = value; } }
 
-		bool _autoPlay = false;
-		bool IVideoService.AutoPlay { set { _autoPlay = value; } }
-
 		bool IVideoService.IsValid { get { return _player != null; } }
 
 		int _rotationCache;
@@ -260,16 +256,13 @@ namespace Fuse.Controls.VideoImpl
 			_player.Volume = _volume;
 		}
 
-		void OnLoaded(IVideoPlayer player)
+		internal void OnLoaded(IVideoPlayer player)
 		{
 			_durationCache = player.Duration;
 			_sizeCache = player.Size;
 			_rotationCache = player.RotationDegrees;
 			SetPlayer(player);
 			_callbacks.OnReady();
-
-			if (_autoPlay)
-				Player.Play();
 		}
 
 		void OnLoadingError(Exception e)
