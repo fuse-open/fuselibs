@@ -70,8 +70,94 @@ namespace Fuse.Controls.FuseTextRenderer
 			}
 		}
 
+		const float MinRenderScale = 1.0f;
+		const float MaxRenderScale = 4.0f;
+		const float ScaleUpThreshold = 1.05f;
+		const float HysteresisLowRatio = 0.72f;
+		const float HysteresisHighRatio = 1.12f;
+		const float TargetCoverageRatio = 0.92f;
+		static readonly float[] _scaleBuckets = new float[] { 1.0f, 1.5f, 2.0f, 2.5f, 3.0f, 4.0f };
+
 		int _fontSize;
 		float _ascender;
+		float _renderScale = MinRenderScale;
+		int _fontRebuildCount;
+		string _measuredValue;
+		float _measuredPointWidth;
+		bool _measuredFitWithoutTruncation;
+
+		internal int FontPixelSize { get { return _fontSize; } }
+		internal float RenderScale { get { return _renderScale; } }
+		internal int FontRebuildCount { get { return _fontRebuildCount; } }
+		internal object CacheStateToken { get { return _cacheState; } }
+		internal bool IsTruncated { get { return _cacheState != null && _cacheState.IsTruncated; } }
+
+		internal static float ExtractTransformScale(Visual where)
+		{
+			if (where == null)
+				return MinRenderScale;
+
+			var m = where.WorldTransform;
+			var scaleX = Vector.Length(float2(m.M11, m.M12));
+			var scaleY = Vector.Length(float2(m.M21, m.M22));
+			var rawScale = Math.Max(scaleX, scaleY);
+			if (float.IsNaN(rawScale) || float.IsInfinity(rawScale))
+				return MinRenderScale;
+			return rawScale;
+		}
+
+		internal static float QuantizeRenderScale(float currentScale, float rawScale)
+		{
+			if (float.IsNaN(rawScale) || float.IsInfinity(rawScale) || rawScale <= ScaleUpThreshold)
+				return MinRenderScale;
+
+			var clampedRaw = Math.Min(rawScale, MaxRenderScale);
+
+			if (currentScale > MinRenderScale
+				&& clampedRaw >= currentScale * HysteresisLowRatio
+				&& clampedRaw <= currentScale * HysteresisHighRatio)
+			{
+				return currentScale;
+			}
+
+			var target = clampedRaw * TargetCoverageRatio;
+			for (int i = 1; i < _scaleBuckets.Length; ++i)
+			{
+				if (_scaleBuckets[i] >= target)
+					return _scaleBuckets[i];
+			}
+
+			return MaxRenderScale;
+		}
+
+		float TargetPixelsPerPoint
+		{
+			get
+			{
+				var baseDensity = _control.Viewport.PixelsPerPoint;
+				if (_renderScale <= MinRenderScale)
+					return baseDensity;
+
+				var baseFontPx = _control.FontSizeScaled * baseDensity;
+				if (baseFontPx <= 0.0f)
+					return baseDensity;
+
+				var maxScale = Math.Max(MinRenderScale, 400.0f / baseFontPx);
+				var clampedScale = Math.Min(_renderScale, maxScale);
+				return baseDensity * clampedScale;
+			}
+		}
+
+		internal float EffectivePixelsPerPoint
+		{
+			get
+			{
+				var targetDensity = TargetPixelsPerPoint;
+				if (_renderScale > MinRenderScale && _fontSize > 0 && _control.FontSizeScaled > 0.0f)
+					return (float)_fontSize / _control.FontSizeScaled;
+				return targetDensity;
+			}
+		}
 
 		float2 _arrangePosition;
 		float2 _arrangeSize;
@@ -102,7 +188,28 @@ namespace Fuse.Controls.FuseTextRenderer
 
 		TextControlData CreateTextControlData(float pointWidth)
 		{
-			return new TextControlData(Font.Value, _control, pointWidth * _control.Viewport.PixelsPerPoint);
+			var density = EffectivePixelsPerPoint;
+			var truncation = _control.TextTruncation;
+			if (_renderScale > MinRenderScale
+				&& truncation != TextTruncation.None
+				&& _control.TextWrapping == TextWrapping.NoWrap
+				&& _measuredFitWithoutTruncation
+				&& _measuredValue == _control.RenderValue
+				&& pointWidth >= _measuredPointWidth - 0.5f)
+			{
+				truncation = TextTruncation.None;
+			}
+			return new TextControlData(Font.Value, _control, pointWidth * density, density, truncation);
+		}
+
+		void RecordMeasuredFit(float2 logicalSize)
+		{
+			_measuredValue = _control.RenderValue;
+			_measuredPointWidth = logicalSize.X;
+			_measuredFitWithoutTruncation =
+				_control.TextWrapping == TextWrapping.NoWrap
+				&& _cacheState != null
+				&& !_cacheState.IsTruncated;
 		}
 
 		BusyTask _busyTask;
@@ -113,6 +220,7 @@ namespace Fuse.Controls.FuseTextRenderer
 
 			UpdateFont();
 
+			var density = EffectivePixelsPerPoint;
 			var pointWidth = Math.Min(
 				lp.HasX ? lp.X : float.PositiveInfinity,
 				lp.HasMaxX ? lp.MaxX : float.PositiveInfinity);
@@ -124,7 +232,9 @@ namespace Fuse.Controls.FuseTextRenderer
 				float2 measurements;
 				if (_cacheState.TryGetMeasurements(data, out measurements))
 				{
-					return measurements / _control.Viewport.PixelsPerPoint;
+					var logicalSize = measurements / density;
+					RecordMeasuredFit(logicalSize);
+					return logicalSize;
 				}
 				else
 				{
@@ -138,7 +248,9 @@ namespace Fuse.Controls.FuseTextRenderer
 			{
 				float2 measurements;
 				_cacheState = _cacheState.GetMeasurements(data, out measurements);
-				return measurements / _control.Viewport.PixelsPerPoint;
+				var logicalSize = measurements / density;
+				RecordMeasuredFit(logicalSize);
+				return logicalSize;
 			}
 		}
 
@@ -159,15 +271,20 @@ namespace Fuse.Controls.FuseTextRenderer
 			if (_cacheState == null)
 				return;
 
+			// FuseTextEdit maps caret/selection metrics using Viewport.PixelsPerPoint directly.
+			if (!(_control is TextEdit))
+				_renderScale = QuantizeRenderScale(_renderScale, ExtractTransformScale(where));
+
 			UpdateFont();
 
+			var density = EffectivePixelsPerPoint;
 			Renderer renderer;
 			_cacheState = _cacheState.GetRenderer(CreateTextControlData(), out renderer);
 
-			var ascender = _ascender / _control.Viewport.PixelsPerPoint;
+			var ascender = _ascender / density;
 
 			var pixelToClipSpaceMatrix = Matrix.Mul(
-				Matrix.Scaling(1 / _control.Viewport.PixelsPerPoint),
+				Matrix.Scaling(1 / density),
 				Matrix.Translation(float3(_arrangePosition + float2(0, ascender), 0)),
 				dc.GetLocalToClipTransform(where));
 
@@ -191,13 +308,14 @@ namespace Fuse.Controls.FuseTextRenderer
 		void UpdateFont()
 		{
 			int newFontSize = Math.Clamp(
-				(int)Math.Floor( _control.FontSizeScaled * _control.Viewport.PixelsPerPoint + 0.5f),
+				(int)Math.Floor(_control.FontSizeScaled * TargetPixelsPerPoint + 0.5f),
 				4,
 				400);
 			if (_control.Font != _fuseFont || newFontSize != _fontSize)
 			{
 				_fuseFont = _control.Font;
 				_fontSize = newFontSize;
+				_fontRebuildCount++;
 				FontFace = _fallbackFontCache.Get(_fuseFont.Descriptors);
 				Font = FontFace.Value.GetOfPixelSize(newFontSize);
 				_ascender = Font.Value.Ascender;
@@ -212,18 +330,23 @@ namespace Fuse.Controls.FuseTextRenderer
 				return new Rect();
 
 			UpdateFont();
+			var density = EffectivePixelsPerPoint;
 			Rect bounds;
 			_cacheState = _cacheState.GetBounds(CreateTextControlData(), out bounds);
 
 			return Rect.Scale(
 				Rect.Inflate(bounds, 2 * Font.Value.LineHeight),
-				1 / _control.Viewport.PixelsPerPoint);
+				1 / density);
 		}
 
 		public void SoftDispose()
 		{
 			_fuseFont = null;
 			_fontSize = 0;
+			_renderScale = MinRenderScale;
+			_measuredValue = null;
+			_measuredPointWidth = 0;
+			_measuredFitWithoutTruncation = false;
 			Font = default(CacheItem<int, Fuse.Text.Font>);
 			FontFace = default(CacheItem<List<FontFaceDescriptor>, Fuse.Text.FontFace>);
 			if (_cacheState != null)
