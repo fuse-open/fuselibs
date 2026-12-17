@@ -121,7 +121,7 @@ namespace Fuse.Drawing
 		}
 	}
 
-	[extern(DOTNET) Require("source.include", "XliPlatform/GL.h")]
+	[extern(DOTNET) Require("source.include", "uPlatform/GLHelper.h")]
 	extern(DOTNET)
 	internal class DotNetSurface : Surface
 	{

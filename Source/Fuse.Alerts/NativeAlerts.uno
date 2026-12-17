@@ -2,9 +2,10 @@ using Uno;
 using Uno.Threading;
 using Uno.Compiler.ExportTargetInterop;
 using Uno.Diagnostics;
-using Uno.Runtime.Implementation;
 using Uno.UX;
+
 using Fuse.Scripting;
+
 namespace Fuse.Alerts
 {
 	[ForeignInclude(Language.Java, "java.lang.Runnable", "android.app.AlertDialog", "com.fuse.Activity", "android.content.DialogInterface")]

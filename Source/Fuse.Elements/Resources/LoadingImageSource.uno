@@ -99,14 +99,7 @@ namespace Fuse.Resources
 			{
 				if (UpdateManager.CurrentStage != UpdateStage.Draw)
 				@{
-					try
-					{
-						GLHelper::SwapBackToBackgroundSurface();
-					}
-					catch (const uBase::Exception &e)
-					{
-						U_THROW(@{Uno.Exception(string):new(uString::Utf8(e.what()))});
-					}
+					GLHelper::SwapBackToBackgroundSurface();
 				@}
 			}
 		}
