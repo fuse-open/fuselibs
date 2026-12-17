@@ -30,6 +30,13 @@ namespace Fuse.Elements
 					return true;
 			}
 
+			if (IsScaledUp(_element))
+			{
+				if defined(FUSELIBS_PROFILING)
+					Profiling.LogEvent("Not caching: Element scaled up", 0);
+				return false;
+			}
+
 			if (cachingRect.Size.X > dc.RenderTarget.Size.X * 1.2 ||
 			    cachingRect.Size.Y > dc.RenderTarget.Size.Y * 1.2)
 			{
@@ -78,6 +85,18 @@ namespace Fuse.Elements
 			} else if defined(FUSELIBS_PROFILING)
 				Profiling.LogEvent("Not caching: Visual invalid", 0);
 			return false;
+		}
+
+		internal static bool IsScaledUp(Visual visual)
+		{
+			if (visual == null)
+				return false;
+
+			var m = visual.WorldTransform;
+			var scaleX = Vector.Length(float2(m.M11, m.M12));
+			var scaleY = Vector.Length(float2(m.M21, m.M22));
+			var maxScale = Math.Max(scaleX, scaleY);
+			return !float.IsNaN(maxScale) && !float.IsInfinity(maxScale) && maxScale > 1.05f;
 		}
 	}
 }
