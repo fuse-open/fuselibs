@@ -109,6 +109,35 @@ namespace Fuse.Controls.Test
 			}
 		}
 
+		class PauseOnDuration : Uno.UX.IPropertyListener
+		{
+			void Uno.UX.IPropertyListener.OnPropertyChanged(Uno.UX.PropertyObject obj, Uno.UX.Selector property)
+			{
+				if (property == (Uno.UX.Selector)"Duration")
+					((Video)obj).Pause();
+			}
+		}
+
+		[Test]
+		public void PauseFromReadyNotificationOverridesAutoPlay()
+		{
+			var video = new Video { AutoPlay = true };
+			var paused = new WhilePaused();
+			video.Children.Add(paused);
+			using (var root = TestRootPanel.CreateWithChild(video))
+			{
+				var listener = new PauseOnDuration();
+				video.AddPropertyListener(listener);
+				var player = new Player();
+				Service(video).OnLoaded(player);
+				video.RemovePropertyListener(listener);
+				root.PumpDeferred();
+				Assert.AreEqual(1, player.Pauses);
+				Assert.AreEqual(0, player.Plays);
+				Assert.AreEqual(1, TriggerProgress(paused));
+			}
+		}
+
 		[Test]
 		public void LastCommandWinsAndStopRewinds()
 		{

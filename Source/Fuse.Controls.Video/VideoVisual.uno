@@ -64,6 +64,7 @@ namespace Fuse.Controls.VideoImpl
 		}
 
 		PlaybackTarget _pendingPlayback = PlaybackTarget.Undefined;
+		bool _notifyingReady;
 
 		protected override void Attach()
 		{
@@ -125,10 +126,20 @@ namespace Fuse.Controls.VideoImpl
 
 		void IVideoCallbacks.OnReady()
 		{
-			ResetTriggers();
-			BusyTask.SetBusy(Control, ref _busyTask, BusyTaskActivity.None);
-
-			Control.OnDurationChanged();
+			// A binding can send a playback command as soon as it sees Duration
+			// or the end of the busy state. Include it in the same decision.
+			_notifyingReady = true;
+			try
+			{
+				ResetTriggers();
+				Control.OnDurationChanged();
+			}
+			finally
+			{
+				_notifyingReady = false;
+			}
+			if (!_videoService.IsValid)
+				return; // The listener replaced or detached the source.
 
 			// Apply one transition to both the decoder and the UX triggers.
 			// An explicit command sent while loading takes precedence over AutoPlay.
@@ -181,7 +192,7 @@ namespace Fuse.Controls.VideoImpl
 
 		void SetPlayback(PlaybackTarget target)
 		{
-			if (!_videoService.IsValid)
+			if (_notifyingReady || !_videoService.IsValid)
 			{
 				_pendingPlayback = target;
 				return;
