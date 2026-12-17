@@ -232,6 +232,9 @@ namespace Fuse.Controls
 			{
 				Fuse.Platform.SystemUI.FrameChanged += OnResized;
 				rotationHackRedrawCount = 5;
+				var gvb = NativeView as Fuse.Controls.Native.Android.GraphicsViewBase;
+				if (gvb != null)
+					gvb.SurfaceChanged += OnAndroidSurfaceChanged;
 			}
 
 			if defined(Android || iOS)
@@ -244,7 +247,13 @@ namespace Fuse.Controls
 		protected override void OnUnrooted()
 		{
 			base.OnUnrooted();
-			if defined(Android) Fuse.Platform.SystemUI.FrameChanged -= OnResized;
+			if defined(Android)
+			{
+				var gvb = NativeView as Fuse.Controls.Native.Android.GraphicsViewBase;
+				if (gvb != null)
+					gvb.SurfaceChanged -= OnAndroidSurfaceChanged;
+				Fuse.Platform.SystemUI.FrameChanged -= OnResized;
+			}
 			_dc = null;
 
 			if defined(Android || iOS)
@@ -318,6 +327,11 @@ namespace Fuse.Controls
 			rotationHackRedrawCount = 5;
 		}
 
+		void OnAndroidSurfaceChanged()
+		{
+			InvalidateVisual();
+		}
+
 		void ScheduleFrame()
 		{
 			if (!_frameScheduled)
@@ -342,6 +356,8 @@ namespace Fuse.Controls
 				_frustumViewport.Update(this, _frustum);
 
 				var size = int2((int)(ActualSize.X*PixelsPerPoint), (int)(ActualSize.Y*PixelsPerPoint));
+				if (size.X <= 0 || size.Y <= 0)
+					return;
 
 				if defined(FUSELIBS_PROFILING)
 					Profiling.BeginDraw();

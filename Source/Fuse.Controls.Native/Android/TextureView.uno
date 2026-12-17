@@ -6,6 +6,8 @@ namespace Fuse.Controls.Native.Android
 	extern(!Android) public class TextureView : GraphicsViewBase { }
 	extern(Android) public class TextureView : GraphicsViewBase
 	{
+		Java.Object _ownedSurface;
+
 		public TextureView() : base(Create())
 		{
 			InstallSurfaceListener(GraphicsViewHandle);
@@ -14,9 +16,25 @@ namespace Fuse.Controls.Native.Android
 		public override void Dispose()
 		{
 			DestroySurface();
+			ReleaseOwnedSurface();
 			RemoveSurfaceListener(GraphicsViewHandle);
 			base.Dispose();
 		}
+
+		void ReleaseOwnedSurface()
+		{
+			if (_ownedSurface != null)
+			{
+				ReleaseSurface(_ownedSurface);
+				_ownedSurface = null;
+			}
+		}
+
+		[Foreign(Language.Java)]
+		static void ReleaseSurface(Java.Object surface)
+		@{
+			((android.view.Surface)surface).release();
+		@}
 
 		[Foreign(Language.Java)]
 		static void RemoveSurfaceListener(Java.Object handle)
@@ -26,12 +44,22 @@ namespace Fuse.Controls.Native.Android
 
 		void OnSurfaceTextureAvailable(Java.Object surface)
 		{
+			DestroySurface();
+			ReleaseOwnedSurface();
+			_ownedSurface = surface;
 			SetSurface(surface);
+			OnSurfaceChanged();
+		}
+
+		void OnSurfaceTextureSizeChanged()
+		{
+			OnSurfaceChanged();
 		}
 
 		void OnSurfaceTextureDestroyed()
 		{
 			DestroySurface();
+			ReleaseOwnedSurface();
 		}
 
 		[Foreign(Language.Java)]
@@ -46,7 +74,7 @@ namespace Fuse.Controls.Native.Android
 					return true;
 				}
 				public void onSurfaceTextureSizeChanged(android.graphics.SurfaceTexture surface, int width, int height) {
-
+					@{global::Fuse.Controls.Native.Android.TextureView:of(_this).OnSurfaceTextureSizeChanged():call()};
 				}
 				public void onSurfaceTextureUpdated(android.graphics.SurfaceTexture surface) {
 
@@ -59,7 +87,7 @@ namespace Fuse.Controls.Native.Android
 		@{
 			android.view.TextureView textureView = new android.view.TextureView(com.fuse.Activity.getRootActivity());
 			textureView.setOpaque(false);
-			textureView.setLayoutParams(new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.FILL_PARENT, android.view.ViewGroup.LayoutParams.FILL_PARENT));
+			textureView.setLayoutParams(new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
 			return textureView;
 		@}
 	}
