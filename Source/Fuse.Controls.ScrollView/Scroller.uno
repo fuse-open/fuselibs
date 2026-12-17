@@ -65,6 +65,7 @@ namespace Fuse.Gestures
 		protected override void OnUnrooted()
 		{
 			StopInvalidateVisual();
+			StopWheelScroll();
 
 			_scrollable.RemovePropertyListener(this);
 			_scrollable.ScrollPositionChanged -= OnScrollPositionChanged;
@@ -114,6 +115,7 @@ namespace Fuse.Gestures
 			}
 			else if (_scrollable != null)
 			{
+				StopWheelScroll();
 				if (_gesture == null)
 					Fuse.Diagnostics.InternalError( "inconsistent gesture state" );
 				else
@@ -196,6 +198,7 @@ namespace Fuse.Gestures
 		GestureRequest IGesture.OnPointerPressed(PointerPressedArgs args)
 		{
 			StartInvalidateVisual();
+			StopWheelScroll();
 			//TODO: the use of 100 is kind of magical!
 			_significance = Vector.Length(_region.Velocity) > hardCaptureVelocityThreshold ? 100 : 0;
 			return GestureRequest.Capture;
@@ -207,6 +210,7 @@ namespace Fuse.Gestures
 				_softCaptureStart = _softCaptureCurrent = args.WindowPoint;
 
 			StartInvalidateVisual();
+			StopWheelScroll();
 			_pointerPos = args.WindowPoint;
 			_prevPos = _startPos = _pointerPos;
 			_prevTime = args.Timestamp;
@@ -295,15 +299,117 @@ namespace Fuse.Gestures
 			return GestureRequest.Cancel;
 		}
 
+		const float WheelLinePoints = 32f;
+		const float WheelPageFraction = 0.85f;
+		const float WheelSmoothRate = 24f;
+		const float WheelSnapEpsilon = 0.5f;
+
+		bool _wheelScrolling;
+		float2 _wheelCurrent;
+		float2 _wheelTarget;
+
+		void StopWheelScroll()
+		{
+			if (_wheelScrolling)
+			{
+				_wheelScrolling = false;
+				UpdateManager.RemoveAction(OnWheelUpdated);
+			}
+		}
+
+		void OnWheelUpdated()
+		{
+			if (!_wheelScrolling || _scrollable == null || _region == null)
+			{
+				StopWheelScroll();
+				return;
+			}
+
+			UpdateScrollMax();
+			_wheelTarget = Math.Min(Math.Max(_wheelTarget, _scrollable.MinScroll), _scrollable.MaxScroll);
+
+			var remaining = _wheelTarget - _wheelCurrent;
+			if (Vector.Length(remaining) <= WheelSnapEpsilon)
+			{
+				_wheelCurrent = _wheelTarget;
+				_region.Reset(_wheelTarget);
+				_region.Position = _wheelTarget;
+				_scrollable.SetScrollPosition(_wheelTarget, this);
+				StopWheelScroll();
+				return;
+			}
+
+			var dt = Math.Min((float)Time.FrameInterval, 0.05f);
+			if (dt <= 0)
+				dt = 1.0f / 60.0f;
+
+			// Critically-damped exponential ease-out: immediate response on frame 1, zero overshoot/inertia.
+			var factor = 1.0f - Math.Exp(-WheelSmoothRate * dt);
+			_wheelCurrent = Math.Min(Math.Max(_wheelCurrent + remaining * factor, _scrollable.MinScroll), _scrollable.MaxScroll);
+
+			_region.Reset(_wheelCurrent);
+			_region.Position = _wheelCurrent;
+			_scrollable.SetScrollPosition(_wheelCurrent, this);
+		}
+
 		void OnPointerWheelMoved(object sender, PointerWheelMovedArgs args)
 		{
-			_region.StartUser();
-			_region.Position = _scrollable.ScrollPosition;
-			_region.StepUser( -args.WheelDelta );
+			if (_region == null || _scrollable == null || args.IsHandled)
+				return;
+
+			float2 delta;
+			switch (args.WheelDeltaMode)
+			{
+				case Uno.Platform.WheelDeltaMode.DeltaLine:
+					delta = args.WheelDelta * WheelLinePoints;
+					break;
+				case Uno.Platform.WheelDeltaMode.DeltaPage:
+					delta = args.WheelDelta * Math.Max(_scrollable.ActualSize * WheelPageFraction, float2(100));
+					break;
+				default: // DeltaPixel (e.g. smooth trackpad scrolling)
+					delta = args.WheelDelta;
+					break;
+			}
+
+			delta = _scrollable.ConstrainExtents(delta);
+			if (delta == float2(0))
+				return;
+
 			UpdateScrollMax();
-			_region.Update( Time.FrameInterval );
-			_scrollable.SetScrollPosition(Math.Min(Math.Max(_region.Position, _scrollable.MinScroll), _scrollable.MaxScroll), this);
-			_region.EndUser();
+
+			if (args.WheelDeltaMode == Uno.Platform.WheelDeltaMode.DeltaPixel)
+			{
+				var prevPos = _scrollable.ScrollPosition;
+				var nextPos = Math.Min(Math.Max(prevPos - delta, _scrollable.MinScroll), _scrollable.MaxScroll);
+				if (nextPos != prevPos)
+				{
+					StopWheelScroll();
+					_region.Reset(nextPos);
+					_region.Position = nextPos;
+					CheckNeedUpdated(true);
+					_scrollable.SetScrollPosition(nextPos, this);
+					args.IsHandled = true;
+				}
+			}
+			else
+			{
+				var basePos = _wheelScrolling ? _wheelTarget : _scrollable.ScrollPosition;
+				var target = Math.Min(Math.Max(basePos - delta, _scrollable.MinScroll), _scrollable.MaxScroll);
+				if (target != basePos)
+				{
+					if (!_wheelScrolling)
+					{
+						_wheelCurrent = _scrollable.ScrollPosition;
+						_wheelScrolling = true;
+						UpdateManager.AddAction(OnWheelUpdated);
+					}
+					_wheelTarget = target;
+					_region.Reset(_wheelCurrent);
+					_region.Position = _wheelCurrent;
+					CheckNeedUpdated(true);
+					args.IsHandled = true;
+				}
+			}
 		}
 
 		//call if the size/position changed in response to a non-user event (like resize)
@@ -311,7 +417,7 @@ namespace Fuse.Gestures
 		{
 			UpdateScrollMax();
 			//any already active region will respond to the updated bounds on its own
-			if (_region != null && _region.IsStatic && !_region.IsUser)
+			if (!_wheelScrolling && _region != null && _region.IsStatic && !_region.IsUser)
 				Goto(_scrollable.ScrollPosition);
 		}
 
@@ -320,6 +426,7 @@ namespace Fuse.Gestures
 			if (_scrollable == null)
 				return;
 
+			StopWheelScroll();
 			position = _scrollable.Constrain(position); //to avoid mismatch on pixel-snapping
 			UpdateScrollMax();
 			if (_region != null)
@@ -382,9 +489,19 @@ namespace Fuse.Gestures
 				return;
 
 			if (args.IsAdjustment)
+			{
+				if (_wheelScrolling)
+				{
+					_wheelCurrent += args.ArrangeOffset;
+					_wheelTarget += args.ArrangeOffset;
+				}
 				_region.Adjust(args.ArrangeOffset);
+			}
 			else
+			{
+				StopWheelScroll();
 				_region.Reset(args.Value);
+			}
 
 			CheckNeedUpdated(true); //allow remove of Update
 		}

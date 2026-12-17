@@ -121,6 +121,7 @@
 
 ### Fuse.Controls.ScrollView
 - ScrollView push to native for property changes (#1510)
+- Desktop: Handle `DeltaLine`/`DeltaPage` mouse wheel modes with smooth ease-out scrolling, notch accumulation, and nested `ScrollView` bubbling
 
 ### Fuse.Drawing.Surface
 - Update assembly references for .NET 6.0 (#1476)

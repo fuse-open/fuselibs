@@ -448,6 +448,18 @@ namespace FuseTest
 			PointerRelease(_pointerWindowPoint);
 		}
 
+		public bool PointerWheelMoved(float2 windowPoint, float2 wheelDelta,
+			Uno.Platform.WheelDeltaMode wheelDeltaMode = Uno.Platform.WheelDeltaMode.DeltaLine,
+			int pointIndex = 0)
+		{
+			_pointerWindowPoint = windowPoint;
+			var ped = CreatePointerEvent(windowPoint, pointIndex);
+			ped.WheelDelta = wheelDelta;
+			ped.WheelDeltaMode = wheelDeltaMode;
+			ped.PointerType = Uno.Platform.PointerType.Mouse;
+			return Fuse.Input.Pointer.RaiseWheelMoved(this, ped);
+		}
+
 		PointerEventData CreatePointerEvent(float2 windowPoint, int pointIndex = 0)
 		{
 			var ped = new PointerEventData
