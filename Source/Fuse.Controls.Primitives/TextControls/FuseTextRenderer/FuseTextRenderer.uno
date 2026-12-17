@@ -89,6 +89,10 @@ namespace Fuse.Controls.FuseTextRenderer
 
 		internal List<List<PositionedRun>> GetPositionedRuns()
 		{
+			if (_cacheState == null)
+				return new List<List<PositionedRun>>();
+
+			UpdateFont();
 			List<List<PositionedRun>> result;
 			Renderer renderer;
 			_cacheState = _cacheState.GetRenderer(CreateTextControlData(), out renderer, out result);

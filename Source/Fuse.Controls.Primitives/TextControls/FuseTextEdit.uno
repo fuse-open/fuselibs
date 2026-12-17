@@ -6,6 +6,7 @@ using Fuse.Text.Edit;
 using Fuse.Text;
 using Uno.Collections;
 using Uno.Platform.EventSources;
+using Uno.Text;
 using Uno.UX;
 using Uno;
 
@@ -13,6 +14,21 @@ namespace Fuse.Controls
 {
 	extern (!Mobile) class FuseTextEdit : TextEdit, INotifyFocus
 	{
+		struct EditSnapshot
+		{
+			public readonly string Text;
+			public readonly int CaretCharIndex;
+
+			public EditSnapshot(string text, int caretCharIndex)
+			{
+				Text = text;
+				CaretCharIndex = caretCharIndex;
+			}
+		}
+
+		const string TabIndent = "    ";
+		const int MaxUndoHistory = 100;
+
 		static SwipeGestureHelper _horizontalGesture = new SwipeGestureHelper(15.0f,
 			new DegreeSpan(45.0f, 135.0f), // Right
 			new DegreeSpan(-45.0f, -135.0f)); // Left
@@ -26,6 +42,9 @@ namespace Fuse.Controls
 		CaretIndex _caretIndex;
 		int _pressedPointIndex = -1;
 		float2 _pressedCoord;
+		readonly List<EditSnapshot> _undoStack = new List<EditSnapshot>();
+		readonly List<EditSnapshot> _redoStack = new List<EditSnapshot>();
+		bool _isApplyingInternalEdit;
 
 		TextRenderer TextRenderer { get { return _textRenderer as TextRenderer; } }
 
@@ -87,6 +106,11 @@ namespace Fuse.Controls
 		protected override void OnValueChanged(IPropertyListener origin)
 		{
 			_isSelecting = false;
+			if (!_isApplyingInternalEdit)
+			{
+				_undoStack.Clear();
+				_redoStack.Clear();
+			}
 			base.OnValueChanged(origin);
 		}
 
@@ -110,19 +134,21 @@ namespace Fuse.Controls
 		void OnTextEntered(object sender, TextEnteredArgs args)
 		{
 			args.IsHandled = true;
-			DeleteSelection();
-
-			if (MaxLength != 0 && Value.Length >= MaxLength)
+			if (IsReadOnly || string.IsNullOrEmpty(args.Text))
 				return;
 
+			var sb = new StringBuilder();
 			foreach (var c in args.Text)
 			{
 				if (c == '\n' || c == '\r' || Char.IsControl(c))
 					continue;
-
-				var caretContext = CreateCaretContext();
-				Value = caretContext.Insert(c, ref _caretIndex);
+				sb.Append(c);
 			}
+
+			if (sb.Length == 0)
+				return;
+
+			ReplaceSelectionOrInsert(sb.ToString());
 		}
 
 		void OnPointerPressed(object sender, PointerPressedArgs c)
@@ -194,42 +220,142 @@ namespace Fuse.Controls
 			_pressedPointIndex = -1;
 		}
 
+		static bool IsShortcutModifier(KeyPressedArgs args)
+		{
+			return (args.IsMetaKeyPressed || args.IsControlKeyPressed) && !args.IsAltKeyPressed;
+		}
+
 		void OnKeyPressed(object sender, KeyPressedArgs args)
 		{
 			var caretContext = CreateCaretContext();
+			var shortcut = IsShortcutModifier(args);
+			var recognized = false;
+
 			switch (args.Key)
 			{
 				case Uno.Platform.Key.A:
-					if (args.IsMetaKeyPressed)
+					if (shortcut && !args.IsShiftKeyPressed)
 					{
 						_selectionStart = caretContext.LeftMost();
 						_caretIndex = caretContext.RightMost();
-						_isSelecting = true;
+						_isSelecting = _selectionStart != _caretIndex;
+						recognized = true;
+					}
+					break;
+				case Uno.Platform.Key.C:
+					if (shortcut && !args.IsShiftKeyPressed)
+					{
+						CopySelection(caretContext);
+						recognized = true;
+					}
+					break;
+				case Uno.Platform.Key.X:
+					if (shortcut && !args.IsShiftKeyPressed)
+					{
+						if (!IsReadOnly)
+						{
+							CopySelection(caretContext);
+							if (_isSelecting)
+								ReplaceSelectionOrInsert("");
+						}
+						recognized = true;
+					}
+					break;
+				case Uno.Platform.Key.V:
+					if (shortcut && !args.IsShiftKeyPressed)
+					{
+						if (!IsReadOnly)
+							PasteFromClipboard();
+						recognized = true;
+					}
+					break;
+				case Uno.Platform.Key.Z:
+					if (shortcut)
+					{
+						if (!IsReadOnly)
+						{
+							if (args.IsShiftKeyPressed)
+								Redo();
+							else
+								Undo();
+						}
+						recognized = true;
+					}
+					break;
+				case Uno.Platform.Key.Y:
+					if (shortcut && !args.IsShiftKeyPressed)
+					{
+						if (!IsReadOnly)
+							Redo();
+						recognized = true;
 					}
 					break;
 				case Uno.Platform.Key.Left:
-					MovementKeyPressed(args.IsShiftKeyPressed);
-					_caretIndex = caretContext.MoveLeft(_caretIndex);
+					if (shortcut)
+					{
+						MovementKeyPressed(args.IsShiftKeyPressed);
+						_caretIndex = caretContext.MoveWordLeft(_caretIndex);
+					}
+					else if (!args.IsShiftKeyPressed && _isSelecting)
+					{
+						_caretIndex = (CaretIndex)Math.Min((int)_selectionStart, (int)_caretIndex);
+						_isSelecting = false;
+					}
+					else
+					{
+						MovementKeyPressed(args.IsShiftKeyPressed);
+						_caretIndex = caretContext.MoveLeft(_caretIndex);
+					}
+					recognized = true;
 					break;
 				case Uno.Platform.Key.Right:
-					MovementKeyPressed(args.IsShiftKeyPressed);
-					_caretIndex = caretContext.MoveRight(_caretIndex);
+					if (shortcut)
+					{
+						MovementKeyPressed(args.IsShiftKeyPressed);
+						_caretIndex = caretContext.MoveWordRight(_caretIndex);
+					}
+					else if (!args.IsShiftKeyPressed && _isSelecting)
+					{
+						_caretIndex = (CaretIndex)Math.Max((int)_selectionStart, (int)_caretIndex);
+						_isSelecting = false;
+					}
+					else
+					{
+						MovementKeyPressed(args.IsShiftKeyPressed);
+						_caretIndex = caretContext.MoveRight(_caretIndex);
+					}
+					recognized = true;
 					break;
 				case Uno.Platform.Key.Up:
 					MovementKeyPressed(args.IsShiftKeyPressed);
 					_caretIndex = caretContext.MoveUp(_caretIndex);
+					recognized = true;
 					break;
 				case Uno.Platform.Key.Down:
 					MovementKeyPressed(args.IsShiftKeyPressed);
 					_caretIndex = caretContext.MoveDown(_caretIndex);
+					recognized = true;
 					break;
 				case Uno.Platform.Key.Home:
 					MovementKeyPressed(args.IsShiftKeyPressed);
-					_caretIndex = caretContext.LeftMost();
+					_caretIndex = shortcut
+						? caretContext.LeftMost()
+						: caretContext.MoveToLineStart(_caretIndex);
+					recognized = true;
 					break;
 				case Uno.Platform.Key.End:
 					MovementKeyPressed(args.IsShiftKeyPressed);
-					_caretIndex = caretContext.RightMost();
+					_caretIndex = shortcut
+						? caretContext.RightMost()
+						: caretContext.MoveToLineEnd(_caretIndex);
+					recognized = true;
+					break;
+				case Uno.Platform.Key.Tab:
+					if (IsMultiline && !IsReadOnly && !shortcut && !args.IsShiftKeyPressed && !args.IsAltKeyPressed)
+					{
+						ReplaceSelectionOrInsert(TabIndent);
+						recognized = true;
+					}
 					break;
 				default: break;
 			}
@@ -241,44 +367,220 @@ namespace Fuse.Controls
 					case Uno.Platform.Key.Enter:
 						if (IsMultiline)
 						{
-							DeleteSelection();
-							if (MaxLength != 0 && Value.Length >= MaxLength)
-								break;
-							Value = caretContext.Insert('\n', ref _caretIndex);
-							_caretBlinkTime = Time.FrameTime;
+							ReplaceSelectionOrInsert("\n");
+							recognized = true;
 						}
 						else if (TextSource.IsTextInputActive)
 						{
 							OnAction(TextInputActionType.Primary);
+							recognized = true;
 						}
 						break;
 					case Uno.Platform.Key.Delete:
 						if (_isSelecting)
-							DeleteSelection();
+						{
+							ReplaceSelectionOrInsert("");
+						}
 						else
-							Value = caretContext.Delete(ref _caretIndex);
-						_caretBlinkTime = Time.FrameTime;
+						{
+							var oldValue = Value ?? "";
+							var oldCharIndex = caretContext.GetCharIndex(_caretIndex);
+							var nextCaret = _caretIndex;
+							var newValue = caretContext.Delete(ref nextCaret);
+							if (newValue != oldValue)
+							{
+								PushUndoSnapshot(oldValue, oldCharIndex);
+								ApplyValueWithoutHistory(newValue);
+								_caretIndex = nextCaret;
+							}
+						}
+						recognized = true;
 						break;
 					case Uno.Platform.Key.Backspace:
 						if (_isSelecting)
-							DeleteSelection();
+						{
+							ReplaceSelectionOrInsert("");
+						}
 						else
-							Value = caretContext.Backspace(ref _caretIndex);
-						_caretBlinkTime = Time.FrameTime;
+						{
+							var oldValue = Value ?? "";
+							var oldCharIndex = caretContext.GetCharIndex(_caretIndex);
+							var nextCaret = _caretIndex;
+							var newValue = caretContext.Backspace(ref nextCaret);
+							if (newValue != oldValue)
+							{
+								PushUndoSnapshot(oldValue, oldCharIndex);
+								ApplyValueWithoutHistory(newValue);
+								_caretIndex = nextCaret;
+							}
+						}
+						recognized = true;
 						break;
 					default: break;
 				}
 			}
+
+			if (recognized)
+			{
+				_caretBlinkTime = Time.FrameTime;
+				args.IsHandled = true;
+				InvalidateVisual();
+			}
 		}
 
-		void DeleteSelection()
+		void CopySelection(CaretContext caretContext)
 		{
+			if (IsPassword || !_isSelecting)
+				return;
+
+			var selected = caretContext.GetSelectedText(_selectionStart, _caretIndex);
+			if (!string.IsNullOrEmpty(selected))
+				DesktopClipboard.SetText(selected);
+		}
+
+		void PasteFromClipboard()
+		{
+			var sanitized = SanitizeClipboardText(DesktopClipboard.GetText());
+			if (sanitized.Length > 0)
+				ReplaceSelectionOrInsert(sanitized);
+		}
+
+		string SanitizeClipboardText(string text)
+		{
+			if (string.IsNullOrEmpty(text))
+				return "";
+
+			var sb = new StringBuilder();
+			for (int i = 0; i < text.Length; ++i)
+			{
+				var c = text[i];
+				if (c == '\r')
+				{
+					if (i + 1 < text.Length && text[i + 1] == '\n')
+						++i;
+					sb.Append(IsMultiline ? '\n' : ' ');
+				}
+				else if (c == '\n')
+				{
+					sb.Append(IsMultiline ? '\n' : ' ');
+				}
+				else if (c == '\t')
+				{
+					sb.Append(IsMultiline ? TabIndent : " ");
+				}
+				else if (!Char.IsControl(c))
+				{
+					sb.Append(c);
+				}
+			}
+			return sb.ToString();
+		}
+
+		void ReplaceSelectionOrInsert(string insertText)
+		{
+			var caretContext = CreateCaretContext();
+			var oldValue = Value ?? "";
+			var oldCaretChar = caretContext.GetCharIndex(_caretIndex);
+
+			int selStart;
+			int selEnd;
 			if (_isSelecting)
 			{
-				var caretContext = CreateCaretContext();
-				Value = caretContext.DeleteSpan(_selectionStart, ref _caretIndex);
-				_isSelecting = false;
+				var a = caretContext.GetCharIndex(_selectionStart);
+				var b = oldCaretChar;
+				selStart = Math.Min(a, b);
+				selEnd = Math.Max(a, b);
 			}
+			else
+			{
+				selStart = oldCaretChar;
+				selEnd = oldCaretChar;
+			}
+
+			if (MaxLength > 0)
+			{
+				var remainingLength = oldValue.Length - (selEnd - selStart);
+				var available = Math.Max(0, MaxLength - remainingLength);
+				if (insertText.Length > available)
+				{
+					var cut = available;
+					if (cut > 0 && cut < insertText.Length && insertText[cut - 1] >= '\uD800' && insertText[cut - 1] <= '\uDBFF')
+						--cut;
+					insertText = insertText.Substring(0, cut);
+				}
+			}
+
+			var newValue = oldValue.SafeSubstring(0, selStart) + insertText + oldValue.SafeSubstring(selEnd);
+			if (newValue == oldValue)
+			{
+				_isSelecting = false;
+				return;
+			}
+
+			PushUndoSnapshot(oldValue, oldCaretChar);
+			ApplyValueWithoutHistory(newValue);
+			_isSelecting = false;
+			_caretIndex = CreateCaretContext().GetCaretIndex(selStart + insertText.Length);
+			_caretBlinkTime = Time.FrameTime;
+		}
+
+		void PushUndoSnapshot(string text, int caretCharIndex)
+		{
+			_undoStack.Add(new EditSnapshot(text, caretCharIndex));
+			if (_undoStack.Count > MaxUndoHistory)
+				_undoStack.RemoveAt(0);
+			_redoStack.Clear();
+		}
+
+		void ApplyValueWithoutHistory(string newValue)
+		{
+			_isApplyingInternalEdit = true;
+			try
+			{
+				Value = newValue;
+			}
+			finally
+			{
+				_isApplyingInternalEdit = false;
+			}
+		}
+
+		void Undo()
+		{
+			if (_undoStack.Count == 0)
+				return;
+
+			var currentCaretChar = CreateCaretContext().GetCharIndex(_caretIndex);
+			_redoStack.Add(new EditSnapshot(Value ?? "", currentCaretChar));
+			if (_redoStack.Count > MaxUndoHistory)
+				_redoStack.RemoveAt(0);
+
+			var prev = _undoStack[_undoStack.Count - 1];
+			_undoStack.RemoveAt(_undoStack.Count - 1);
+
+			ApplyValueWithoutHistory(prev.Text);
+			_isSelecting = false;
+			_caretIndex = CreateCaretContext().GetCaretIndex(prev.CaretCharIndex);
+			_caretBlinkTime = Time.FrameTime;
+		}
+
+		void Redo()
+		{
+			if (_redoStack.Count == 0)
+				return;
+
+			var currentCaretChar = CreateCaretContext().GetCharIndex(_caretIndex);
+			_undoStack.Add(new EditSnapshot(Value ?? "", currentCaretChar));
+			if (_undoStack.Count > MaxUndoHistory)
+				_undoStack.RemoveAt(0);
+
+			var next = _redoStack[_redoStack.Count - 1];
+			_redoStack.RemoveAt(_redoStack.Count - 1);
+
+			ApplyValueWithoutHistory(next.Text);
+			_isSelecting = false;
+			_caretIndex = CreateCaretContext().GetCaretIndex(next.CaretCharIndex);
+			_caretBlinkTime = Time.FrameTime;
 		}
 
 		void MovementKeyPressed(bool isShiftKeyPressed)
@@ -308,6 +610,8 @@ namespace Fuse.Controls
 
 		protected override void OnUnrooted()
 		{
+			_undoStack.Clear();
+			_redoStack.Clear();
 			base.OnUnrooted();
 
 			_selectionBrush.Unpin();

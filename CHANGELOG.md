@@ -40,6 +40,7 @@
 ### Fuse.Controls.Primitives
 - iOS: Fix crash when removing Shadow (#1498)
 - Fix bugs and improve native rendering for Image, Circle and Shadow (#1507)
+- Desktop: Fix `FuseTextEdit` `IsReadOnly` text-entry guard, selection-preserving control characters, `Enter` selection replacement, and `TextRenderer.GetPositionedRuns()` font initialization; add multiline `Tab` indentation (respecting handled `Tab` in `KeyboardBootstrapper`), `Ctrl+Left/Right` word navigation/selection, line-scoped `Home`/`End` with `Ctrl+Home`/`End`, bounded `Ctrl+Z`/`Ctrl+Y`/`Ctrl+Shift+Z` undo/redo, and Windows desktop `Ctrl+C`/`X`/`V` clipboard support
 
 ### Fuse.Controls.Video
 - Upgrade `Fuse.Video.CIL` to .NET 6.0 (#1475)
@@ -83,6 +84,9 @@
 ### Fuse.Scripting.JavaScript
 - TypeScript and transpiler support in UX files (#1472)
 - Upgrade `V8Simple.net` for .NET 6.0 (#1483)
+
+### Fuse.Text
+- Add `MoveToLineStart`, `MoveToLineEnd`, `MoveWordLeft`, `MoveWordRight`, `GetCharIndex`, `GetCaretIndex`, and `GetSelectedText` to `Fuse.Text.Edit.CaretContext`
 
 ### Polyfills.Window
 - Blob and URL polyfill, enhance fetch, and sanitary check (#1508)
