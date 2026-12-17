@@ -13,9 +13,11 @@ namespace Fuse.Controls
 {
 
 	[ForeignInclude(Language.ObjC, "OpenGLES/ES2/glext.h")]
-	[Require("source.include", "uImage/Bitmap.h")]
-	[Require("source.include", "uImage/Png.h")]
-	[Require("source.include", "uBase/Memory.h")]
+	[extern(CPlusPlus) Require("source.include", "png.h")]
+	[extern(CPlusPlus) Require("source.include", "cstdio")]
+	[extern(CPlusPlus) Require("source.include", "climits")]
+	[extern(CPlusPlus) Require("source.include", "@{Exception:include}")]
+	[extern(CPlusPlus) Require("template", "png")]
 	public partial class Panel
 	{
 		string _imagePath;
@@ -136,17 +138,46 @@ namespace Fuse.Controls
 
 		extern(CPlusPlus) void SavePng(byte[] data, int w, int h, string path)
 		@{
-			uImage::Bitmap *bmp = new uImage::Bitmap(w, h, uImage::FormatRGBA_8_8_8_8_UInt_Normalize);
-			int pitch = w * 4;
-			// OpenGL stores the bottom scan-line first, PNG stores it last. Flip image while copying to compensate.
-			for (int y = 0; y < h; ++y) {
-				uint8_t *src = ((uint8_t*)data->Ptr()) + y * pitch;
-				uint8_t *dst = bmp->GetScanlinePtr(h - y - 1);
-				memcpy(dst, src, pitch);
-			}
+			if (w <= 0 || h <= 0 || w > INT_MAX / 4 || h > INT_MAX / (w * 4) || data->Length() < w * h * 4)
+				U_THROW(@{Exception(string):new(uString::Utf8("Invalid PNG dimensions or pixel buffer"))});
+
 			uCString temp(path);
-			uImage::Png::Save(temp.Ptr, bmp);
-			delete bmp;
+			FILE* file = std::fopen(temp.Ptr, "wb");
+			if (!file)
+				U_THROW(@{Exception(string):new(uString::Utf8("Failed to open PNG file"))});
+
+			png_structp png = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
+			if (!png)
+			{
+				std::fclose(file);
+				U_THROW(@{Exception(string):new(uString::Utf8("Failed to create PNG writer"))});
+			}
+			png_infop info = png_create_info_struct(png);
+			if (!info)
+			{
+				png_destroy_write_struct(&png, nullptr);
+				std::fclose(file);
+				U_THROW(@{Exception(string):new(uString::Utf8("Failed to create PNG info"))});
+			}
+			if (setjmp(png_jmpbuf(png)))
+			{
+				png_destroy_write_struct(&png, &info);
+				std::fclose(file);
+				U_THROW(@{Exception(string):new(uString::Utf8("Failed to write PNG file"))});
+			}
+
+			png_init_io(png, file);
+			png_set_IHDR(png, info, w, h, 8, PNG_COLOR_TYPE_RGBA,
+				PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_BASE, PNG_FILTER_TYPE_BASE);
+			png_write_info(png, info);
+			const uint8_t* pixels = (const uint8_t*)data->Ptr();
+			int pitch = w * 4;
+			// OpenGL stores the bottom row first; PNG stores the top row first.
+			for (int y = h - 1; y >= 0; --y)
+				png_write_row(png, (png_const_bytep)(pixels + y * pitch));
+			png_write_end(png, info);
+			png_destroy_write_struct(&png, &info);
+			std::fclose(file);
 		@}
 	}
 }
