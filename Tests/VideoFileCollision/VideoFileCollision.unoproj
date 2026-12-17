@@ -1,0 +1,4 @@
+{
+  "references": ["Fuse"],
+  "includes": ["MainView.ux", "Probe.uno"]
+}
