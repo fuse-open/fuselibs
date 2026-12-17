@@ -43,6 +43,7 @@
 
 ### Fuse.Controls.Video
 - Upgrade `Fuse.Video.CIL` to .NET 6.0 (#1475)
+- Windows: Cache natural video size/position while paused, cap WPF frame uploads to 60 Hz, reuse pinned pixel buffer and `VideoTexture`, and deduplicate `ProgressChanged` notifications
 
 ### Fuse.Controls.ScrollView
 - ScrollView push to native for property changes (#1510)

@@ -154,25 +154,28 @@ namespace Fuse.Controls.VideoImpl.CIL
 
 		public void Update()
 		{
-			if (Size == int2(0,0))
+			var size = Size;
+			if (size == int2(0,0))
 				return;
 
-			if (_sizeCache != Size)
+			if (_sizeCache != size)
 			{
-				_sizeCache = Size;
+				_sizeCache = size;
 				if (_texture != null)
 				{
 					_texture.Dispose();
 					_texture = null;
 				}
-				_texture = new texture2D(Size, Format.RGBA8888, false);
+				_videoTexture = null;
+				_texture = new texture2D(size, Format.RGBA8888, false);
 			}
 
 			if (Fuse.Video.Graphics.CIL.VideoImpl.IsFrameAvailable(_handle))
 			{
 				GL.PixelStore(GLPixelStoreParameter.UnpackAlignment, 1);
 				Fuse.Video.Graphics.CIL.VideoImpl.UpdateTexture(_handle, (int) _texture.GLTextureHandle);
-				_videoTexture = new VideoTexture(_texture.GLTextureHandle);
+				if (_videoTexture == null || _videoTexture.GLTextureHandle != _texture.GLTextureHandle)
+					_videoTexture = new VideoTexture(_texture.GLTextureHandle);
 				OnFrameAvailable();
 			}
 		}
@@ -180,7 +183,11 @@ namespace Fuse.Controls.VideoImpl.CIL
 		public void Dispose()
 		{
 			if (_texture != null)
+			{
 				_texture.Dispose();
+				_texture = null;
+			}
+			_videoTexture = null;
 
 			Fuse.Video.Graphics.CIL.VideoImpl.Dispose(_handle);
 		}
