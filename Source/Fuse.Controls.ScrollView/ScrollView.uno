@@ -290,6 +290,7 @@ namespace Fuse.Controls
 		void SetScrollPositionImpl(float2 position, float2 arrangeOffset, bool adjustment, IPropertyListener origin)
 		{
 			bool changed = false;
+			bool moved = false;
 
 			position = Constrain(position);
 			//TODO: It's uncertain why this check is needed, it may not be anymore
@@ -297,6 +298,7 @@ namespace Fuse.Controls
 			{
 				_scrollPosition = position;
 				changed = true;
+				moved = true;
 			}
 
 			if (!SnapMinTransform)
@@ -319,7 +321,7 @@ namespace Fuse.Controls
 				changed = true;
 			}
 
-			if (origin != null)
+			if (origin != null && moved)
 			{
 				var sv = NativeScrollView;
 				if (sv != null)
@@ -457,6 +459,7 @@ namespace Fuse.Controls
 		{
 			OnPropertyChanged(ScrollPositionName, origin);
 
+			RaiseRecycleViewChanged();
 			var handler = ScrollPositionChanged;
 			if (handler != null)
 				handler(this, new ScrollPositionChangedArgs(ScrollPosition,arrangeOffset,

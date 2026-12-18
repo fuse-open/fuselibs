@@ -14,12 +14,13 @@ namespace Fuse.Reactive
 	{
 		public interface IListener
 		{
+			void DataChanged();
 			void SetValid();
 			void SetFailed(string message);
 
 			//All changes in WindowItems will be reflected through these calls
-			void AddedWindowItem(int windowIndex, T windowItem);
-			void RemovedWindowItem(T windowItem);
+			void AddedWindowItem(int windowIndex, T windowItem, bool animate);
+			void RemovedWindowItem(T windowItem, bool animate);
 			void OnCurrentDataChanged(T windowItem, object oldData);
 		}
 
@@ -192,14 +193,14 @@ namespace Fuse.Reactive
 				_listener.SetValid();
 		}
 
-		protected override void OnRemovedWindowItem(T wi)
+		protected override void OnRemovedWindowItem(T wi, bool animate)
 		{
-			if (_isRooted) _listener.RemovedWindowItem(wi);
+			if (_isRooted) _listener.RemovedWindowItem(wi, animate);
 		}
 
-		protected override void OnAddedWindowItem(int windowIndex, T wi)
+		protected override void OnAddedWindowItem(int windowIndex, T wi, bool animate)
 		{
-			if (_isRooted) _listener.AddedWindowItem(windowIndex, wi);
+			if (_isRooted) _listener.AddedWindowItem(windowIndex, wi, animate);
 		}
 
 		public override int GetDataCount()
@@ -273,8 +274,11 @@ namespace Fuse.Reactive
 
 		void IObserver.OnSet(object newValue)
 		{
+			Animate = true;
 			RemoveAll();
 			TrimAndPad();
+			Animate = false;
+			_listener.DataChanged();
 		}
 
 		void IObserver.OnFailed(string message)
@@ -285,19 +289,28 @@ namespace Fuse.Reactive
 
 		void IObserver.OnAdd(object addedValue)
 		{
+			Animate = true;
 			TrimAndPad();
+			Animate = false;
+			_listener.DataChanged();
 		}
 
 		void IObserver.OnRemoveAt(int index)
 		{
+			Animate = true;
 			RemovedDataAt(index);
+			Animate = false;
 			TrimAndPad();
+			_listener.DataChanged();
 		}
 
 		void IObserver.OnInsertAt(int index, object value)
 		{
+			Animate = true;
 			InsertedDataAt(index);
+			Animate = false;
 			TrimAndPad();
+			_listener.DataChanged();
 		}
 
 		void IObserver.OnNewAt(int index, object value)
@@ -305,24 +318,36 @@ namespace Fuse.Reactive
 			//use the shortcut if possible (saves overhead)
 			if (!TryUpdateAt(index, value))
 			{
+				Animate = true;
 				RemovedDataAt(index);
 				InsertedDataAt(index);
+				Animate = false;
 			}
 			TrimAndPad();
+			_listener.DataChanged();
 		}
 
 		void IObserver.OnNewAll(IArray values)
 		{
+			Animate = true;
 			if (Identity != InstanceIdentity.None)
+			{
 				PatchTo(values);
+				Animate = false;
+			}
 			else
 				RemoveAll(); //`TrimAndPad` restores the list
 			TrimAndPad();
+			Animate = false;
+			_listener.DataChanged();
 		}
 
 		void IObserver.OnClear()
 		{
+			Animate = true;
 			RemoveAll();
+			Animate = false;
+			_listener.DataChanged();
 		}
 	}
 }

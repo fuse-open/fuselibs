@@ -1,0 +1,14 @@
+<ScrollView ux:Class="UX.EachRecycleMatch" Width="100" Height="200">
+	<JavaScript>
+		var items = []
+		for (var i = 0; i < 300; ++i)
+			items.push({ n: i, kind: (i % 3 == 0) ? "tall" : "compact" })
+		exports.items = items
+	</JavaScript>
+	<StackPanel ux:Name="list">
+		<Each Items="{items}" MatchKey="kind" Recycle="true" Overscan="2">
+			<Text ux:Template="compact" Value="{n}" Height="50"/>
+			<Text ux:Template="tall" Value="{n}" Height="100"/>
+		</Each>
+	</StackPanel>
+</ScrollView>

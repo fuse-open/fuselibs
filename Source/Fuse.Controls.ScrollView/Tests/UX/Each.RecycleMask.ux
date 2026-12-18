@@ -1,0 +1,9 @@
+<ScrollView ux:Class="UX.EachRecycleMask" Width="100" Height="200">
+	<StackPanel ux:Name="list">
+		<Each Count="300" Recycle="true" Overscan="2">
+			<Panel Width="50" Height="50" Alignment="Left" Color="White">
+				<Mask File="MaskRGBA.png" Mode="RGBA"/>
+			</Panel>
+		</Each>
+	</StackPanel>
+</ScrollView>

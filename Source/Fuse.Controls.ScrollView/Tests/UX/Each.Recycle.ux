@@ -1,0 +1,7 @@
+<ScrollView ux:Class="UX.EachRecycle" Width="100" Height="200">
+	<StackPanel ux:Name="list">
+		<Each Count="500" Recycle="true" Overscan="2">
+			<Panel Height="50" Color="#AAA"/>
+		</Each>
+	</StackPanel>
+</ScrollView>
