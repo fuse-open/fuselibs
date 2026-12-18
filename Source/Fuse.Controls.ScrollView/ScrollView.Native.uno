@@ -39,7 +39,7 @@ namespace Fuse.Controls
 		{
 			get
 			{
-				var content = Children.FirstOrDefault() as Element;
+				var content = FirstChild<Element>();
 				return content != null ? content.ActualSize : float2(0.0f);
 			}
 		}

@@ -135,6 +135,13 @@ namespace Fuse.Reactive
 			}
 		}
 
+		bool _animate;
+		protected bool Animate
+		{
+			get { return _animate; }
+			set { _animate = value; }
+		}
+
 		int _limit = 0;
 		bool _hasLimit;
 		internal int Limit
@@ -202,7 +209,7 @@ namespace Fuse.Reactive
 			var windowIndex = DataToWindowIndex(dataIndex);
 			if ( windowIndex >= 0 && windowIndex < WindowItemCount)
 			{
-				OnRemovedWindowItem(GetWindowItem(windowIndex));
+				OnRemovedWindowItem(GetWindowItem(windowIndex), _animate);
 				_windowItems.RemoveAt(windowIndex);
 			}
 			ClearError();
@@ -214,7 +221,7 @@ namespace Fuse.Reactive
 			for (int i=0; i < WindowItemCount; ++i)
 			{
 				var wi = GetWindowItem(i);
-				OnRemovedWindowItem(wi);
+				OnRemovedWindowItem(wi, _animate);
 			}
 			_windowItems.Clear();
 
@@ -253,7 +260,7 @@ namespace Fuse.Reactive
 		{
 			var wi = CreateWindowItem( dataIndex );
 			_windowItems.Insert( windowIndex, wi );
-			OnAddedWindowItem( windowIndex, wi );
+			OnAddedWindowItem( windowIndex, wi, _animate );
 		}
 
 		/**
@@ -264,8 +271,11 @@ namespace Fuse.Reactive
 			//trim excess
 			if (HasLimit)
 			{
+				var animate = _animate;
+				_animate = false;
 				for (int i=WindowItemCount - Limit; i > 0; --i)
 					RemovedDataAt(Offset + WindowItemCount - 1);
+				_animate = animate;
 			}
 
 			//add new
@@ -282,8 +292,8 @@ namespace Fuse.Reactive
 
 		protected abstract T CreateWindowItem( int dataIndex );
 		public abstract int GetDataCount();
-		protected abstract void OnRemovedWindowItem(T wi);
-		protected abstract void OnAddedWindowItem(int windowIndex, T wi);
+		protected abstract void OnRemovedWindowItem(T wi, bool animate);
+		protected abstract void OnAddedWindowItem(int windowIndex, T wi, bool animate);
 		protected abstract void OnErrorMessageChanged(string _errorMessage);
 	}
 }
