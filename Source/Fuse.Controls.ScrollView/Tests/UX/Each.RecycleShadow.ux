@@ -1,0 +1,20 @@
+<ScrollView ux:Class="UX.EachRecycleShadow" Width="100" Height="200">
+	<JavaScript>
+		var items = []
+		for (var i = 0; i < 300; ++i)
+			items.push({ n: i, hide: i % 3 == 0 })
+		exports.items = items
+	</JavaScript>
+	<StackPanel ux:Name="list">
+		<Each Items="{items}" Recycle="true" Overscan="2">
+			<Panel ux:Name="row" Height="50" Color="#0000">
+				<WhileTrue Value="{hide}">
+					<Change row.Visibility="Hidden" Duration="0"/>
+				</WhileTrue>
+				<Panel Width="30" Height="30" Alignment="Center" Color="#F00">
+					<DropShadow Size="8" Distance="0" Color="#000F"/>
+				</Panel>
+			</Panel>
+		</Each>
+	</StackPanel>
+</ScrollView>

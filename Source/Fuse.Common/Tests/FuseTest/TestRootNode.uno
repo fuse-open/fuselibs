@@ -1,5 +1,6 @@
 using Uno;
 using Uno.Collections;
+using Uno.Compiler.ExportTargetInterop;
 
 using Fuse;
 using Fuse.Controls;
@@ -219,12 +220,20 @@ namespace FuseTest
 		public float StepIncrement { get { return _frameIncrement; } }
 
 		DrawContext _dc;
+		[Require("source.include", "uDroid/GLHelper.h")]
+		static void EnterBackgroundContext()
+		{
+			if defined(Android)
+				extern "GLHelper::SwapBackToBackgroundSurface()";
+		}
+
 		/**
 			Performs a draw call on the root. It's undefined to what GL context this draws and whether it actually
 			does any GL operations.
 		*/
 		public void TestDraw()
 		{
+			EnterBackgroundContext();
 			if (_dc == null)
 				_dc = new DrawContext(_rootViewport);
 
@@ -255,6 +264,7 @@ namespace FuseTest
 		*/
 		public TestFramebuffer CaptureDraw()
 		{
+			EnterBackgroundContext();
 			if (_dc == null)
 				_dc = new DrawContext(_rootViewport);
 

@@ -1,0 +1,17 @@
+<ScrollView ux:Class="UX.EachRecycleClip" Width="100" Height="200">
+	<JavaScript>
+		var triangle = "M 0,50 L 50,0 L 100,50 Z"
+		var full = "M 0,0 L 100,0 L 100,50 L 0,50 Z"
+		var items = []
+		for (var i = 0; i < 300; ++i)
+			items.push({ n: i, clip: i % 2 == 1 ? triangle : full })
+		exports.items = items
+	</JavaScript>
+	<StackPanel ux:Name="list">
+		<Each Items="{items}" Recycle="true" Overscan="2">
+			<Panel Height="50" Color="#F00">
+				<ClipPath Data="{clip}"/>
+			</Panel>
+		</Each>
+	</StackPanel>
+</ScrollView>

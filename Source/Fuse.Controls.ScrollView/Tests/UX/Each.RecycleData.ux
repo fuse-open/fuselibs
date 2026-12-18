@@ -1,0 +1,34 @@
+<ScrollView ux:Class="UX.EachRecycleData" Width="100" Height="200">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable")
+		var next = 0
+		exports.items = Observable()
+		function add(n) {
+			for (var i = 0; i < n; ++i)
+				exports.items.add({ n: next++ })
+		}
+		add(300)
+		exports.grow = function() { add(100) }
+		exports.shrink = function() {
+			for (var i = 0; i < 150; ++i) {
+				exports.items.removeAt(exports.items.length - 1)
+				next--
+			}
+		}
+		exports.clearAll = function() { exports.items.clear() }
+		exports.reset = function() {
+			exports.items.clear()
+			next = 0
+			add(40)
+		}
+	</JavaScript>
+	<StackPanel ux:Name="list">
+		<Each Items="{items}" Recycle="true" Overscan="2">
+			<Text Value="{n}" Height="50"/>
+		</Each>
+	</StackPanel>
+	<FuseTest.Invoke Handler="{grow}" ux:Name="CallGrow"/>
+	<FuseTest.Invoke Handler="{shrink}" ux:Name="CallShrink"/>
+	<FuseTest.Invoke Handler="{reset}" ux:Name="CallReset"/>
+	<FuseTest.Invoke Handler="{clearAll}" ux:Name="CallClear"/>
+</ScrollView>

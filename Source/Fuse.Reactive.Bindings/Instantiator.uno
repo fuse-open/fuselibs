@@ -77,6 +77,8 @@ namespace Fuse.Reactive
 		public List<Node> Nodes;
 		//which templates were used to create the item
 		public TemplateMatch Template;
+		public bool Fresh;
+		public bool Quiet;
 	}
 
 	struct TemplateMatch
@@ -114,8 +116,11 @@ namespace Fuse.Reactive
 	*/
 	[UXContentMode("Template")]
 	public partial class Instantiator: Behavior, Node.ISubtreeDataProvider, IDeferred,
-		ItemsWindowList<WindowItem>.IListener
+		ItemsWindowList<WindowItem>.IListener, IQuietAdd
 	{
+		bool _quietAdd;
+		bool IQuietAdd.IsQuietAdd { get { return _quietAdd; } }
+
 		/** @hide */
 		protected internal Instantiator(IList<Template> templates)
 		{
@@ -138,6 +143,7 @@ namespace Fuse.Reactive
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			RecycleRooted();
 			_watcher.Rooted();
 
 			if (_rootTemplates != null)
@@ -148,6 +154,7 @@ namespace Fuse.Reactive
 
 		protected override void OnUnrooted()
 		{
+			RecycleUnrooted();
 			_watcher.Unrooted();
 			RemoveAvailableItems();
 
@@ -160,6 +167,12 @@ namespace Fuse.Reactive
 		}
 
 		BusyTask _busyTask;
+		void ItemsWindowList<WindowItem>.IListener.DataChanged()
+		{
+			if (_recycle)
+				ScheduleRecycleUpdate();
+		}
+
 		void ItemsWindowList<WindowItem>.IListener.SetValid()
 		{
 			if (Parent != null)
@@ -553,13 +566,16 @@ namespace Fuse.Reactive
 				windowIndex--;
 			}
 
-			return this;
+			return _topSpacer ?? this;
 		}
 		bool _pendingNew;
 
 		/** Inserts a new window item associated with the given data */
-		void ItemsWindowList<WindowItem>.IListener.AddedWindowItem( int windowIndex, WindowItem wi )
+		void ItemsWindowList<WindowItem>.IListener.AddedWindowItem( int windowIndex, WindowItem wi, bool animate )
 		{
+			var grown = _recycleGrowFrom >= 0 && Offset + windowIndex >= _recycleGrowFrom;
+			wi.Fresh = (animate || grown) && _recycle;
+			wi.Quiet = _recycle && _recycleSettled && !wi.Fresh;
 			PrepareWindowItem( windowIndex, wi );
 			OnUpdatedWindowItems();
 		}
@@ -679,11 +695,13 @@ namespace Fuse.Reactive
 			//find last node prior to where we want to introduce
 			var lastNode = GetLastNodeFromIndex(windowIndex-1);
 
+			_quietAdd = wi.Quiet;
 			//InsertOrMove is slower than Insert, thus optimize if we can
 			if (reuse)
 				Parent.InsertOrMoveNodesAfter( lastNode, wi.Nodes.GetEnumerator() );
 			else
 				Parent.InsertNodesAfter( lastNode, wi.Nodes.GetEnumerator() );
+			_quietAdd = false;
 		}
 
 		/* `null` for the template indicates to use all templates, otherwise a specific one will be used.
@@ -694,7 +712,7 @@ namespace Fuse.Reactive
  		{
 			bool reuse = false;
 			object oldData = null;
-			var av = GetAvailableNodes(f, item.Id);
+			var av = GetAvailableNodes(f, item.Id, item.Fresh);
 			if (av != null)
 			{
 				item.Nodes = av.Nodes;
@@ -755,7 +773,7 @@ namespace Fuse.Reactive
 		bool _pendingAvailableItems;
 
 		/** Finds a matching available item for returns. Returns `null` if none found. */
-		WindowItem GetAvailableNodes(TemplateMatch f, object id)
+		WindowItem GetAvailableNodes(TemplateMatch f, object id, bool fresh)
 		{
 			if (id != null && _availableItemsById != null)
 			{
@@ -767,7 +785,7 @@ namespace Fuse.Reactive
 				}
 			}
 
-			if (Reuse != InstanceReuse.None && _availableItems != null)
+			if (ReuseNodes && !fresh && _availableItems != null)
 			{
 				for (int i=0; i < _availableItems.Count; ++i)
 				{
@@ -795,7 +813,7 @@ namespace Fuse.Reactive
 
 		void ScheduleRemoveAvailableItems()
 		{
-			if (Reuse == InstanceReuse.Frame)
+			if (ReuseNodes)
 			{
 				if (!_pendingAvailableItems)
 				{
@@ -823,41 +841,55 @@ namespace Fuse.Reactive
 			if (_availableItems != null)
 			{
 				for (int i=0; i < _availableItems.Count; ++i)
-					DisposeWindowItem(_availableItems[i]);
+					DisposeWindowItem(_availableItems[i], _recycle);
 				_availableItems.Clear();
 			}
 
 			if (_availableItemsById != null)
 			{
 				foreach (var kvp in _availableItemsById)
-					DisposeWindowItem(kvp.Value);
+					DisposeWindowItem(kvp.Value, _recycle);
 				_availableItemsById.Clear();
 			}
 
 			_pendingNew = false;
 		}
 
-		void DisposeWindowItem( WindowItem wi)
+		void DisposeWindowItem( WindowItem wi, bool silent = false)
 		{
-			CleanupWindowItem(wi);
+			CleanupWindowItem(wi, silent);
 			wi.Dispose();
 		}
 
-		void CleanupWindowItem( WindowItem wi )
+		void CleanupWindowItem( WindowItem wi, bool silent = false )
 		{
 			if (wi.Nodes != null)
 			{
 				for (int n=0; n < wi.Nodes.Count; ++n)
-					RemoveFromParent(wi.Nodes[n]);
+				{
+					if (silent)
+					{
+						Parent.Children.Remove(wi.Nodes[n]);
+						CompletedRemove(wi.Nodes[n]);
+					}
+					else
+						RemoveFromParent(wi.Nodes[n]);
+				}
 				wi.Nodes = null;
 			}
 		}
 
 		/* A removed item is added to the  list of available nodes and can be reused by a new incoming item. The available nodes are kept as children of the parent, they are not removed. */
-		void ItemsWindowList<WindowItem>.IListener.RemovedWindowItem(WindowItem wi)
+		void ItemsWindowList<WindowItem>.IListener.RemovedWindowItem(WindowItem wi, bool animate)
 		{
 			if (wi.Nodes == null || wi.Nodes.Count == 0)
 				return;
+
+			if (animate && _recycle)
+			{
+				DisposeWindowItem(wi);
+				return;
+			}
 
 			bool generic = wi.Id == null;
 			if (wi.Id != null)
