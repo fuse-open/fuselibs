@@ -1,0 +1,8 @@
+<PlatformView ux:Class="UX.InlineExplicit" ViewName="SecondView">
+	<SwiftUI>
+		Text("second")
+	</SwiftUI>
+	<Compose>
+		Text("second")
+	</Compose>
+</PlatformView>

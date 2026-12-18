@@ -1,0 +1,13 @@
+<PlatformView ux:Class="UX.InlineAuto">
+	<SwiftUI>
+		VStack {
+			Text("auto \(data.getString)")
+		}
+	</SwiftUI>
+	<Compose>
+		val value by data.getString.observeAsState("")
+		Column {
+			Text("auto " + value)
+		}
+	</Compose>
+</PlatformView>

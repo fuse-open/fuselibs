@@ -1,0 +1,21 @@
+{
+  "outputType": "test",
+  "references": [
+    "Fuse",
+    "FuseJS",
+    "Fuse.PlatformView",
+    "Uno.Testing"
+  ],
+  "projects": [
+    "../../Fuse.Common/Tests/FuseTest/FuseTest.unoproj",
+    "../TestLibrary/FusePlatformViewTestLibrary.unoproj"
+  ],
+  "includes": [
+    "*",
+    "TestViews.swift:Swift:iOS",
+    "TestViews.kt:Kotlin:Android"
+  ],
+  "iOS": {
+    "SwiftVersion": 5
+  }
+}

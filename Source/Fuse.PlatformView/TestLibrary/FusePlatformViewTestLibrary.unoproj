@@ -1,0 +1,13 @@
+{
+  "outputType": "library",
+  "references": [
+    "Fuse.Controls",
+    "Fuse.Controls.Panels",
+    "Fuse.Elements",
+    "Fuse.Nodes",
+    "Fuse.PlatformView"
+  ],
+  "includes": [
+    "*"
+  ]
+}

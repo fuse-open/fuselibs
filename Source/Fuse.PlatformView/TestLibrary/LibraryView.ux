@@ -1,0 +1,12 @@
+<PlatformView ux:Class="FusePlatformViewTestLibrary.LibraryView">
+	<SwiftUI>
+		HStack {
+			Text("from library")
+		}
+	</SwiftUI>
+	<Compose>
+		Row {
+			Text("from library")
+		}
+	</Compose>
+</PlatformView>
