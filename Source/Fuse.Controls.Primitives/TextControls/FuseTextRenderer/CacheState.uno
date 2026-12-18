@@ -17,13 +17,23 @@ namespace Fuse.Controls.FuseTextRenderer
 		public readonly int MaxLines;
 
 		public TextControlData(Fuse.Text.Font font, Fuse.Controls.TextControl control, float pixelWidth)
+			: this(font, control, pixelWidth, control.Viewport.PixelsPerPoint, control.TextTruncation)
+		{
+		}
+
+		public TextControlData(Fuse.Text.Font font, Fuse.Controls.TextControl control, float pixelWidth, float pixelsPerPoint)
+			: this(font, control, pixelWidth, pixelsPerPoint, control.TextTruncation)
+		{
+		}
+
+		public TextControlData(Fuse.Text.Font font, Fuse.Controls.TextControl control, float pixelWidth, float pixelsPerPoint, TextTruncation textTruncation)
 		{
 			Font = font;
 			RenderValue = control.RenderValue;
 			TextWrapping = control.TextWrapping;
-			TextTruncation = control.TextTruncation;
+			TextTruncation = textTruncation;
 			TextAlignment = control.TextAlignment;
-			LineSpacing = control.LineSpacing * control.Viewport.PixelsPerPoint;
+			LineSpacing = control.LineSpacing * pixelsPerPoint;
 			PixelWidth = pixelWidth;
 			MaxLines = control.MaxLines;
 		}
@@ -175,6 +185,8 @@ namespace Fuse.Controls.FuseTextRenderer
 			return TryGetRenderer(data, out renderer, out positionedRuns);
 		}
 
+		public virtual bool IsTruncated { get { return false; } }
+
 		public virtual void Dispose() { }
 	}
 
@@ -255,6 +267,8 @@ namespace Fuse.Controls.FuseTextRenderer
 			_measurements = measurements;
 		}
 
+		public override bool IsTruncated { get { return !float.IsPositiveInfinity(_tolerances.MaxTruncation); } }
+
 		public override CacheState GetMeasurements(TextControlData data, out float2 measurements)
 		{
 			if (TryGetMeasurements(data, out measurements))
@@ -314,6 +328,8 @@ namespace Fuse.Controls.FuseTextRenderer
 			_renderer = renderer;
 			_positionedRuns = positionedRuns;
 		}
+
+		public override bool IsTruncated { get { return !float.IsPositiveInfinity(_tolerances.MaxTruncation); } }
 
 		public override CacheState GetMeasurements(TextControlData data, out float2 measurements)
 		{
@@ -394,6 +410,8 @@ namespace Fuse.Controls.FuseTextRenderer
 			_renderer = renderer;
 			_positionedRuns = positionedRuns;
 		}
+
+		public override bool IsTruncated { get { return !float.IsPositiveInfinity(_tolerances.MaxTruncation); } }
 
 		public override CacheState GetMeasurements(TextControlData data, out float2 measurements)
 		{

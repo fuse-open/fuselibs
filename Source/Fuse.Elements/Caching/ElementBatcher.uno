@@ -153,6 +153,9 @@ namespace Fuse.Elements
 			if (!ShouldBatchElementWithCachingMode(elm.CachingMode))
 				return false;
 
+			if (elm.CachingMode != CachingMode.Always && Cache.IsScaledUp(elm))
+				return false;
+
 			Recti cacheRect;
 			if (!ElementBatch.TryGetCachingRect(elm, out cacheRect))
 				return false;
