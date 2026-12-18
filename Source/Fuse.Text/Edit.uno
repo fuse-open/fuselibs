@@ -167,6 +167,190 @@ namespace Fuse.Text.Edit
 		public CaretIndex MoveRight(CaretIndex i) { return Clamp((CaretIndex)((int)i + 1)); }
 		public CaretIndex MoveLeft(CaretIndex i) { return Clamp((CaretIndex)((int)i - 1)); }
 
+		public CaretIndex MoveToLineStart(CaretIndex currentIndex)
+		{
+			currentIndex = Clamp(currentIndex);
+			if (_carets.Count == 0)
+				return LeftMost();
+
+			var line = _carets[currentIndex].LineIndex;
+			var i = (int)currentIndex;
+			while (i > 0 && _carets[i - 1].LineIndex == line)
+				--i;
+			return (CaretIndex)i;
+		}
+
+		public CaretIndex MoveToLineEnd(CaretIndex currentIndex)
+		{
+			currentIndex = Clamp(currentIndex);
+			if (_carets.Count == 0)
+				return RightMost();
+
+			var line = _carets[currentIndex].LineIndex;
+			var i = (int)currentIndex;
+			while (i + 1 < _carets.Count && _carets[i + 1].LineIndex == line)
+				++i;
+			return (CaretIndex)i;
+		}
+
+		static bool IsHorizontalWhitespace(char c)
+		{
+			return c == ' ' || c == '\t';
+		}
+
+		static bool IsWordChar(char c)
+		{
+			return Char.IsLetterOrDigit(c) || c == '_';
+		}
+
+		public CaretIndex MoveWordLeft(CaretIndex currentIndex)
+		{
+			currentIndex = Clamp(currentIndex);
+			if (_carets.Count == 0)
+				return LeftMost();
+
+			var pos = _carets[currentIndex].Cluster;
+			if (pos <= 0)
+				return LeftMost();
+
+			if (_source[pos - 1] == '\n')
+			{
+				pos -= 1;
+			}
+			else
+			{
+				while (pos > 0 && IsHorizontalWhitespace(_source[pos - 1]))
+					--pos;
+
+				if (pos > 0 && _source[pos - 1] != '\n')
+				{
+					if (IsWordChar(_source[pos - 1]))
+					{
+						while (pos > 0 && IsWordChar(_source[pos - 1]))
+							--pos;
+					}
+					else
+					{
+						while (pos > 0 && !IsWordChar(_source[pos - 1]) && !IsHorizontalWhitespace(_source[pos - 1]) && _source[pos - 1] != '\n')
+							--pos;
+					}
+				}
+			}
+
+			return GetCaretIndexNear(pos, currentIndex, -1);
+		}
+
+		public CaretIndex MoveWordRight(CaretIndex currentIndex)
+		{
+			currentIndex = Clamp(currentIndex);
+			if (_carets.Count == 0)
+				return RightMost();
+
+			var pos = _carets[currentIndex].Cluster;
+			if (pos >= _source.Length)
+				return RightMost();
+
+			if (_source[pos] == '\n')
+			{
+				pos += 1;
+			}
+			else
+			{
+				while (pos < _source.Length && IsHorizontalWhitespace(_source[pos]))
+					++pos;
+
+				if (pos < _source.Length && _source[pos] != '\n')
+				{
+					if (IsWordChar(_source[pos]))
+					{
+						while (pos < _source.Length && IsWordChar(_source[pos]))
+							++pos;
+					}
+					else
+					{
+						while (pos < _source.Length && !IsWordChar(_source[pos]) && !IsHorizontalWhitespace(_source[pos]) && _source[pos] != '\n')
+							++pos;
+					}
+				}
+			}
+
+			return GetCaretIndexNear(pos, currentIndex, 1);
+		}
+
+		public int GetCharIndex(CaretIndex i)
+		{
+			if (_carets.Count == 0)
+				return 0;
+			return _carets[Clamp(i)].Cluster;
+		}
+
+		public CaretIndex GetCaretIndex(int charIndex)
+		{
+			if (_carets.Count == 0)
+				return LeftMost();
+
+			charIndex = Math.Clamp(charIndex, 0, _source.Length);
+			var bestIndex = 0;
+			var bestDist = int.MaxValue;
+			for (var i = 0; i < _carets.Count; ++i)
+			{
+				var dist = Math.Abs(_carets[i].Cluster - charIndex);
+				if (dist == 0)
+					return (CaretIndex)i;
+				if (dist < bestDist)
+				{
+					bestDist = dist;
+					bestIndex = i;
+				}
+			}
+			return (CaretIndex)bestIndex;
+		}
+
+		CaretIndex GetCaretIndexNear(int charIndex, CaretIndex from, int direction)
+		{
+			if (_carets.Count == 0)
+				return LeftMost();
+
+			charIndex = Math.Clamp(charIndex, 0, _source.Length);
+			var start = (int)Clamp(from);
+			if (direction < 0)
+			{
+				for (var i = start - 1; i >= 0; --i)
+					if (_carets[i].Cluster == charIndex)
+						return (CaretIndex)i;
+			}
+			else if (direction > 0)
+			{
+				for (var i = start + 1; i < _carets.Count; ++i)
+					if (_carets[i].Cluster == charIndex)
+						return (CaretIndex)i;
+			}
+			return GetCaretIndex(charIndex);
+		}
+
+		public string GetSelectedText(CaretIndex start, CaretIndex caret)
+		{
+			if (_carets.Count == 0)
+				return "";
+
+			start = Clamp(start);
+			caret = Clamp(caret);
+
+			int selStart = _carets[start].Cluster;
+			int selEnd = _carets[caret].Cluster;
+			if (selStart == selEnd)
+				return "";
+
+			if (selStart > selEnd)
+			{
+				var tmp = selStart;
+				selStart = selEnd;
+				selEnd = tmp;
+			}
+
+			return _source.SafeSubstring(selStart, selEnd - selStart);
+		}
+
 		CaretIndex Clamp(CaretIndex i)
 		{
 			return (CaretIndex)Math.Clamp((int)i, (int)LeftMost(), (int)RightMost());
