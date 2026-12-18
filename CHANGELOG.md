@@ -3,6 +3,51 @@
 ## Unreleased
 
 ### Common
+- Adapt Fuse sources to Uno native runtime changes (#1552)
+- Upgrade Uno and macOS dependencies (#1545)
+- Leave HarfBuzz, FreeType and ICU out of iOS and Android builds (#1526)
+- Use `UXParameter` for Cycle's Target constructor parameter (#1531)
+
+### Fuse.Controls.Native
+- Fix VideoView crash on Android (#1538)
+- Stop retaining native views after use on iOS and Android (#1534)
+- Shrink the bundled Material Symbols font on Android (#1524)
+- Round native views to whole pixels on Android (#1530)
+- Fix the initial native ScrollView offset on iOS and a crash on Android (#1529)
+- Clip and size native ImageView images correctly (#1523)
+- Pass touches through native iOS panels that draw nothing (#1522)
+- Clip Android elements to their bounds when ClipToBounds is set (#1521)
+- Fix rendering and layout for Android edge-to-edge windows (#1519)
+
+### Fuse.Elements
+- Replace the System.Drawing EXIF reader with a pure-Uno parser (#1549)
+- Draw effects on native views and add InnerShadow, ColorAdjust, ColorTransform, Elevation, ShaderEffect, Blend, and ClipPath (#1541)
+- Stop retaining removed triggers, animators, transforms, and navigation elements (#1533)
+- Stop retaining images and load native images without a GL texture (#1536)
+- Stop retaining PageControl after removing a PageIndicator (#1535)
+
+### Fuse.Gestures
+- Remove the pointer-moved handler when a gesture is removed (#1532)
+
+### Fuse.Scripting
+- Stop retaining removed JavaScript trees, HTTP requests, and modules (#1537)
+- Replace third-party WebSocket libraries with native implementations (#1527)
+
+### Fuse.Scripting.JavaScript
+- Link Android's prebuilt V8 against a newer NDK (#1520)
+- Print object and array contents in console.log (#1528)
+- Allow Safari's Web Inspector to debug the JavaScript context on iOS (#1525)
+
+### Other changes
+- Add Fuse.PlatformView to host SwiftUI and Jetpack Compose views (#1540)
+- Add C++ backend leak tests (#1539)
+- Bump lodash from 4.17.21 to 4.17.23 (#1514), then to 4.18.1 (#1515)
+
+[`v3.0.0-beta.11...master`](https://github.com/fuse-open/fuselibs/compare/v3.0.0-beta.11...master)
+
+## v3.0.0-beta.11 (2023-2025)
+
+### Common
 - Add `outputType` in project files (acbcee3)
 - Update project and config files (85ff816)
 - Update `GLHelper.h` includes on Android (2b143eb)
@@ -50,9 +95,6 @@
 ### Fuse.Drawing.Surface
 - Update assembly references for .NET 6.0 (#1476)
 
-### Fuse.Elements
-- Desktop: Replace `System.Drawing` / `libgdiplus` dependency in `ExifDotNetImpl` with a pure-Uno JPEG APP1/EXIF orientation parser and re-enable EXIF orientation unit tests on macOS
-
 ### Fuse.ImageTools
 - Android: Fix Android 13 permission (#1499)
 
@@ -97,7 +139,7 @@
 - Kill tests after 15 minutes (#1489)
 - OS X -> macOS clean up (#1495)
 
-[`v2.9.2...v3.0.0-beta.10`](https://github.com/fuse-open/fuselibs/compare/v2.9.2...v3.0.0-beta.10)
+[`v2.9.2...v3.0.0-beta.11`](https://github.com/fuse-open/fuselibs/compare/v2.9.2...v3.0.0-beta.11)
 
 ## 2.9.2
 
