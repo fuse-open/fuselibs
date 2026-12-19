@@ -1,0 +1,74 @@
+<Panel ux:Class="UX.SecureStorageScript">
+	<JavaScript>
+		var SecureStorage = require("FuseJS/SecureStorage")
+		var Observable = require("FuseJS/Observable")
+		var result = Observable()
+		var key = "Fuse.SecureStorage.Test.script"
+
+		function expect(condition, message) {
+			if (!condition)
+				throw new Error(message)
+		}
+
+		function expectRejection(promise, name) {
+			return promise.then(function() {
+				throw new Error(name + " did not reject")
+			}, function(error) {
+				expect(typeof error === "string" && error.length > 0, name + " rejected with " + error)
+			})
+		}
+
+		// Runs when secure storage is available
+		function roundtrip() {
+			return SecureStorage.set(key, "from script")
+				.then(function() {
+					return SecureStorage.get(key)
+				})
+				.then(function(value) {
+					expect(value === "from script", "get returned " + value)
+					return SecureStorage.has(key)
+				})
+				.then(function(exists) {
+					expect(exists === true, "has returned " + exists)
+					return SecureStorage.keys()
+				})
+				.then(function(keys) {
+					expect(keys.indexOf(key) !== -1, "keys returned " + keys)
+					return SecureStorage.remove(key)
+				})
+				.then(function(removed) {
+					expect(removed === true, "remove returned " + removed)
+					return SecureStorage.get(key)
+				})
+				.then(function(value) {
+					expect(value === null, "get returned " + value + " after remove")
+					return expectRejection(SecureStorage.set(key, 42), "set with a number as value")
+				})
+				.then(function() {
+					return expectRejection(SecureStorage.get(""), "get with an empty key")
+				})
+		}
+
+		// Runs when secure storage is not available
+		function rejects() {
+			return expectRejection(SecureStorage.set(key, "from script"), "set")
+				.then(function() {
+					return expectRejection(SecureStorage.get(key), "get")
+				})
+		}
+
+		module.exports = {
+			test : function() {
+				var run = SecureStorage.isSupported ? roundtrip : rejects
+				run().then(function() {
+					result.value = "OK"
+				}, function(error) {
+					result.value = "Failed: " + error
+				})
+			},
+			result : result
+		}
+	</JavaScript>
+	<Text ux:Name="output" Value="{result}"/>
+	<FuseTest.Invoke Handler="{test}" ux:Name="CallTest"/>
+</Panel>
