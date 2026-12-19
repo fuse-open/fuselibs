@@ -88,12 +88,26 @@ namespace Fuse
 			}
 		}
 
+		bool _hasBackground;
+		float4 _lastBackground;
+
 		void PropagateBackground()
 		{
+			if (_hasBackground && _lastBackground == Background)
+				return;
+			_hasBackground = true;
+			_lastBackground = Background;
+
 			if defined(ENABLE_IMPLICIT_GRAPHICSVIEW)
 				_graphicsView.Color = Background;
 			else
 				AppRoot.ViewHandle.SetBackgroundColor((int)Uno.Color.ToArgb(Background));
+
+			if (!Fuse.Android.StatusBarConfig.HasExplicitStyle && Background.W > 0.01f)
+			{
+				var luma = Background.X * 0.299f + Background.Y * 0.587f + Background.Z * 0.114f;
+				Fuse.Android.StatusBarConfig.SetStatusBarStyle(luma < 0.5f ? Fuse.Platform.StatusBarStyle.Light : Fuse.Platform.StatusBarStyle.Dark);
+			}
 		}
 	}
 }
