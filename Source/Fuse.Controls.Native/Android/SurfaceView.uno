@@ -12,11 +12,18 @@ namespace Fuse.Controls.Native.Android
 			AddCallback(GraphicsViewHandle);
 		}
 
-		void OnSurfaceRedrawNeeded(Java.Object holder) { }
-		void OnSurfaceChanged(Java.Object holder, int f, int w, int h){ }
+		void OnSurfaceRedrawNeeded(Java.Object holder)
+		{
+			OnSurfaceChanged();
+		}
+		void OnSurfaceChanged(Java.Object holder, int f, int w, int h)
+		{
+			OnSurfaceChanged();
+		}
 		void OnSurfaceCreated(Java.Object holder)
 		{
 			SetSurface(GetSurface(holder));
+			OnSurfaceChanged();
 		}
 		void OnSurfaceDestroyed(Java.Object holder)
 		{

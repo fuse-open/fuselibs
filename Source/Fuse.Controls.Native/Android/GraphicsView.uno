@@ -9,6 +9,21 @@ namespace Fuse.Controls.Native.Android
 	[TargetSpecificImplementation]
 	extern(Android) public abstract class GraphicsViewBase : View, IGraphicsView, IViewHost
 	{
+		public event Action SurfaceChanged;
+
+		protected void OnSurfaceChanged()
+		{
+			var handler = SurfaceChanged;
+			if (handler != null)
+				handler();
+		}
+
+		public override void Dispose()
+		{
+			SurfaceChanged = null;
+			base.Dispose();
+		}
+
 		void IViewHost.Insert(ViewHandle child)
 		{
 			ViewGroup.AddView(Handle, child.NativeHandle);
