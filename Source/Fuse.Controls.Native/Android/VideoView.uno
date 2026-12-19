@@ -94,18 +94,39 @@ namespace Fuse.Controls.Native.Android
 				if (value != _file)
 				{
 					_file = value;
+					_hasPendingPosition = false;
+					_pendingPlay = false;
+					if (_file == null)
+					{
+						if (string.IsNullOrEmpty(_url))
+						{
+							_isReady = false;
+							_duration = 0.0;
+							ResetTriggers();
+							ResetVideo(_videoView);
+						}
+						return;
+					}
+
+					OnLoading();
+					string error;
 					if (_file is BundleFileSource)
-						SetVideoFromAsset(_videoView, ((BundleFileSource)_file).BundleFile.BundlePath);
+						error = SetVideoFromAsset(_videoView, ((BundleFileSource)_file).BundleFile.BundlePath);
 					else
 					{
 						var data = _file.ReadAllBytes();
 						var path = Uno.IO.Directory.GetUserDirectory(Uno.IO.UserDirectory.Videos) + "/" + _file.Name;
 						Uno.IO.File.WriteAllBytes(path, data);
-						SetVideoUri(_videoView, path);
+						error = SetVideoUri(_videoView, path);
 					}
-					OnLoading();
-					PrepareVideo(_videoView);
-
+					if (error != null)
+					{
+						OnError(new Exception(error));
+						return;
+					}
+					error = PrepareVideo(_videoView);
+					if (error != null)
+						OnError(new Exception(error));
 				}
 			}
 		}
@@ -115,12 +136,34 @@ namespace Fuse.Controls.Native.Android
 		{
 			set
 			{
-				if (value != "" && value != _url)
+				var normalized = string.IsNullOrEmpty(value) ? null : value;
+				if (normalized != _url)
 				{
-					_url = value;
-					SetVideoUri(_videoView, _url);
+					_url = normalized;
+					_hasPendingPosition = false;
+					_pendingPlay = false;
+					if (_url == null)
+					{
+						if (_file == null)
+						{
+							_isReady = false;
+							_duration = 0.0;
+							ResetTriggers();
+							ResetVideo(_videoView);
+						}
+						return;
+					}
+
 					OnLoading();
-					PrepareVideo(_videoView);
+					var error = SetVideoUri(_videoView, _url);
+					if (error != null)
+					{
+						OnError(new Exception(error));
+						return;
+					}
+					error = PrepareVideo(_videoView);
+					if (error != null)
+						OnError(new Exception(error));
 				}
 			}
 		}
@@ -135,7 +178,8 @@ namespace Fuse.Controls.Native.Android
 			set
 			{
 				_isLooping = value;
-				SetLooping(_videoView, _isLooping);
+				if (_isReady)
+					SetLooping(_videoView, _isLooping);
 			}
 		}
 
@@ -152,7 +196,7 @@ namespace Fuse.Controls.Native.Android
 			}
 		}
 
-		float _volume;
+		float _volume = 1.0f;
 		public float IMediaPlayback.Volume
 		{
 			get
@@ -161,38 +205,64 @@ namespace Fuse.Controls.Native.Android
 			}
 			set
 			{
-				_volume = value;
-				SetVolume(_videoView, _volume);
+				_volume = Math.Clamp(value, 0.0f, 1.0f);
+				if (_isReady)
+					SetVolume(_videoView, _volume);
 			}
 		}
 
+		double _duration = 0.0;
 		public double IMediaPlayback.Duration
 		{
 			get
 			{
-				return GetDuration(_videoView);
+				return _isReady ? _duration : 0.0;
 			}
 		}
 
+		bool _hasPendingPosition = false;
+		double _pendingPosition = 0.0;
 		public double IMediaPlayback.Position
 		{
-			get { return GetPosition(_videoView); }
-			set { SetPosition(_videoView, value); }
+			get
+			{
+				return _isReady ? GetPosition(_videoView) : (_hasPendingPosition ? _pendingPosition : 0.0);
+			}
+			set
+			{
+				var pos = Math.Max(0.0, value);
+				if (_isReady)
+					SetPosition(_videoView, pos);
+				else
+				{
+					_pendingPosition = pos;
+					_hasPendingPosition = true;
+				}
+			}
 		}
 
 		bool _isReady = false;
+		bool _pendingPlay = false;
+		bool _isReleased = false;
 
 		public void IPlayback.Stop()
 		{
+			_pendingPlay = false;
 			if (_isReady)
 			{
 				((IPlayback)this).Pause();
 				((IMediaPlayback)this).Position = 0.0;
 			}
+			else
+			{
+				_pendingPosition = 0.0;
+				_hasPendingPosition = true;
+			}
 		}
 
 		public void IPlayback.Pause()
 		{
+			_pendingPlay = false;
 			if (_isReady)
 			{
 				PauseVideo(_videoView);
@@ -205,15 +275,26 @@ namespace Fuse.Controls.Native.Android
 		{
 			if (_isReady)
 			{
+				_pendingPlay = false;
 				ResetTriggers();
 				Fuse.Triggers.WhilePlaying.SetState(_host, true);
 				ResumeVideo(_videoView);
+			}
+			else
+			{
+				_pendingPlay = true;
 			}
 		}
 
 		public void IVideoView.Release()
 		{
-			ReleaseVideo(_videoView);
+			if (!_isReleased)
+			{
+				_isReleased = true;
+				_isReady = false;
+				_duration = 0.0;
+				ReleaseVideo(_videoView);
+			}
 		}
 
 		double IProgress.Progress
@@ -264,43 +345,68 @@ namespace Fuse.Controls.Native.Android
 			Fuse.Triggers.WhilePaused.SetState(_host, false);
 		}
 
-		int2 _sizeCache = int2(0,0);
-		void OnFrameAvailable()
+		void OnBufferingStart()
 		{
-			ResetTriggers();
+			if (_isReleased)
+				return;
+			BusyTask.SetBusy(_host, ref _busyTask, BusyTaskActivity.Loading);
+		}
+
+		void OnBufferingEnd()
+		{
+			if (_isReleased)
+				return;
 			BusyTask.SetBusy(_host, ref _busyTask, BusyTaskActivity.None);
-			if (!_isReady && IsPlaying(_videoView))
-				Fuse.Triggers.WhilePlaying.SetState(_host, true);
-			_isReady = true;
 		}
 
 		void OnError(Exception e)
 		{
+			if (_isReleased)
+				return;
+			_isReady = false;
+			_duration = 0.0;
+			_pendingPlay = false;
+			_hasPendingPosition = false;
 			ResetTriggers();
 			BusyTask.SetBusy(_host, ref _busyTask, BusyTaskActivity.Failed, e.Message );
 			Fuse.Diagnostics.UnknownException("Video error", e, this);
-			_isReady = false;
 		}
 
 		void OnLoading()
 		{
+			_isReady = false;
+			_duration = 0.0;
 			ResetTriggers();
 			BusyTask.SetBusy(_host, ref _busyTask, BusyTaskActivity.Loading);
-			_isReady = false;
 		}
 
 		void OnReady()
 		{
+			if (_isReleased)
+				return;
 			ResetTriggers();
 			BusyTask.SetBusy(_host, ref _busyTask, BusyTaskActivity.None);
 			_isReady = true;
-			if (AutoPlay)
+			_duration = GetDuration(_videoView);
+			SetLooping(_videoView, _isLooping);
+			SetVolume(_videoView, _volume);
+			if (_hasPendingPosition)
+			{
+				var pos = _pendingPosition;
+				_hasPendingPosition = false;
+				SetPosition(_videoView, pos);
+			}
+			var shouldPlay = AutoPlay || _pendingPlay;
+			_pendingPlay = false;
+			if (shouldPlay)
 				((IPlayback)this).Resume();
-
+			OnProgressChanged();
 		}
 
 		void OnCompleted()
 		{
+			if (_isReleased)
+				return;
 			ResetTriggers();
 			Fuse.Triggers.WhileCompleted.SetState(_host, true);
 		}
@@ -319,23 +425,22 @@ namespace Fuse.Controls.Native.Android
 		{
 			_videoView = Handle;
 			_host = host;
-			InstallCallback(_videoView, OnLoading, OnFrameAvailable, OnReady, OnCompleted, OnErrorOccurred);
+			InstallCallback(_videoView, OnBufferingStart, OnBufferingEnd, OnReady, OnCompleted, OnErrorOccurred);
 		}
 
 		public override void Dispose()
 		{
 			base.Dispose();
-			ReleaseVideo(_videoView);
+			((IVideoView)this).Release();
 		}
 
 		[Foreign(Language.Java)]
-		void InstallCallback(Java.Object handle, Action onLoading , Action onFrameAvailable, Action onReady, Action onComplete, Action<int, int> onError)
+		void InstallCallback(Java.Object handle, Action onBufferingStart, Action onBufferingEnd, Action onReady, Action onComplete, Action<int, int> onError)
 		@{
 			com.fuse.android.views.VideoView videoView = (com.fuse.android.views.VideoView)handle;
 			videoView.setOnPreparedListener(new android.media.MediaPlayer.OnPreparedListener() {
 				public void onPrepared(android.media.MediaPlayer mp) {
 					onReady.run();
-					onFrameAvailable.run();
 				}
 			});
 
@@ -343,9 +448,9 @@ namespace Fuse.Controls.Native.Android
 				@Override
 				public boolean onInfo(android.media.MediaPlayer mp, int what, int extra) {
 					if (what == android.media.MediaPlayer.MEDIA_INFO_BUFFERING_START) {
-						onLoading.run();
+						onBufferingStart.run();
 					} else if (what == android.media.MediaPlayer.MEDIA_INFO_BUFFERING_END) {
-						onFrameAvailable.run();
+						onBufferingEnd.run();
 					}
 					return true;
 				}
@@ -361,22 +466,23 @@ namespace Fuse.Controls.Native.Android
 			videoView.setOnErrorListener(new android.media.MediaPlayer.OnErrorListener() {
 				public boolean onError(android.media.MediaPlayer mp, int what, int extra) {
 					onError.run(what, extra);
-					return false;
+					return true;
 				}
 			});
 		@}
 
 		[Foreign(Language.Java)]
-		void StopVideo(Java.Object handle)
+		void ResetVideo(Java.Object handle)
 		@{
-			((com.fuse.android.views.VideoView)handle).stop();
 			((com.fuse.android.views.VideoView)handle).reset();
 		@}
 
 		[Foreign(Language.Java)]
 		void PauseVideo(Java.Object handle)
 		@{
-			((com.fuse.android.views.VideoView)handle).pause();
+			com.fuse.android.views.VideoView videoView = (com.fuse.android.views.VideoView)handle;
+			if (videoView.isPlaying())
+				videoView.pause();
 		@}
 
 		[Foreign(Language.Java)]
@@ -395,19 +501,23 @@ namespace Fuse.Controls.Native.Android
 		[Foreign(Language.Java)]
 		double GetPosition(Java.Object handle)
 		@{
-			return (double)((com.fuse.android.views.VideoView)handle).getCurrentPosition();
+			return ((com.fuse.android.views.VideoView)handle).getCurrentPosition() / 1000.0;
 		@}
 
 		[Foreign(Language.Java)]
 		void SetPosition(Java.Object handle, double position)
 		@{
-			((com.fuse.android.views.VideoView)handle).seekTo((int)position);
+			int msec = (int)java.lang.Math.round(position * 1000.0);
+			if (msec < 0)
+				msec = 0;
+			((com.fuse.android.views.VideoView)handle).seekTo(msec);
 		@}
 
 		[Foreign(Language.Java)]
 		double GetDuration(Java.Object handle)
 		@{
-			return (double)((com.fuse.android.views.VideoView)handle).getDuration();
+			int duration = ((com.fuse.android.views.VideoView)handle).getDuration();
+			return duration > 0 ? duration / 1000.0 : 0.0;
 		@}
 
 		[Foreign(Language.Java)]
@@ -473,12 +583,14 @@ namespace Fuse.Controls.Native.Android
 		@}
 
 		[Foreign(Language.Java)]
-		void PrepareVideo(Java.Object handle)
+		string PrepareVideo(Java.Object handle)
 		@{
 			try {
 				((com.fuse.android.views.VideoView)handle).prepareAsync();
+				return null;
 			} catch (Exception e) {
-				e.printStackTrace();
+				android.util.Log.e("Fuse.Video", e.toString());
+				return e.getMessage() != null ? e.getMessage() : e.toString();
 			}
 		@}
 
@@ -489,19 +601,21 @@ namespace Fuse.Controls.Native.Android
 		@}
 
 		[Foreign(Language.Java)]
-		void SetVideoUri(Java.Object handle, string uri)
+		string SetVideoUri(Java.Object handle, string uri)
 		@{
 			com.fuse.android.views.VideoView player = (com.fuse.android.views.VideoView)handle;
 			try
 			{
 				player.setDataSource(com.fuse.Activity.getRootActivity(), android.net.Uri.parse(uri));
-			} catch (java.io.IOException e) {
-				e.printStackTrace();
+				return null;
+			} catch (Exception e) {
+				android.util.Log.e("Fuse.Video", e.toString());
+				return e.getMessage() != null ? e.getMessage() : e.toString();
 			}
 		@}
 
 		[Foreign(Language.Java)]
-		void SetVideoFromAsset(Java.Object handle, string assetName)
+		string SetVideoFromAsset(Java.Object handle, string assetName)
 		@{
 			com.fuse.android.views.VideoView player = (com.fuse.android.views.VideoView)handle;
 			android.content.res.AssetFileDescriptor afd = null;
@@ -509,11 +623,19 @@ namespace Fuse.Controls.Native.Android
 			{
 				afd = com.fuse.Activity.getRootActivity().getAssets().openFd(assetName);
 				player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-				afd.close();
+				return null;
 			}
 			catch (Exception e)
 			{
-				android.util.Log.e("Fuse.Video", e.getMessage());
+				android.util.Log.e("Fuse.Video", e.toString());
+				return e.getMessage() != null ? e.getMessage() : e.toString();
+			}
+			finally
+			{
+				if (afd != null)
+				{
+					try { afd.close(); } catch (Exception ignored) {}
+				}
 			}
 		@}
 

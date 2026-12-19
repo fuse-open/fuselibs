@@ -22,6 +22,9 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
 
     protected MediaPlayer mMediaPlayer;
     protected ScalableType mScalableType = ScalableType.NONE;
+    private Surface mSurface;
+    private int mVideoWidth;
+    private int mVideoHeight;
 
     public VideoView(Context context) {
         super(context);
@@ -30,19 +33,34 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
 
     @Override
     public void onSurfaceTextureAvailable(SurfaceTexture surfaceTexture, int width, int height) {
-        Surface surface = new Surface(surfaceTexture);
-        if (mMediaPlayer != null) {
-            mMediaPlayer.setSurface(surface);
+        if (mSurface != null) {
+            mSurface.release();
         }
+        mSurface = new Surface(surfaceTexture);
+        if (mMediaPlayer != null) {
+            mMediaPlayer.setSurface(mSurface);
+        }
+        scaleVideoSize(mVideoWidth, mVideoHeight);
     }
 
     @Override
     public void onSurfaceTextureSizeChanged(SurfaceTexture surface, int width, int height) {
+        scaleVideoSize(mVideoWidth, mVideoHeight);
     }
 
     @Override
     public boolean onSurfaceTextureDestroyed(SurfaceTexture surface) {
-        return false;
+        if (mMediaPlayer != null) {
+            try {
+                mMediaPlayer.setSurface(null);
+            } catch (IllegalStateException ignored) {
+            }
+        }
+        if (mSurface != null) {
+            mSurface.release();
+            mSurface = null;
+        }
+        return true;
     }
 
     @Override
@@ -50,16 +68,30 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
     }
 
     @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        scaleVideoSize(mVideoWidth, mVideoHeight);
+    }
+
+    @Override
     public void onVideoSizeChanged(MediaPlayer mp, int width, int height) {
+        mVideoWidth = width;
+        mVideoHeight = height;
         scaleVideoSize(width, height);
     }
 
     private void scaleVideoSize(int videoWidth, int videoHeight) {
-        if (videoWidth == 0 || videoHeight == 0) {
+        if (videoWidth <= 0 || videoHeight <= 0) {
             return;
         }
 
-        Size viewSize = new Size(getWidth(), getHeight());
+        int viewWidth = getWidth();
+        int viewHeight = getHeight();
+        if (viewWidth <= 0 || viewHeight <= 0) {
+            return;
+        }
+
+        Size viewSize = new Size(viewWidth, viewHeight);
         Size videoSize = new Size(videoWidth, videoHeight);
         ScaleManager scaleManager = new ScaleManager(viewSize, videoSize);
         Matrix matrix = scaleManager.getScaleMatrix(mScalableType);
@@ -75,6 +107,9 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
             setSurfaceTextureListener(this);
         } else {
             reset();
+        }
+        if (mSurface != null && mSurface.isValid()) {
+            mMediaPlayer.setSurface(mSurface);
         }
     }
 
@@ -101,7 +136,7 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
 
     public void setScalableType(ScalableType scalableType) {
         mScalableType = scalableType;
-        scaleVideoSize(getVideoWidth(), getVideoHeight());
+        scaleVideoSize(mVideoWidth, mVideoHeight);
     }
 
     public void prepare(MediaPlayer.OnPreparedListener listener)
@@ -139,7 +174,7 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
     }
 
     public int getCurrentPosition() {
-        return mMediaPlayer.getCurrentPosition();
+        return mMediaPlayer != null ? mMediaPlayer.getCurrentPosition() : 0;
     }
 
     public int getDuration() {
@@ -147,7 +182,7 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
     }
 
     public long getPosition() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (mMediaPlayer != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (mMediaPlayer.getTimestamp() != null)
                 return mMediaPlayer.getTimestamp().getAnchorMediaTimeUs() / 1000;
         }
@@ -155,56 +190,90 @@ public class VideoView extends TextureView implements TextureView.SurfaceTexture
     }
 
     public int getVideoHeight() {
-        return mMediaPlayer.getVideoHeight();
+        return mVideoHeight;
     }
 
     public int getVideoWidth() {
-        return mMediaPlayer.getVideoWidth();
+        return mVideoWidth;
     }
 
     public boolean isLooping() {
-        return mMediaPlayer.isLooping();
+        return mMediaPlayer != null && mMediaPlayer.isLooping();
     }
 
     public boolean isPlaying() {
-        return mMediaPlayer.isPlaying();
+        return mMediaPlayer != null && mMediaPlayer.isPlaying();
     }
 
     public void pause() {
-        mMediaPlayer.pause();
+        if (mMediaPlayer != null) {
+            mMediaPlayer.pause();
+        }
     }
 
-    public void seekTo(int sec) {
-        mMediaPlayer.seekTo(sec);
+    public void seekTo(int msec) {
+        if (mMediaPlayer != null) {
+            mMediaPlayer.seekTo(msec);
+        }
     }
 
     public void setLooping(boolean looping) {
-        mMediaPlayer.setLooping(looping);
+        if (mMediaPlayer != null) {
+            mMediaPlayer.setLooping(looping);
+        }
     }
 
     public void setVolume(float leftVolume, float rightVolume) {
-        mMediaPlayer.setVolume(leftVolume, rightVolume);
+        if (mMediaPlayer != null) {
+            mMediaPlayer.setVolume(leftVolume, rightVolume);
+        }
     }
 
     public void start() {
-        mMediaPlayer.start();
+        if (mMediaPlayer != null) {
+            mMediaPlayer.start();
+        }
     }
 
     public void stop() {
-        mMediaPlayer.stop();
+        if (mMediaPlayer != null) {
+            mMediaPlayer.stop();
+        }
     }
 
     public void reset() {
-        mMediaPlayer.reset();
+        mVideoWidth = 0;
+        mVideoHeight = 0;
+        if (mMediaPlayer != null) {
+            mMediaPlayer.reset();
+        }
     }
 
     public void release() {
-        if (isPlaying()) {
-            stop();
+        mVideoWidth = 0;
+        mVideoHeight = 0;
+        if (mMediaPlayer != null) {
+            try {
+                if (mMediaPlayer.isPlaying()) {
+                    mMediaPlayer.stop();
+                }
+            } catch (IllegalStateException ignored) {
+            }
+            try {
+                mMediaPlayer.reset();
+            } catch (IllegalStateException ignored) {
+            }
+            try {
+                mMediaPlayer.setSurface(null);
+            } catch (IllegalStateException ignored) {
+            }
+            mMediaPlayer.release();
+            mMediaPlayer = null;
         }
-        reset();
-        mMediaPlayer.release();
-        mMediaPlayer = null;
+        if (mSurface != null) {
+            mSurface.release();
+            mSurface = null;
+        }
     }
 
     enum PivotPoint {
