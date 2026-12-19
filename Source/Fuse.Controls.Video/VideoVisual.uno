@@ -219,13 +219,18 @@ namespace Fuse.Controls.VideoImpl
 			remove { ProgressChanged -= value; }
 		}
 
+		double _lastProgress = -1.0;
 		event ValueChangedHandler<double> ProgressChanged;
 		void OnProgressChanged()
 		{
 			if (ProgressChanged != null)
 			{
 				var progress = ((IPlayback)this).Progress;
-				ProgressChanged(this, new ValueChangedArgs<double>(progress));
+				if (progress != _lastProgress)
+				{
+					_lastProgress = progress;
+					ProgressChanged(this, new ValueChangedArgs<double>(progress));
+				}
 			}
 		}
 
@@ -234,6 +239,8 @@ namespace Fuse.Controls.VideoImpl
 			_videoService.Update();
 			if (_videoService.IsValid)
 				OnProgressChanged();
+			else
+				_lastProgress = -1.0;
 		}
 
 		void OnRenderParamChanged(object sender, EventArgs args)
