@@ -372,5 +372,300 @@ namespace Fuse.Controls.ScrollViewTest
 				Assert.IsTrue(sv.S.ScrollPosition.Y > 80);
 			}
 		}
+
+		[Test]
+		public void WheelDeltaLineSmoothScroll()
+		{
+			var sv = new ScrollView();
+			sv.Content = new Panel { Height = new Size(2000, Unit.Points) };
+
+			using (var root = TestRootPanel.CreateWithChild(sv, int2(200, 400)))
+			{
+				Assert.AreEqual(float2(0, 0), sv.ScrollPosition);
+				Assert.AreEqual(float2(0, 1600), sv.MaxScroll);
+
+				// Standard Windows mouse wheel notch: -3 lines => +96 pts smoothly
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+
+				// Immediate frame-1 movement (not 3px, not 0px, and not teleported to 96)
+				root.IncrementFrame();
+				var frame1 = sv.ScrollPosition.Y;
+				Assert.IsTrue(frame1 > 20f, "Expected immediate frame-1 scroll > 20 pts, got " + frame1);
+				Assert.IsTrue(frame1 < 96f, "Expected smooth frame-1 scroll < 96 pts, got " + frame1);
+
+				// Monotonic convergence with zero overshoot
+				var prev = frame1;
+				for (int i = 0; i < 60; ++i)
+				{
+					root.IncrementFrame();
+					var cur = sv.ScrollPosition.Y;
+					Assert.IsTrue(cur >= prev - 1e-4f, "Scroll moved backwards during ease-out");
+					Assert.IsTrue(cur <= 96f + 1e-3f, "Scroll overshot target 96: " + cur);
+					prev = cur;
+				}
+				Assert.AreEqual(96f, sv.ScrollPosition.Y, 1e-2f);
+
+				// Scroll back up to top
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, 3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.StepFrame(1);
+				Assert.AreEqual(0f, sv.ScrollPosition.Y, 1e-2f);
+			}
+		}
+
+		[Test]
+		public void WheelDeltaLineAccumulatesConsecutiveNotches()
+		{
+			var sv = new ScrollView();
+			sv.Content = new Panel { Height = new Size(2000, Unit.Points) };
+
+			using (var root = TestRootPanel.CreateWithChild(sv, int2(200, 400)))
+			{
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.IncrementFrame();
+				Assert.IsTrue(sv.ScrollPosition.Y > 20f && sv.ScrollPosition.Y < 96f);
+
+				// Second notch while first is still smoothing accumulates onto target (96 + 96 = 192)
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.IncrementFrame();
+				Assert.IsTrue(sv.ScrollPosition.Y < 192f);
+
+				// Third notch accumulates to 288
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+
+				var prev = sv.ScrollPosition.Y;
+				for (int i = 0; i < 60; ++i)
+				{
+					root.IncrementFrame();
+					var cur = sv.ScrollPosition.Y;
+					Assert.IsTrue(cur >= prev - 1e-4f);
+					Assert.IsTrue(cur <= 288f + 1e-3f);
+					prev = cur;
+				}
+				Assert.AreEqual(288f, sv.ScrollPosition.Y, 1e-2f);
+			}
+		}
+
+		[Test]
+		public void WheelDeltaPage()
+		{
+			var sv = new ScrollView();
+			sv.Content = new Panel { Height = new Size(2000, Unit.Points) };
+
+			using (var root = TestRootPanel.CreateWithChild(sv, int2(200, 400)))
+			{
+				// 0.85 * ActualSize.Y (400) = 340 pts
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -1),
+					Uno.Platform.WheelDeltaMode.DeltaPage));
+
+				root.IncrementFrame();
+				Assert.IsTrue(sv.ScrollPosition.Y > 50f && sv.ScrollPosition.Y < 340f);
+
+				root.StepFrame(1);
+				Assert.AreEqual(340f, sv.ScrollPosition.Y, 1e-2f);
+			}
+
+			// Small viewport hits the 100pt minimum page floor (0.85 * 80 = 68 < 100)
+			var small = new ScrollView();
+			small.Content = new Panel { Height = new Size(500, Unit.Points) };
+			using (var root = TestRootPanel.CreateWithChild(small, int2(200, 80)))
+			{
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 40), float2(0, -1),
+					Uno.Platform.WheelDeltaMode.DeltaPage));
+				root.StepFrame(1);
+				Assert.AreEqual(100f, small.ScrollPosition.Y, 1e-2f);
+			}
+		}
+
+		[Test]
+		public void WheelDeltaPixelAndAllowedDirections()
+		{
+			// Vertical ScrollView: 1:1 immediate pixel scroll, X axis ignored
+			var vsv = new ScrollView();
+			vsv.Content = new Panel { Height = new Size(2000, Unit.Points) };
+			using (var root = TestRootPanel.CreateWithChild(vsv, int2(200, 400)))
+			{
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(-50, -40),
+					Uno.Platform.WheelDeltaMode.DeltaPixel));
+				Assert.AreEqual(float2(0, 40), vsv.ScrollPosition);
+
+				// No extra drift/inertia on following frames
+				root.StepFrame(0.5f);
+				Assert.AreEqual(float2(0, 40), vsv.ScrollPosition);
+			}
+
+			// Horizontal-only ScrollView: vertical wheel ignored & unhandled, horizontal works
+			var hsv = new ScrollView();
+			hsv.AllowedScrollDirections = ScrollDirections.Horizontal;
+			hsv.Content = new Panel { Width = new Size(1200, Unit.Points) };
+			using (var root = TestRootPanel.CreateWithChild(hsv, int2(400, 200)))
+			{
+				Assert.AreEqual(float2(800, 0), hsv.MaxScroll);
+
+				Assert.IsFalse(root.PointerWheelMoved(float2(200, 100), float2(0, -3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				Assert.IsFalse(root.PointerWheelMoved(float2(200, 100), float2(0, -40),
+					Uno.Platform.WheelDeltaMode.DeltaPixel));
+				Assert.AreEqual(float2(0, 0), hsv.ScrollPosition);
+
+				Assert.IsTrue(root.PointerWheelMoved(float2(200, 100), float2(-45, -30),
+					Uno.Platform.WheelDeltaMode.DeltaPixel));
+				Assert.AreEqual(float2(45, 0), hsv.ScrollPosition);
+
+				Assert.IsTrue(root.PointerWheelMoved(float2(200, 100), float2(-2, 0),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.StepFrame(1);
+				Assert.AreEqual(float2(109, 0), hsv.ScrollPosition);
+			}
+		}
+
+		[Test]
+		public void WheelClampingAndNestedBubbling()
+		{
+			var inner = new ScrollView
+			{
+				Height = new Size(300, Unit.Points),
+				Alignment = Alignment.Top,
+				Content = new Panel { Height = new Size(500, Unit.Points) },
+			};
+			var outerContent = new Panel { Height = new Size(2000, Unit.Points) };
+			outerContent.Children.Add(inner);
+			var outer = new ScrollView { Content = outerContent };
+
+			using (var root = TestRootPanel.CreateWithChild(outer, int2(200, 400)))
+			{
+				Assert.AreEqual(float2(0, 200), inner.MaxScroll);
+				Assert.AreEqual(float2(0, 1600), outer.MaxScroll);
+
+				// Both at MinScroll: scrolling up is not handled by either
+				Assert.IsFalse(root.PointerWheelMoved(float2(100, 100), float2(0, 3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				Assert.AreEqual(0f, inner.ScrollPosition.Y);
+				Assert.AreEqual(0f, outer.ScrollPosition.Y);
+
+				// Scroll down over inner: inner handles it, outer stays at 0
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 100), float2(0, -3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.StepFrame(1);
+				Assert.AreEqual(96f, inner.ScrollPosition.Y, 1e-2f);
+				Assert.AreEqual(0f, outer.ScrollPosition.Y);
+
+				// Scroll down past inner's MaxScroll (200): clamps cleanly to 200, outer still at 0
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 100), float2(0, -5),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.StepFrame(1);
+				Assert.AreEqual(200f, inner.ScrollPosition.Y, 1e-2f);
+				Assert.AreEqual(0f, outer.ScrollPosition.Y);
+
+				// Inner is now at MaxScroll: next wheel down bubbles to outer
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 100), float2(0, -3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.StepFrame(1);
+				Assert.AreEqual(200f, inner.ScrollPosition.Y, 1e-2f);
+				Assert.AreEqual(96f, outer.ScrollPosition.Y, 1e-2f);
+
+				// DeltaPixel also bubbles when inner is at MaxScroll
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 100), float2(0, -30),
+					Uno.Platform.WheelDeltaMode.DeltaPixel));
+				Assert.AreEqual(200f, inner.ScrollPosition.Y, 1e-2f);
+				Assert.AreEqual(126f, outer.ScrollPosition.Y, 1e-2f);
+			}
+		}
+
+		[Test]
+		public void WheelCancellationByGotoScrollPositionDragAndUnroot()
+		{
+			var sv = new ScrollView();
+			sv.Content = new Panel { Height = new Size(2000, Unit.Points) };
+
+			using (var root = TestRootPanel.CreateWithChild(sv, int2(200, 400)))
+			{
+				// 1. Cancel via Goto()
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -10),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.IncrementFrame();
+				Assert.IsTrue(sv.ScrollPosition.Y > 50f && sv.ScrollPosition.Y < 320f);
+
+				sv.Goto(float2(0, 500));
+				root.StepFrame(5);
+				Assert.AreEqual(500f, sv.ScrollPosition.Y, 1e-2f);
+
+				// 2. Cancel via direct ScrollPosition setter
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -10),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.IncrementFrame();
+				Assert.IsTrue(sv.ScrollPosition.Y > 550f && sv.ScrollPosition.Y < 820f);
+
+				sv.ScrollPosition = float2(0, 100);
+				root.StepFrame(1);
+				Assert.AreEqual(100f, sv.ScrollPosition.Y, 1e-2f);
+
+				// 3. Cancel via pointer press / drag start
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -10),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.IncrementFrame();
+				var posAtPress = sv.ScrollPosition.Y;
+				Assert.IsTrue(posAtPress > 150f && posAtPress < 420f);
+
+				root.PointerPress(float2(100, 200));
+				root.StepFrame(0.5f);
+				Assert.AreEqual(posAtPress, sv.ScrollPosition.Y, 1e-2f);
+				root.PointerRelease(float2(100, 200));
+				root.StepFrame(1);
+
+				// 4. Cancel cleanly on unroot while wheel smoothing is active
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -5),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.IncrementFrame();
+				var posAtUnroot = sv.ScrollPosition.Y;
+				root.Children.Remove(sv);
+				root.StepFrame(0.5f);
+				Assert.AreEqual(posAtUnroot, sv.ScrollPosition.Y, 1e-2f);
+			}
+		}
+
+		[Test]
+		public void WheelSmoothScrollWithSnapToPixels()
+		{
+			var sv = new ScrollView();
+			sv.SnapToPixels = true;
+			sv.Content = new Panel { Height = new Size(2000, Unit.Points) };
+
+			using (var root = TestRootPanel.CreateWithChild(sv, int2(200, 400)))
+			{
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -3),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+
+				// Step at 120Hz to verify sub-pixel rounding never stalls convergence
+				for (int i = 0; i < 120; ++i)
+					root.IncrementFrame(1f / 120f);
+
+				Assert.AreEqual(96f, sv.ScrollPosition.Y, 1e-2f);
+			}
+		}
+
+		[Test]
+		public void WheelCheckLimitsDoesNotCancelScroll()
+		{
+			var sv = new ScrollView();
+			sv.Content = new Panel { Height = new Size(2000, Unit.Points) };
+
+			using (var root = TestRootPanel.CreateWithChild(sv, int2(200, 400)))
+			{
+				Assert.IsTrue(root.PointerWheelMoved(float2(100, 200), float2(0, -5),
+					Uno.Platform.WheelDeltaMode.DeltaLine));
+				root.IncrementFrame();
+				Assert.IsTrue(sv.ScrollPosition.Y > 30f && sv.ScrollPosition.Y < 160f);
+
+				// Simulate layout pass calling CheckLimits() mid-wheel-scroll
+				sv.TestScroller.CheckLimits();
+				root.StepFrame(1);
+				Assert.AreEqual(160f, sv.ScrollPosition.Y, 1e-2f);
+			}
+		}
 	}
 }
