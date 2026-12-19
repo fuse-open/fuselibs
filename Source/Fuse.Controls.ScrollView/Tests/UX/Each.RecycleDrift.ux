@@ -1,0 +1,16 @@
+<ScrollView ux:Class="UX.EachRecycleDrift" Width="100" Height="200">
+	<JavaScript>
+		var items = []
+		var seed = 7
+		for (var i = 0; i < 400; ++i) {
+			seed = (seed * 1103515245 + 12345) % 2147483648
+			items.push({ n: i, h: 30 + (seed % 140) })
+		}
+		exports.items = items
+	</JavaScript>
+	<StackPanel ux:Name="list">
+		<Each Items="{items}" Recycle="true" Overscan="3">
+			<Text Value="{n}" Height="{h}"/>
+		</Each>
+	</StackPanel>
+</ScrollView>

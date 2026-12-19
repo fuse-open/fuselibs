@@ -1,0 +1,39 @@
+<ScrollView ux:Class="UX.EachVarPlainAnim" Width="100" Height="200">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable")
+		function make(n) { return { id: n, n: n, h: 40 + (n % 3) * 20 } }
+		exports.items = Observable()
+		var next = 0
+		for (var i = 0; i < 20; ++i)
+			exports.items.add(make(next++))
+		exports.addRow = function() { exports.items.insertAt(2, make(next++)) }
+		exports.removeRow = function() { exports.items.removeAt(2) }
+		exports.addLate = function() { exports.items.insertAt(12, make(next++)) }
+		exports.removeLate = function() { exports.items.removeAt(12) }
+		exports.appendRow = function() { exports.items.add(make(next++)) }
+		exports.replaceRows = function() {
+			var all = []; for (var i = 0; i < exports.items.length; ++i) all.push(exports.items.getAt(i))
+			all.splice(5, 1)
+			all.splice(8, 0, make(next++))
+			exports.items.replaceAll(all)
+		}
+	</JavaScript>
+	<StackPanel ux:Name="list">
+		<Each Items="{items}">
+			<Panel ux:Name="row" Height="{h}" Color="#F00">
+				<AddingAnimation>
+					<Change row.Opacity="0" Duration="1"/>
+				</AddingAnimation>
+				<RemovingAnimation>
+					<Change row.Opacity="0" Duration="1"/>
+				</RemovingAnimation>
+			</Panel>
+		</Each>
+	</StackPanel>
+	<FuseTest.Invoke Handler="{addRow}" ux:Name="CallAdd"/>
+	<FuseTest.Invoke Handler="{removeRow}" ux:Name="CallRemove"/>
+	<FuseTest.Invoke Handler="{addLate}" ux:Name="CallAddLate"/>
+	<FuseTest.Invoke Handler="{removeLate}" ux:Name="CallRemoveLate"/>
+	<FuseTest.Invoke Handler="{appendRow}" ux:Name="CallAppend"/>
+	<FuseTest.Invoke Handler="{replaceRows}" ux:Name="CallReplace"/>
+</ScrollView>

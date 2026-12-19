@@ -90,6 +90,40 @@ namespace Fuse.Reactive
 		`MatchKey` works by looking for a property in the data context of each item from `Items`.
 		The value of this property is then used to determine the template to use for the current item.
 		In the above example, we store the template we want to use in the property `postType`, which will appear in the data context of each item being iterated.
+
+		# Long lists with `Recycle`
+
+		By default an `Each` creates a row for every item at once. For a few hundred items in a @ScrollView that makes the first
+		show slow and the memory use grow with the length of the list. Set `Recycle` to keep only the rows close to the visible
+		area alive and reuse them while the user scrolls:
+		```xml
+			<ScrollView>
+				<StackPanel>
+					<Each Items="{items}" Recycle="true">
+						<Panel Height="72">
+							<Text Value="{title}" />
+						</Panel>
+					</Each>
+				</StackPanel>
+			</ScrollView>
+		```
+		The `Each` follows the scroll position of the @ScrollView it is in. Rows that scroll out of range are not thrown away: they are
+		bound to the data of the rows that scroll into range. Two empty spacers stand in for the rows that do not exist, so the scroll
+		bar and the scroll range are the same as for a list of every row.
+
+		* The `Each` must be inside a @StackPanel (vertical in a vertical @ScrollView, horizontal in a horizontal one). Other children
+		  of the panel, such as a header above the list, are fine.
+		* Rows do not have to be the same size. The size of every row is measured once it has been laid out, and rows that have not been
+		  seen yet are estimated from the average of the ones that have. If all rows have the same size, set `ItemSize` to skip the
+		  measuring. `Overscan` sets how many extra rows are kept above and below the visible area.
+		* It works with `MatchKey` and several templates. A row is only reused for an item that uses the same template.
+		* A list can contain recycling lists, for example a horizontal carousel in each row of a vertical list.
+		* `Recycle` sets `Offset` and `Limit` itself, so do not set them on the same `Each`.
+
+		A row is bound to different data over its lifetime, it is not created again. Anything that belongs to the item, such as whether
+		a row is selected or expanded, has to be kept in the data and bound in the row. State that only lives in the row, like the
+		value of a @Switch that is not bound, the scroll position of a carousel or an animation in progress, stays with the row and
+		appears on another item when the row is reused.
 	*/
 	public class Each: Instantiator
 	{
@@ -188,6 +222,38 @@ namespace Fuse.Reactive
 		}
 
 		/**
+			Keeps only the rows near the visible area of the parent @ScrollView alive and reuses them while scrolling, so a long list
+			creates fast and uses a fixed amount of memory.
+
+			See the section about long lists in the documentation of @Each. The default is `false`.
+		*/
+		public bool Recycle
+		{
+			get { return RecycleEnabled; }
+			set { RecycleEnabled = value; }
+		}
+
+		/**
+			The size of a row along the scrolling direction, in points, when all rows have the same size. When it is not set the sizes are
+			measured from the rows. Only used with `Recycle`.
+		*/
+		public float ItemSize
+		{
+			get { return RecycleItemSize; }
+			set { RecycleItemSize = value; }
+		}
+
+		/**
+			The number of extra rows kept above and below the visible area, so that a fast scroll does not show empty space before the new rows
+			are ready. The default is 3. Only used with `Recycle`.
+		*/
+		public int Overscan
+		{
+			get { return RecycleOverscan; }
+			set { RecycleOverscan = value; }
+		}
+
+		/**
 			The index of the first item added.
 
 			The default is 0.
@@ -197,7 +263,7 @@ namespace Fuse.Reactive
 		new public int Offset
 		{
 			get { return base.Offset; }
-			set { base.Offset = value; }
+			set { base.Offset = value; RecycleWindowSetByUser(); }
 		}
 
 		/**
@@ -210,7 +276,7 @@ namespace Fuse.Reactive
 		new public int Limit
 		{
 			get { return base.Limit; }
-			set { base.Limit = value; }
+			set { base.Limit = value; RecycleWindowSetByUser(); }
 		}
 	}
 }

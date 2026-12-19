@@ -1,0 +1,13 @@
+<ScrollView ux:Class="UX.EachRecycleNested" Width="200" Height="300">
+	<StackPanel ux:Name="list">
+		<Each Count="200" Recycle="true" Overscan="2">
+			<ScrollView Height="100" AllowedScrollDirections="Horizontal" ux:Name="carousel">
+				<StackPanel Orientation="Horizontal">
+					<Each Count="100" Recycle="true" Overscan="2">
+						<Panel Width="60" Color="#AAA"/>
+					</Each>
+				</StackPanel>
+			</ScrollView>
+		</Each>
+	</StackPanel>
+</ScrollView>

@@ -42,6 +42,11 @@ namespace Fuse.Triggers
 			</StackPanel>
 		```
 	*/
+	public interface IQuietAdd
+	{
+		bool IsQuietAdd { get; }
+	}
+
 	public class AddingAnimation : Trigger
 	{
 		bool _delayFrame = true;
@@ -51,9 +56,25 @@ namespace Fuse.Triggers
 			set { _delayFrame = value; }
 		}
 
+		bool IsQuiet
+		{
+			get
+			{
+				for (Node n = Parent; n != null; n = n.Parent)
+				{
+					var q = n.ContextParent as IQuietAdd;
+					if (q != null && q.IsQuietAdd)
+						return true;
+				}
+				return false;
+			}
+		}
+
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			if (IsQuiet)
+				return;
 			//https://github.com/fusetools/fuselibs-private/issues/1697
 			//delay a frame to avoid first frame delay stutter
 			BypassActivate();
