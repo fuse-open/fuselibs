@@ -112,15 +112,25 @@ namespace Fuse.Controls
 				SetOnscreen();
 
 			WorldTransformInvalidated += OnInvalidateWorldTransform;
+			if defined(Android)
+				Fuse.Platform.SystemUI.FrameChanged += OnSystemFrameChanged;
 		}
 
 		protected override void OnUnrooted()
 		{
+			if defined(Android)
+				Fuse.Platform.SystemUI.FrameChanged -= OnSystemFrameChanged;
 			WorldTransformInvalidated -= OnInvalidateWorldTransform;
 
 			base.OnUnrooted();
 			SetOffscreen();
 			_proxyHost = null;
+		}
+
+		void OnSystemFrameChanged(object sender, EventArgs args)
+		{
+			if (!_offscreen)
+				OnInvalidateWorldTransform(sender, args);
 		}
 
 		bool _offscreen = true;
@@ -130,6 +140,7 @@ namespace Fuse.Controls
 			{
 				_proxyHost.Insert(_viewHandle);
 				_offscreen = false;
+				UpdateHostViewTransform();
 			}
 		}
 
@@ -137,6 +148,8 @@ namespace Fuse.Controls
 		{
 			if (!_offscreen && _proxyHost != null)
 			{
+				if defined(Android)
+					_viewHandle.ClearClipBounds();
 				_proxyHost.Remove(_viewHandle);
 				_offscreen = true;
 			}
@@ -192,6 +205,69 @@ namespace Fuse.Controls
 				((Control)p).CompensateForScrollView(ref transform);
 
 			_viewHandle.UpdateViewRect(transform, size, density);
+
+			if defined(Android)
+			{
+				if (!_offscreen)
+					UpdateAndroidClipBounds(size, density);
+				else
+					_viewHandle.ClearClipBounds();
+			}
+		}
+
+		extern(Android) void UpdateAndroidClipBounds(float2 size, float density)
+		{
+			if (_proxyHost == null || size.X <= 0.0f || size.Y <= 0.0f)
+			{
+				_viewHandle.ClearClipBounds();
+				return;
+			}
+
+			float left = 0.0f;
+			float top = 0.0f;
+			float right = size.X;
+			float bottom = size.Y;
+			bool clipped = false;
+			var hostInv = WorldTransformInverse;
+
+			for (var v = Parent; v != null; v = v.Parent)
+			{
+				var elm = v as Element;
+				if (elm != null && (elm.ClipToBounds || v == _proxyHost))
+				{
+					var es = elm.ActualSize;
+					var toLocal = Uno.Matrix.Mul(elm.WorldTransform, hostInv);
+					var c0 = Vector.Transform(float4(0.0f, 0.0f, 0.0f, 1.0f), toLocal).XY;
+					var c1 = Vector.Transform(float4(es.X, 0.0f, 0.0f, 1.0f), toLocal).XY;
+					var c2 = Vector.Transform(float4(0.0f, es.Y, 0.0f, 1.0f), toLocal).XY;
+					var c3 = Vector.Transform(float4(es.X, es.Y, 0.0f, 1.0f), toLocal).XY;
+					float aMinX = Math.Min(Math.Min(c0.X, c1.X), Math.Min(c2.X, c3.X));
+					float aMinY = Math.Min(Math.Min(c0.Y, c1.Y), Math.Min(c2.Y, c3.Y));
+					float aMaxX = Math.Max(Math.Max(c0.X, c1.X), Math.Max(c2.X, c3.X));
+					float aMaxY = Math.Max(Math.Max(c0.Y, c1.Y), Math.Max(c2.Y, c3.Y));
+
+					if (aMinX > left) { left = aMinX; clipped = true; }
+					if (aMinY > top) { top = aMinY; clipped = true; }
+					if (aMaxX < right) { right = aMaxX; clipped = true; }
+					if (aMaxY < bottom) { bottom = aMaxY; clipped = true; }
+				}
+
+				if (v == _proxyHost)
+					break;
+			}
+
+			if (clipped)
+			{
+				int l = (int)Math.Floor(Math.Max(0.0f, left) * density + 0.5f);
+				int t = (int)Math.Floor(Math.Max(0.0f, top) * density + 0.5f);
+				int r = (int)Math.Floor(Math.Min(size.X, Math.Max(left, right)) * density + 0.5f);
+				int b = (int)Math.Floor(Math.Min(size.Y, Math.Max(top, bottom)) * density + 0.5f);
+				_viewHandle.SetClipBounds(l, t, r, b);
+			}
+			else
+			{
+				_viewHandle.ClearClipBounds();
+			}
 		}
 
 		float4x4 CalcTransform()
