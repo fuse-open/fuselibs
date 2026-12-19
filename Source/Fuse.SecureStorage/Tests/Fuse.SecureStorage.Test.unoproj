@@ -1,0 +1,15 @@
+{
+  "outputType": "test",
+  "references": [
+    "Fuse",
+    "Fuse.SecureStorage",
+    "FuseJS",
+    "Uno.Testing"
+  ],
+  "projects": [
+    "../../Fuse.Common/Tests/FuseTest/FuseTest.unoproj"
+  ],
+  "includes": [
+    "*"
+  ]
+}

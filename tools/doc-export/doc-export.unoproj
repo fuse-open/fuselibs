@@ -19,6 +19,7 @@
     "Fuse.Maps",
     "Fuse.Models",
     "Fuse.PushNotifications",
+    "Fuse.SecureStorage",
     "Fuse.Sensor",
     "Fuse.Share",
     "Fuse.Shortcut",

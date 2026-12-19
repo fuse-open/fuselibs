@@ -48,6 +48,7 @@
 - Allow Safari's Web Inspector to debug the JavaScript context on iOS (#1525)
 
 ### Other changes
+- Add Fuse.SecureStorage to store secrets in the iOS Keychain and the Android Keystore
 - Add Fuse.PlatformView to host SwiftUI and Jetpack Compose views (#1540)
 - Add C++ backend leak tests (#1539)
 - Bump lodash from 4.17.21 to 4.17.23 (#1514), then to 4.18.1 (#1515)

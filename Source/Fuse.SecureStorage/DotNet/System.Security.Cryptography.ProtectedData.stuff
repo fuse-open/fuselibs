@@ -1,0 +1,3 @@
+if DOTNET && HOST_WINDOWS {
+    System.Security.Cryptography.ProtectedData: "https://www.nuget.org/api/v2/package/System.Security.Cryptography.ProtectedData/10.0.0"
+}
