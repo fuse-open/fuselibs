@@ -116,6 +116,7 @@ namespace Fuse.Navigation.Test
 				Assert.AreEqual(0, p.AP2.QA.PerformedCount);
 				Assert.AreEqual(0, p.AP2.QD.PerformedCount);
 
+				root.StepFrameJS();
 				//does an animated transition
 				root.StepFrameJS();
 				p.Step1.Perform();
@@ -159,6 +160,7 @@ namespace Fuse.Navigation.Test
 				Assert.AreEqual(0, p.AP2.QA.PerformedCount);
 				Assert.AreEqual(0, p.AP2.QD.PerformedCount);
 
+				root.StepFrameJS();
 				//does an animated transition
 				root.StepFrameJS();
 				p.Step1.Perform();
