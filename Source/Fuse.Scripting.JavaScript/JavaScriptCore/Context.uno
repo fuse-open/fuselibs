@@ -197,7 +197,7 @@ namespace Fuse.Scripting.JavaScriptCore
 				case JSType.Undefined: return null;
 				case JSType.Null: return null;
 				case JSType.Boolean: return value.ToBoolean(_context);
-				case JSType.Number: return value.ToNumber(_context, _onError);
+				case JSType.Number: return WrapNumber(value.ToNumber(_context, _onError));
 				case JSType.String: return value.ToString(_context, _onError);
 				case JSType.Object:
 				{
@@ -213,6 +213,13 @@ namespace Fuse.Scripting.JavaScriptCore
 				case JSType.FlipTheTable: throw new Exception("Internal error in JavaScriptCore wrapper");
 				default: throw new Exception("Unhandled JSType in JavaScriptCore wrapper");
 			}
+		}
+
+		static object WrapNumber(double number)
+		{
+			if (number >= -2147483648.0 && number <= 2147483647.0 && Math.Floor(number) == number && !(number == 0 && 1.0 / number < 0))
+				return (int)number;
+			return number;
 		}
 
 		internal object[] Wrap(JSValueRef[] values)
@@ -238,7 +245,12 @@ namespace Fuse.Scripting.JavaScriptCore
 			if (obj is Object) return ((Object)obj)._value.GetJSValueRef();
 			if (obj is Array) return ((Array)obj)._value.GetJSValueRef();
 			if (obj is Function) return ((Function)obj)._value.GetJSValueRef();
-			if (obj is External) return JSObjectRef.Make(_context, _unoFinalizerClass, obj).GetJSValueRef();
+			if (obj is External)
+			{
+				var external = JSObjectRef.Make(_context, _unoFinalizerClass, obj);
+				external.SetPrototype(_context, JSValueRef.MakeNull(_context));
+				return external.GetJSValueRef();
+			}
 			if (obj is Callback)
 			{
 				var result = JSObjectRef.Make(
