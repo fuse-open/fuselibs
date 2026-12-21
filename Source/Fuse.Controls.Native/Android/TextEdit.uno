@@ -357,7 +357,9 @@ namespace Fuse.Controls.Native.Android
 		[Foreign(Language.Java)]
 		static Java.Object Create()
 		@{
-			return new android.widget.EditText(com.fuse.Activity.getRootActivity());
+			android.widget.EditText editText = new android.widget.EditText(com.fuse.Activity.getRootActivity());
+			editText.setLayoutParams(new android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+			return editText;
 		@}
 
 		[Foreign(Language.Java)]
