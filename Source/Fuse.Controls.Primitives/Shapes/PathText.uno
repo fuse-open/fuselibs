@@ -90,7 +90,7 @@ namespace Fuse.Controls
 		static Selector _startOffsetName = "StartOffset";
 		float _startOffset;
 
-		/** How far along the path the text is moved, in points, from where `Anchor` puts it. The default is `0`. */
+		/** How far along the path the text is moved, in points, from where `TextAnchor` puts it. The default is `0`. */
 		public float StartOffset
 		{
 			get { return _startOffset; }
@@ -123,11 +123,11 @@ namespace Fuse.Controls
 			}
 		}
 
-		static Selector _anchorName = "Anchor";
+		static Selector _textAnchorName = "TextAnchor";
 		PathTextAnchor _anchor = PathTextAnchor.Start;
 
 		/** Where on the path the text is placed. The default is `Start`. */
-		public PathTextAnchor Anchor
+		public PathTextAnchor TextAnchor
 		{
 			get { return _anchor; }
 			set
@@ -136,7 +136,7 @@ namespace Fuse.Controls
 				{
 					_anchor = value;
 					InvalidateSurfacePath();
-					OnPropertyChanged(_anchorName);
+					OnPropertyChanged(_textAnchorName);
 				}
 			}
 		}

@@ -85,7 +85,7 @@ namespace Fuse.Controls.Primitives.Test
 			t.Data = data;
 			t.Value = value;
 			t.FontSize = 20;
-			t.Anchor = anchor;
+			t.TextAnchor = anchor;
 			t.FitMode = FitMode.GeometryMaximum;
 			t.Width = 300;
 			t.Height = 40;

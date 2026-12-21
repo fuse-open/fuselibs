@@ -243,7 +243,7 @@ namespace Fuse.Drawing
 		/** The number of pixels on each side of the tile that `BakePremultipliedBytes` gives. */
 		public int TilePixels(float pixelsPerPoint)
 		{
-			return Math.Clamp((int)Math.Round(Period * pixelsPerPoint), 1, 512);
+			return Math.Clamp((int)Math.Floor(Period * pixelsPerPoint + 0.5f), 1, 512);
 		}
 
 		/** One period of the pattern as RGBA bytes with premultiplied alpha, `TilePixels` on each side. */
