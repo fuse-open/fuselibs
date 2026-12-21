@@ -20,6 +20,7 @@ namespace Fuse.Navigation.Test
 			var p = new UX.RouteParamValidation();
 			using (var root = TestRootPanel.CreateWithChild(p, int2(100)))
 			{
+				root.StepFrameJS();
 				p.GotoTest1.Perform();
 				root.StepFrameJS();
 				root.StepFrameJS();
@@ -35,6 +36,7 @@ namespace Fuse.Navigation.Test
 			var p = new UX.RouteParamValidation();
 			using (var root = TestRootPanel.CreateWithChild(p, int2(100)))
 			{
+				root.StepFrameJS();
 				p.GotoTest2.Perform();
 				root.StepFrameJS();
 				root.StepFrameJS();
@@ -51,6 +53,7 @@ namespace Fuse.Navigation.Test
 			using (var root = TestRootPanel.CreateWithChild(p, int2(100)))
 			using (var dg = new RecordDiagnosticGuard())
 			{
+				root.StepFrameJS();
 				p.GotoTest3.Perform();
 				root.StepFrameJS();
 
@@ -71,6 +74,7 @@ namespace Fuse.Navigation.Test
 			using (var root = TestRootPanel.CreateWithChild(p, int2(100)))
 			using (var dg = new RecordDiagnosticGuard())
 			{
+				root.StepFrameJS();
 				p.GotoTest4.Perform();
 				root.StepFrameJS();
 
@@ -91,6 +95,7 @@ namespace Fuse.Navigation.Test
 			using (var root = TestRootPanel.CreateWithChild(p, int2(100)))
 			using (var dg = new RecordDiagnosticGuard())
 			{
+				root.StepFrameJS();
 				p.GotoTest6.Perform();
 				root.StepFrameJS();
 
@@ -111,6 +116,7 @@ namespace Fuse.Navigation.Test
 			using (var root = TestRootPanel.CreateWithChild(p, int2(100)))
 			using (var dg = new RecordDiagnosticGuard())
 			{
+				root.StepFrameJS();
 				p.GotoTest5.Perform();
 				root.StepFrameJS();
 

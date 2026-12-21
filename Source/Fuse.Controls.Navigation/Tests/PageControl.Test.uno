@@ -39,7 +39,7 @@ namespace Fuse.Controls.Test
 				Assert.AreEqual( "Page3", p.R.Value );
 
 				p.Seek1.Perform();
-				root.StepFrameJS();
+				root.MultiStepFrameJS(2);
 				Assert.AreEqual( 1, p.PC.ActiveIndex );
 				Assert.AreEqual( p.B, p.PC.Active );
 				Assert.AreEqual( "1", p.Q.Value );

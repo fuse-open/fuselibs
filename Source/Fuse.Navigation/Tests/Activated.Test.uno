@@ -32,6 +32,7 @@ namespace Fuse.Navigation.Test
 				Assert.AreEqual(0,p.CP2.A.PerformedCount);
 				Assert.AreEqual(0,p.CP2.D.PerformedCount);
 
+				root.StepFrameJS();
 				p.Step1.Perform();
 				root.StepFrameJS();
 				Assert.AreEqual(1,p.AP1.A.PerformedCount);
@@ -83,17 +84,17 @@ namespace Fuse.Navigation.Test
 				Assert.AreEqual( "", p.Deact.Value );
 
 				p.router.Goto( new Route("P1"));
-				root.StepFrameJS();
+				root.MultiStepFrameJS(2);
 				Assert.AreEqual( "1", p.Act.Value );
 				Assert.AreEqual( "", p.Deact.Value );
 
 				p.router.Push( new Route("P2"));
-				root.StepFrameJS();
+				root.MultiStepFrameJS(2);
 				Assert.AreEqual( "12", p.Act.Value );
 				Assert.AreEqual( "1", p.Deact.Value );
 
 				p.router.GoBack();;
-				root.StepFrameJS();
+				root.MultiStepFrameJS(2);
 				Assert.AreEqual( "121", p.Act.Value );
 				Assert.AreEqual( "12", p.Deact.Value );
 			}
@@ -116,6 +117,7 @@ namespace Fuse.Navigation.Test
 				Assert.AreEqual(0, p.AP2.QD.PerformedCount);
 
 				//does an animated transition
+				root.StepFrameJS();
 				p.Step1.Perform();
 				root.StepFrameJS();
 				Assert.AreEqual(1, p.AP1.QD.PerformedCount);
@@ -158,6 +160,7 @@ namespace Fuse.Navigation.Test
 				Assert.AreEqual(0, p.AP2.QD.PerformedCount);
 
 				//does an animated transition
+				root.StepFrameJS();
 				p.Step1.Perform();
 				root.StepFrameJS();
 				Assert.AreEqual(1, p.AP1.QD.PerformedCount);
@@ -248,7 +251,7 @@ namespace Fuse.Navigation.Test
 				Assert.AreEqual( "", p.Deact.Value);
 
 				p.Nav.Active = p.P2;
-				root.StepFrameJS();
+				root.MultiStepFrameJS(2);
 				Assert.AreEqual( "12", p.Act.Value );
 				Assert.AreEqual( "1", p.Deact.Value);
 
