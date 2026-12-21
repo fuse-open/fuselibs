@@ -21,13 +21,30 @@ namespace Fuse.Controls.Native.iOS
 
 		public override void Dispose()
 		{
+			_disposed = true;
 			SetDrawCallback(NativeHandle, null);
 			base.Dispose();
 			_nativeSurface = null;
 		}
 
+		bool _simpleFillPending;
+		bool _disposed;
+
 		public override void Invalidate()
 		{
+			if (!_simpleFillPending && !_disposed)
+			{
+				_simpleFillPending = true;
+				UpdateManager.AddDeferredAction(ApplySimpleFill, UpdateStage.Draw);
+			}
+			base.Invalidate();
+		}
+
+		void ApplySimpleFill()
+		{
+			_simpleFillPending = false;
+			if (_disposed)
+				return;
 			var simple = _surfaceDrawable as ISimpleFillDrawable;
 			float4 color = float4(0);
 			float radius = 0;
@@ -35,7 +52,6 @@ namespace Fuse.Controls.Native.iOS
 				SetSimpleFill(NativeHandle, true, color.X, color.Y, color.Z, color.W, radius);
 			else
 				SetSimpleFill(NativeHandle, false, 0, 0, 0, 0, 0);
-			base.Invalidate();
 		}
 
 		[Foreign(Language.ObjC)]
