@@ -183,6 +183,8 @@ namespace Fuse.Controls
 			if (!IsRootingCompleted)
 				return;
 			_updateTransform = false;
+			if (_proxyHost == null)
+				return;
 			var transform = CalcTransform();
 			var size = ActualSize;
 			var density = Viewport.PixelsPerPoint;
