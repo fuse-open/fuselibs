@@ -33,14 +33,12 @@ namespace Fuse.Reactive.FuseJS
 			else
 				throw new Exception("Could not load setTimout function to context.");
 
-			if defined(ios)
+			var nativePromise = context.Evaluate("fuse-builtins", "typeof Promise === 'function'");
+			if (!(nativePromise is bool) || !(bool)nativePromise)
 			{
-				// fix for ios 10 broken promise implementation, ensure we always use our polyfill instead
-				// This resets the default Promise implementation in JavascriptCore
-				context.Evaluate("fuse-builtins", "Promise = undefined;");
+				context.Evaluate("fuse-builtins: es6-promise", import("../3rdparty/es6-promise.min.js").ReadAllText());
+				context.Evaluate("fuse-builtins: es6-promise", "ES6Promise.polyfill();");
 			}
-			context.Evaluate("fuse-builtins: es6-promise", import("../3rdparty/es6-promise.min.js").ReadAllText());
-			context.Evaluate("fuse-builtins: es6-promise", "ES6Promise.polyfill();");
 
 			// regenerator-runtime (async/await)
 			context.Evaluate("fuse-builtins: regenerator-runtime", import("../regenerator/runtime.min.js").ReadAllText());
