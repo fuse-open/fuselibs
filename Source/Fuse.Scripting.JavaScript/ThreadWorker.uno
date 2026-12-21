@@ -53,18 +53,48 @@ namespace Fuse.Scripting.JavaScript
 			_terminate.Dispose();
 		}
 
+		JSContext _context;
+
 		void Run()
 		{
 			try
 			{
-				using (var context = JSContext.Create())
-					RunInner(context);
+				CreateContext();
+				try
+				{
+					RunInner(_context);
+				}
+				finally
+				{
+					_context.Dispose();
+					_context = null;
+				}
 			}
 			catch(Exception e)
 			{
 				Fuse.Diagnostics.UnknownException( "ThreadWorked failed", e, this );
 				DispatchException(e);
 			}
+		}
+
+		void CreateContext()
+		{
+			if defined(CPLUSPLUS) extern "uAutoReleasePool ____pool";
+
+			if defined(iOS)
+			{
+				var objcPool = ObjCAutoreleasePool.Push();
+				try
+				{
+					_context = JSContext.Create();
+				}
+				finally
+				{
+					ObjCAutoreleasePool.Pop(objcPool);
+				}
+			}
+			else
+				_context = JSContext.Create();
 		}
 
 		bool RunOnce(JSContext context)
