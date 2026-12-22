@@ -42,6 +42,16 @@
 ### Fuse.Gestures
 - Remove the pointer-moved handler when a gesture is removed (#1532)
 
+### Fuse.LocalNotifications
+- Use `UNUserNotificationCenter` on iOS instead of the deprecated `UILocalNotification` API, and deliver taps that launch the app
+- Add `cancelScheduled()`, and pass `fromNotificationBar` as the second argument of `receivedMessage`
+- `clearAllNotifications()` now only dismisses delivered notifications on iOS, like on Android. Use `cancelScheduled()` to cancel pending ones
+- Send valid JSON to `receivedMessage`, including the body of tapped notifications on Android
+- Stop new notifications from replacing pending or shown ones after the app was restarted on Android
+- Fire scheduled notifications in Doze and keep them across reboots and app updates on Android
+- Ask for the notification permission on Android 13 and later the first time a notification is scheduled
+- Make the Android alarm receiver private, so other apps can't post notifications through it
+
 ### Fuse.Nodes
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
 

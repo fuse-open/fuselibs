@@ -6,7 +6,6 @@ using Uno.Compiler.ExportTargetInterop;
 using Fuse;
 using Fuse.Scripting;
 using Fuse.Reactive;
-using Uno.UX;
 
 namespace Fuse.LocalNotifications
 {
@@ -42,17 +41,20 @@ namespace Fuse.LocalNotifications
 			AddMember(new NativeFunction("later", Later));
 			AddMember(new NativeFunction("clearBadgeNumber", ClearBadgeNumber));
 			AddMember(new NativeFunction("clearAllNotifications", ClearAllNotifications));
+			AddMember(new NativeFunction("cancelScheduled", CancelScheduled));
 			AddMember(onReceivedMessage);
 
-			Fuse.LocalNotifications.Notify.Received += OnReceived;
+			Fuse.LocalNotifications.Notify.ReceivedWithSource += OnReceived;
 		}
 
 		/**
 			@scriptevent receivedMessage
+			@param message A JSON string with the `title`, `body` and `payload` of the notification.
+			@param fromNotificationBar `true` if the user tapped the notification, `false` if it fired while the app was in the foreground.
 		*/
-		void OnReceived(object sender, string message)
+		void OnReceived(object sender, KeyValuePair<string,bool> message)
 		{
-			Emit("receivedMessage", message);
+			Emit("receivedMessage", message.Key, message.Value);
 		}
 
 		/** Displays a notification to the user after the time specified by `secondsFromNow` has passed.
@@ -68,19 +70,15 @@ namespace Fuse.LocalNotifications
 		*/
 		public object Later(Context context, object[] args)
 		{
-			if(args.Length > 0)
+			if (args.Length > 0)
 			{
-				var secondsFromNow = GetInt(args[0], "secondsFromNow");
-				var badgeNumber = (args.Length > 5) ? GetInt(args[5], "badgeNumber") : 0;
-				var hasSoundArg = (args.Length > 4);
-
 				Fuse.LocalNotifications.Notify.Later(
-					secondsFromNow,   // secondsFromNow
-					(string)args[1],  // title
-					(string)args[2],  // body
-					(args[3]!=null ? (string)args[3] : ""), // payload
-					(hasSoundArg ? (bool)args[4] : true),   // sound
-					badgeNumber);     // badgeNumber
+					GetInt(args, 0, "secondsFromNow"),
+					GetString(args, 1),
+					GetString(args, 2),
+					GetString(args, 3),
+					GetBool(args, 4, true),
+					GetInt(args, 5, "badgeNumber"));
 			}
 			return null;
 		}
@@ -97,31 +95,45 @@ namespace Fuse.LocalNotifications
 		*/
 		public object Now(Context context, object[] args)
 		{
-			if(args.Length > 0)
+			if (args.Length > 0)
 			{
-				var badgeNumber = (args.Length > 4) ? GetInt(args[4], "badgeNumber") : 0;
-				var hasSoundArg = args.Length > 3;
 				Fuse.LocalNotifications.Notify.Now(
-					(string)args[0],  // title
-					(string)args[1],  // body
-					(args[2]==null ? "" : (string)args[2]), // payload
-					(hasSoundArg ? (bool)args[3] : true),   // sound
-					badgeNumber);     // badgeNumber
+					GetString(args, 0),
+					GetString(args, 1),
+					GetString(args, 2),
+					GetBool(args, 3, true),
+					GetInt(args, 4, "badgeNumber"));
 			}
 			return null;
 		}
 
-		static int GetInt(object arg, string argName)
+		static string GetString(object[] args, int index)
 		{
-			if (arg == null)
+			if (index >= args.Length || args[index] == null)
+				return "";
+			var s = args[index] as string;
+			return s ?? args[index].ToString();
+		}
+
+		static bool GetBool(object[] args, int index, bool defaultValue)
+		{
+			if (index >= args.Length || args[index] == null)
+				return defaultValue;
+			if (args[index] is bool)
+				return (bool)args[index];
+			throw new Exception("Invalid value for argument " + index + " passed from JS to LocalNotifications");
+		}
+
+		static int GetInt(object[] args, int index, string argName)
+		{
+			if (index >= args.Length || args[index] == null)
 				return 0;
+			var arg = args[index];
 			if (arg is int)
 				return (int)arg;
-			else if (arg is double)
+			if (arg is double)
 				return (int)((double)arg);
-			else
-				throw new Exception("Invalid value for argument '" + argName + "' passed from JS to LocalNotifications");
-			return 0;
+			throw new Exception("Invalid value for argument '" + argName + "' passed from JS to LocalNotifications");
 		}
 
 		/**
@@ -139,10 +151,22 @@ namespace Fuse.LocalNotifications
 			@scriptmethod clearAllNotifications
 
 			Dismisses all currently active notifications created by our app.
+			Scheduled notifications are not affected; use `cancelScheduled` for those.
 		*/
 		public object ClearAllNotifications(Context context, object[] args)
 		{
 			Fuse.LocalNotifications.Notify.ClearAllNotifications();
+			return null;
+		}
+
+		/**
+			@scriptmethod cancelScheduled
+
+			Cancels all notifications scheduled with `later` that have not fired yet.
+		*/
+		public object CancelScheduled(Context context, object[] args)
+		{
+			Fuse.LocalNotifications.Notify.CancelScheduled();
 			return null;
 		}
 	}

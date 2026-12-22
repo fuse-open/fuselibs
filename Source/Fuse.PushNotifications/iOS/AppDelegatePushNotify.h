@@ -14,8 +14,4 @@
 - (void)application:(UIApplication *)application dispatchPushNotification:(NSDictionary *)userInfo fromBar:(BOOL)fromBar;
 @end
 
-@interface uPushNotificationCenterDelegate : NSObject <UNUserNotificationCenterDelegate>
-+ (void)install;
-@end
-
 #endif

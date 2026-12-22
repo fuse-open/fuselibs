@@ -1,43 +1,36 @@
 #include <uno.h>
 #include "AppDelegateLocalNotify.h"
-@{Fuse.Platform.Lifecycle:includeDirective}
 @{Fuse.LocalNotifications.iOSImpl:includeDirective}
 
 @implementation uContext (LocalNotify)
 
-- (void)initializeLocalNotifications:(UIApplication *)application  {
-	[application registerUserNotificationSettings:
-	 [UIUserNotificationSettings settingsForTypes:
-	  UIUserNotificationTypeAlert|
-	  UIUserNotificationTypeBadge|
-	  UIUserNotificationTypeSound
-	  categories:nil]];
-	@{Fuse.LocalNotifications.iOSImpl.SendPendingFromLaunchOptions():call()};
+- (void)initializeLocalNotifications:(UIApplication *)application {
+	UNAuthorizationOptions options = UNAuthorizationOptionAlert | UNAuthorizationOptionSound | UNAuthorizationOptionBadge;
+	[[UNUserNotificationCenter currentNotificationCenter] requestAuthorizationWithOptions:options completionHandler:^(BOOL granted, NSError* _Nullable error) {}];
 }
 
-- (void)application:(UIApplication *)application didReceiveLocalNotification:(UILocalNotification *)notification
-{
+- (void)dispatchLocalNotification:(UNNotificationContent *)content fromBar:(BOOL)fromBar {
 	uAutoReleasePool pool;
-	NSError* err = NULL;
-	NSMutableDictionary* userInfo;
-
-	if (notification.userInfo)
-		userInfo = [notification.userInfo mutableCopy];
-	else
-		userInfo = [NSMutableDictionary dictionary];
-
-	if (notification.alertAction)
-		[userInfo setObject:notification.alertAction forKey:@"title"];
-	if (notification.alertBody)
-		[userInfo setObject:notification.alertBody forKey:@"body"];
-
-	NSData* jsonData = [NSJSONSerialization dataWithJSONObject:userInfo options:0 error:&err];
-	if (jsonData)
-	{
-		NSString* nsJsonPayload = [[NSString alloc] initWithData:jsonData encoding:NSUTF8StringEncoding];
-		@{Uno.String} jsonPayload = uPlatform::iOS::ToUno(nsJsonPayload);
-		@{Fuse.LocalNotifications.iOSImpl.OnReceivedLocalNotification(string):call(jsonPayload)};
+	NSMutableDictionary* message = [NSMutableDictionary dictionary];
+	for (id key in content.userInfo) {
+		id value = content.userInfo[key];
+		if ([key isKindOfClass:[NSString class]] && [NSJSONSerialization isValidJSONObject:@[value]])
+			message[key] = value;
 	}
+	if (message[@"title"] == nil)
+		message[@"title"] = content.title ?: @"";
+	if (message[@"body"] == nil)
+		message[@"body"] = content.body ?: @"";
+	if (message[@"payload"] == nil)
+		message[@"payload"] = @"";
+
+	NSData* data = [NSJSONSerialization dataWithJSONObject:message options:0 error:nil];
+	if (data == nil)
+		return;
+	NSString* json = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+	if (json == nil)
+		return;
+	@{Fuse.LocalNotifications.iOSImpl.OnReceivedLocalNotification(string,bool):call(uPlatform::iOS::ToUno(json), fromBar)};
 }
 
 @end

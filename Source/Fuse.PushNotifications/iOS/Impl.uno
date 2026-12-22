@@ -11,8 +11,8 @@ namespace Fuse.PushNotifications
 	[Require("entity", "Fuse.PushNotifications.iOSImpl.OnReceivedNotification(string,bool)")]
 	[Require("uContext.sourceFile.didFinishLaunching", "[self application:[notification object] initializePushNotifications:[notification userInfo]];")]
 	[Require("uContext.sourceFile.declaration", "#include <iOS/AppDelegatePushNotify.h>")]
-	[Require("appDelegate.sourceFile.declaration", "#include <iOS/AppDelegatePushNotify.h>")]
-	[Require("appDelegate.sourceFile.didFinishLaunchingWithOptions", "[uPushNotificationCenterDelegate install];")]
+	[Require("appDelegate.sourceFile.declaration", "#include <UserNotificationCenter.h>")]
+	[Require("appDelegate.sourceFile.didFinishLaunchingWithOptions", "[uUserNotificationCenterDelegate install];")]
 	[Require("xcode.framework", "UserNotifications.framework")]
 	[Require("source.include", "UserNotifications/UserNotifications.h")]
 	extern(iOS)

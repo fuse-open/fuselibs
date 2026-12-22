@@ -1,10 +1,14 @@
 <extensions backend="cplusplus" condition="ANDROID">
+    <processFile name="LocalNotificationHandler.java" targetName="@(java.sourceDirectory)/com/fuse/LocalNotifications/LocalNotificationHandler.java" />
     <processFile name="LocalNotificationReceiver.java" targetName="@(java.sourceDirectory)/com/fuse/LocalNotifications/LocalNotificationReceiver.java" />
+    <processFile name="LocalNotificationBootReceiver.java" targetName="@(java.sourceDirectory)/com/fuse/LocalNotifications/LocalNotificationBootReceiver.java" />
+    <require androidManifest.permission="android.permission.RECEIVE_BOOT_COMPLETED" />
     <require androidManifest.applicationElement><![CDATA[
-        <receiver android:name="com.fuse.LocalNotifications.LocalNotificationReceiver" android:exported="true">
+        <receiver android:name="com.fuse.LocalNotifications.LocalNotificationReceiver" android:exported="false" />
+        <receiver android:name="com.fuse.LocalNotifications.LocalNotificationBootReceiver" android:exported="true">
             <intent-filter>
-                <action android:name="android.media.action.DISPLAY_NOTIFICATION" />
-                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
     ]]></require>

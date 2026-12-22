@@ -23,7 +23,7 @@ This is a full Fuse app that uses Local Notifications:
         <JavaScript>
             var LocalNotify = require("FuseJS/LocalNotifications");
 
-            LocalNotify.on("receivedMessage", function(payload) {
+            LocalNotify.on("receivedMessage", function(payload, fromNotificationBar) {
                 console.log("Received Local Notification: " + payload);
                 LocalNotify.clearAllNotifications();
             });
@@ -84,26 +84,41 @@ One last thing to note about both `now` and `later`, is that they will not deliv
 
 Finally, we set up the function that will be called whenever we get a notification, by using the @EventEmitter `on` method to register it.
 ```js
-    LocalNotify.on("receivedMessage", function(payload) {
+    LocalNotify.on("receivedMessage", function(payload, fromNotificationBar) {
         console.log("Received Local Notification: " + payload);
         LocalNotify.clearAllNotifications();
         LocalNotify.clearBadgeNumber();
     });
 ```
-This function is called whenever a notification is delivered while the app is open, or when the app is started from a notification the user has selected.
+This function is called whenever a notification is delivered while the app is open, or when the app is started from a notification the user has selected. `fromNotificationBar` is `true` when the user tapped the notification and `false` when it was delivered while the app was open.
 
 The `payload` will be a string in JSON format containing the following keys:
 - `'title'`: the notification's title as a `string`
 - `'body'`: the body text of the notification as a `string`
 - `'payload'`: the `string` of data that was sent with the notification.
 
-`clearAllNotifications()` clears all notifications made by the app that have already been delivered. This can be used to remove similar notifications if one is clicked.
+`clearAllNotifications()` clears all notifications made by the app that have already been delivered. This can be used to remove similar notifications if one is clicked. It does not affect notifications that are scheduled but have not fired yet; call `cancelScheduled()` to cancel those.
 
 Last, but not least, `clearBadgeNumber()` clears the little number next to the app icon on the home screen, showing the amount of notifications the app has.
 
 
-## Lifecyle Behavior
+## Lifecycle Behavior
 
-How your notification is treated by the OS depends on the state of the app. If the app is `Interactive`, the notification does not appear, and is instead delivered straight to your running app. If it is not interactive, the OS will create a notification based on the parameters you gave to the `later` or `not` functions. `Interactive` not only means that your app is in the `Foreground`, but that it also is not being obscured by other windows. One example of being in the `Foreground` and not `Interactive`, is when you swipe the status-bar to open the 'Notification Center/Drawer'.
+How your notification is treated by the OS depends on the state of the app. If the app is `Interactive`, the notification does not appear, and is instead delivered straight to your running app. If it is not interactive, the OS will create a notification based on the parameters you gave to the `later` or `now` functions. `Interactive` not only means that your app is in the `Foreground`, but that it also is not being obscured by other windows. One example of being in the `Foreground` and not `Interactive`, is when you swipe the status-bar to open the 'Notification Center/Drawer'.
 
 You can try this with the example app above. Hit the `Send notification in 4 seconds` button, and open the 'Notification Center/Drawer'
+
+
+## Platform notes
+
+### iOS
+
+The app asks the user for permission to show notifications when it starts. Without permission, notifications are still delivered to `receivedMessage` while the app is open, but nothing is shown when it is in the background.
+
+### Android
+
+On Android 13 and later the app asks for the notification permission the first time a notification is scheduled.
+
+Scheduled notifications are kept across reboots and app updates. They are inexact by default, so Android may deliver them up to a few minutes late to save battery. If your app needs exact timing, and qualifies for it under Google Play policy, add the `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM` permission to your app, for example with `<require androidManifest.permission="android.permission.USE_EXACT_ALARM" />` in a `.uxl` file. Exact alarms are used automatically when they are allowed.
+
+Notifications use the channel set by `android.notification.defaultChannelId`, `defaultChannelName` and `defaultChannelDescription` in your project file, and the icon set by `android.notificationIcon`.
