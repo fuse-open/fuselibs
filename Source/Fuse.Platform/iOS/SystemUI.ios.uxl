@@ -3,6 +3,8 @@
 	<processFile sourceFile="AppDelegateStatusBar.mm" />
 	<processFile headerFile="NotificationCenterContext.h" />
 	<processFile sourceFile="NotificationCenterContext.mm" />
+	<processFile headerFile="UserNotificationCenter.h" />
+	<processFile sourceFile="UserNotificationCenter.mm" />
 
 	<require entity="Uno.Platform.TimerEventArgs" />
 	<require entity="Fuse.Platform.SystemUIResizeReason" />

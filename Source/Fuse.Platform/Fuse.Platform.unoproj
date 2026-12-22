@@ -28,6 +28,8 @@
     "iOS/SystemUI.ios.uxl:extensions",
     "iOS/NotificationCenterContext.h:file",
     "iOS/NotificationCenterContext.mm:file",
+    "iOS/UserNotificationCenter.h:file",
+    "iOS/UserNotificationCenter.mm:file",
     "iOS/AppDelegateStatusBar.h:file",
     "iOS/AppDelegateStatusBar.mm:file"
   ]

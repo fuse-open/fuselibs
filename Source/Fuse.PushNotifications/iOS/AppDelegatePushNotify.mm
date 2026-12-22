@@ -1,5 +1,4 @@
 #include <uno.h>
-#include <objc/message.h>
 #include "AppDelegatePushNotify.h"
 @{Fuse.PushNotifications.iOSImpl:includeDirective}
 
@@ -56,57 +55,6 @@ static CFAbsoluteTime uLastDispatchedPushTime = 0;
 	if (json == nil)
 		return;
 	@{Fuse.PushNotifications.iOSImpl.OnReceivedNotification(string, bool):call(uPlatform::iOS::ToUno(json), fromBar)};
-}
-
-@end
-
-@implementation uPushNotificationCenterDelegate
-
-+ (void)install {
-	static uPushNotificationCenterDelegate* shared = nil;
-	if (shared == nil)
-		shared = [[uPushNotificationCenterDelegate alloc] init];
-	[UNUserNotificationCenter currentNotificationCenter].delegate = shared;
-}
-
-static BOOL uIsPush(UNNotification* notification) {
-	return [notification.request.trigger isKindOfClass:[UNPushNotificationTrigger class]];
-}
-
-static void uForwardLocal(UNNotification* notification) {
-	id context = [uContext sharedContext];
-	SEL selector = @selector(application:didReceiveLocalNotification:);
-	if (![context respondsToSelector:selector])
-		return;
-	UNNotificationContent* content = notification.request.content;
-#pragma clang diagnostic push
-#pragma clang diagnostic ignored "-Wdeprecated-declarations"
-	UILocalNotification* local = [[UILocalNotification alloc] init];
-	local.alertBody = content.body;
-	if (content.title.length > 0)
-		local.alertAction = content.title;
-	local.userInfo = content.userInfo;
-	((void (*)(id, SEL, UIApplication*, UILocalNotification*))objc_msgSend)(context, selector, [UIApplication sharedApplication], local);
-#pragma clang diagnostic pop
-}
-
-- (void)userNotificationCenter:(UNUserNotificationCenter *)center willPresentNotification:(UNNotification *)notification withCompletionHandler:(void (^)(UNNotificationPresentationOptions))completionHandler {
-	if (uIsPush(notification))
-		[[uContext sharedContext] application:[UIApplication sharedApplication] dispatchPushNotification:notification.request.content.userInfo fromBar:NO];
-	else
-		uForwardLocal(notification);
-	completionHandler(UNNotificationPresentationOptionNone);
-}
-
-- (void)userNotificationCenter:(UNUserNotificationCenter *)center didReceiveNotificationResponse:(UNNotificationResponse *)response withCompletionHandler:(void (^)(void))completionHandler {
-	if ([response.actionIdentifier isEqualToString:UNNotificationDefaultActionIdentifier]) {
-		UNNotification* notification = response.notification;
-		if (uIsPush(notification))
-			[[uContext sharedContext] application:[UIApplication sharedApplication] dispatchPushNotification:notification.request.content.userInfo fromBar:YES];
-		else
-			uForwardLocal(notification);
-	}
-	completionHandler();
 }
 
 @end

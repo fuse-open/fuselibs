@@ -1,203 +1,131 @@
 using Uno;
-using Uno.Graphics;
-using Fuse.Platform;
 using Uno.Collections;
 using Fuse;
-using Fuse.Controls;
-using Fuse.Triggers;
-using Fuse.Resources;
+using Fuse.Android.Permissions;
+using Fuse.Platform;
 using Uno.Compiler.ExportTargetInterop;
-using Uno.Compiler.ExportTargetInterop.Android;
 
 namespace Fuse.LocalNotifications
 {
-    [ForeignInclude(Language.Java,
-                    "android.content.BroadcastReceiver",
-                    "android.content.Context",
-                    "android.content.Intent",
-                    "android.app.Activity",
-                    "android.app.AlarmManager",
-                    "android.app.Notification",
-                    "android.app.NotificationChannel",
-                    "android.app.NotificationManager",
-                    "androidx.core.app.NotificationCompat",
-                    "androidx.core.app.NotificationManagerCompat",
-                    "android.app.PendingIntent",
-                    "android.content.res.Resources",
-                    "android.graphics.BitmapFactory",
-                    "android.graphics.Color",
-                    "android.media.RingtoneManager",
-                    "android.net.Uri",
-                    "android.os.Build",
-                    "android.util.Log")]
-    internal extern(android) static class AndroidImpl
-    {
-        static bool _init = false;
-        static bool _hasFocus = false;
+	[ForeignInclude(Language.Java,
+					"android.content.Intent",
+					"com.fuse.LocalNotifications.LocalNotificationHandler")]
+	internal extern(Android) static class AndroidImpl
+	{
+		static bool _init = false;
+		static bool _permissionRequested = false;
+		static List<KeyValuePair<string,bool>> _cachedMessages = new List<KeyValuePair<string,bool>>();
 
-        internal static void Init()
-        {
-            if (!_init)
-            {
-                JInit();
-                _init = true;
-                Lifecycle.EnteringInteractive += OnEnteringInteractive;
-                Lifecycle.ExitedInteractive += OnExitedInteractive;
-            }
-        }
+		internal static void Init()
+		{
+			if (_init)
+				return;
+			_init = true;
+			Lifecycle.EnteringInteractive += OnEnteringInteractive;
+			Lifecycle.ExitedInteractive += OnExitedInteractive;
+			JInit();
+			if (Lifecycle.State == ApplicationState.Interactive)
+				OnEnteringInteractive(ApplicationState.Interactive);
+		}
 
-        static void OnEnteringInteractive(ApplicationState newState)
-        {
-            NoteInteractivity(true);
-        }
+		[Foreign(Language.Java)]
+		static void JInit()
+		@{
+			LocalNotificationHandler.setListener(new LocalNotificationHandler.Listener() {
+				public void onMessage(String json, boolean fromNotificationBar) {
+					@{OnReceived(string,bool):call(json, fromNotificationBar)};
+				}
+			});
+			com.fuse.Activity.subscribeToIntents(new com.fuse.Activity.IntentListener() {
+				public void onIntent(Intent intent) {
+					LocalNotificationHandler.handleIntent(intent);
+				}
+			}, LocalNotificationHandler.ACTION);
+		@}
 
-        static void OnExitedInteractive(ApplicationState newState)
-        {
-            NoteInteractivity(false);
-        }
+		internal static void Later(string title, string body, bool sound, string payload, int delaySeconds)
+		{
+			UpdateManager.PostAction(RequestPermission);
+			JLater(title, body, sound, payload, delaySeconds);
+		}
 
-        [Foreign(Language.Java), ForeignFixedName]
-        static void NoteInteractivity(bool isItInteractive)
-        @{
-            com.fuse.LocalNotifications.LocalNotificationReceiver.InForeground = isItInteractive;
-        @}
+		[Foreign(Language.Java)]
+		static void JLater(string title, string body, bool sound, string payload, int delaySeconds)
+		@{
+			LocalNotificationHandler.schedule(com.fuse.Activity.getRootActivity(), title, body, payload, sound, delaySeconds);
+		@}
 
-        [Foreign(Language.Java), ForeignFixedName]
-        static void JInit()
-        @{
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                int importance = NotificationManager.IMPORTANCE_DEFAULT;
-                String channelId = "@(project.android.notification.defaultChannelId)";
-                channelId = (channelId != "") ? channelId : "default_channel";
-                String channelName = "@(project.android.notification.defaultChannelName)";
-                channelName = (channelName != "") ? channelName : "App";
-                String channelDescription = "@(project.android.notification.defaultChannelDescription)";
-                channelDescription = (channelDescription != "") ? channelDescription : "";
-                NotificationChannel channel = new NotificationChannel(channelId, channelName, importance);
-                channel.setDescription(channelDescription);
-                NotificationManagerCompat notificationManager = NotificationManagerCompat.from(com.fuse.Activity.getRootActivity());
-                notificationManager.createNotificationChannel(channel);
-            }
+		static void RequestPermission()
+		{
+			if (_permissionRequested || !NeedsPermissionRequest())
+				return;
+			_permissionRequested = true;
+			Permissions.Request(new PlatformPermission[] { Permissions.Android.POST_NOTIFICATIONS }).Then(OnPermissions, OnRejected);
+		}
 
-            com.fuse.Activity.subscribeToIntents(
-                new com.fuse.Activity.IntentListener() {
-                    public void onIntent (Intent newIntent) {
-                        String title = newIntent.getStringExtra("title");
-                        String body = newIntent.getStringExtra("bbody");
-                        String payload = newIntent.getStringExtra(@{ACTION});
-                        String result = "{ 'title': '" + title + "', 'body': '" + body + "', 'payload': '" + payload + "' }";
-                        @{NotificationRecieved(string):call(result)};
-                    }
-                },
-                @{ACTION});
-        @}
+		[Foreign(Language.Java)]
+		static bool NeedsPermissionRequest()
+		@{
+			return android.os.Build.VERSION.SDK_INT >= 33
+				&& androidx.core.content.ContextCompat.checkSelfPermission(com.fuse.Activity.getRootActivity(), "android.permission.POST_NOTIFICATIONS")
+					!= android.content.pm.PackageManager.PERMISSION_GRANTED;
+		@}
 
-        static void NotificationRecieved(string payload)
-        {
-            Fuse.LocalNotifications.Notify.OnReceived(null, payload);
-        }
+		static void OnPermissions(PlatformPermission[] grantedPermissions)
+		{
+			if (grantedPermissions.Length != 1)
+				debug_log "Fuse.LocalNotifications: notification permission was not granted";
+		}
 
-        static string ACTION = "com.fuse.LocalNotifications.strPayload";
+		static void OnRejected(Exception e)
+		{
+			debug_log "Fuse.LocalNotifications: notification permission was not granted: " + e.Message;
+		}
 
-        static int ID = -1;
+		static void OnReceived(string json, bool fromNotificationBar)
+		{
+			var message = new KeyValuePair<string,bool>(json, fromNotificationBar);
+			if (Lifecycle.State != ApplicationState.Interactive)
+			{
+				_cachedMessages.Add(message);
+				return;
+			}
+			Notify.OnReceived(null, message);
+		}
 
-        static int NextID()
-        {
-            return ID += 1;
-        }
+		static void OnEnteringInteractive(ApplicationState newState)
+		{
+			if (_cachedMessages.Count > 0)
+			{
+				var messages = _cachedMessages;
+				_cachedMessages = new List<KeyValuePair<string,bool>>();
+				foreach (var message in messages)
+					Notify.OnReceived(null, message);
+			}
+			SetInteractive(true);
+		}
 
-        [Foreign(Language.Java)]
-        public static void Later(string title, string body, bool sound, string strPayload, int delaySeconds=0)
-        @{
-            android.app.Activity currentActivity = com.fuse.Activity.getRootActivity();
-            android.app.AlarmManager alarmManager =
-                (android.app.AlarmManager)currentActivity.getSystemService(android.content.Context.ALARM_SERVICE);
-            android.content.Intent intent =
-                new android.content.Intent(currentActivity, com.fuse.LocalNotifications.LocalNotificationReceiver.class);
+		static void OnExitedInteractive(ApplicationState newState)
+		{
+			SetInteractive(false);
+		}
 
-            int id = @{NextID():call()};
+		[Foreign(Language.Java)]
+		static void SetInteractive(bool interactive)
+		@{
+			LocalNotificationHandler.setInteractive(interactive);
+		@}
 
-            intent.putExtra("id", id);
-            intent.putExtra("title", title);
-            intent.putExtra("body", body);
-            intent.putExtra("sound", sound);
-            intent.putExtra(@{ACTION}, strPayload.toString());
+		[Foreign(Language.Java)]
+		internal static void ClearAllNotifications()
+		@{
+			LocalNotificationHandler.clearAll(com.fuse.Activity.getRootActivity());
+		@}
 
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
-            {
-                alarmManager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + (delaySeconds * 1000),
-                                android.app.PendingIntent.getBroadcast(currentActivity, id, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-            }
-            else
-            {
-                alarmManager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + (delaySeconds * 1000),
-                                android.app.PendingIntent.getBroadcast(currentActivity, id, intent, PendingIntent.FLAG_UPDATE_CURRENT));
-            }
-        @}
-
-        [Foreign(Language.Java), ForeignFixedNameAttribute]
-        static void OnNotificationRecieved(Java.Object _context, Java.Object _intent)
-        @{
-            // Have to have a copy of ACTION here as this code will run BEFORE the app is started
-            String ACTION = "com.fuse.LocalNotifications.strPayload";
-            Context context = (Context)_context;
-            Intent intent = (Intent)_intent;
-
-            String title = intent.getStringExtra("title");
-            String body = intent.getStringExtra("body");
-            boolean sound = (boolean)intent.getBooleanExtra("sound", false);
-            String payload = intent.getStringExtra(ACTION);
-            int id = intent.getIntExtra("id", 0);
-
-            if (com.fuse.LocalNotifications.LocalNotificationReceiver.InForeground)
-            {
-                String result = "{ 'title': '" + title + "', 'body': '" + body + "', 'payload': '" + payload + "' }";
-                @{NotificationRecieved(string):call(result)};
-            }
-            else
-            {
-                Intent notificationIntent = new Intent(context, @(activity.package).@(activity.name).class);
-                notificationIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                notificationIntent.setAction(ACTION);
-                notificationIntent.replaceExtras(intent.getExtras());
-
-                PendingIntent contentIntent = null;
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
-                {
-                    contentIntent = PendingIntent.getActivity
-                        (context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                }
-                else
-                {
-                    contentIntent = PendingIntent.getActivity
-                            (context, 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
-                }
-                String channelId = "@(project.android.notification.defaultChannelId)";
-                channelId = (channelId != "") ? channelId : "default_channel";
-                NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(context, channelId)
-                        .setSmallIcon(@(activity.package).R.mipmap.notif)
-                        .setContentTitle(title)
-                        .setContentText(body)
-                        .setWhen(System.currentTimeMillis())
-                        .setAutoCancel(true)
-                        .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                        .setVibrate(new long[] { 1000L, 1000L })
-                        .setContentIntent(contentIntent);
-
-                if (sound)
-                {
-                    Uri defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                    notificationBuilder.setSound(defaultSoundUri);
-                }
-
-                NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
-                Notification n = notificationBuilder.build();
-                if (sound)
-                    n.defaults |= Notification.DEFAULT_SOUND;
-                n.defaults |= Notification.DEFAULT_LIGHTS;
-                n.defaults |= Notification.DEFAULT_VIBRATE;
-                notificationManager.notify(id, n);
-            }
-        @}
-    }
+		[Foreign(Language.Java)]
+		internal static void CancelScheduled()
+		@{
+			LocalNotificationHandler.cancelScheduled(com.fuse.Activity.getRootActivity());
+		@}
+	}
 }

@@ -1,3 +1,4 @@
 <extensions backend="cplusplus" condition="IOS">
 	<define appDelegate.pushNotificationMethods="1" />
+	<define appDelegate.userNotificationCenter="1" />
 </extensions>

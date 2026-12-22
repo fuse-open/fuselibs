@@ -8,6 +8,7 @@
     "Uno.Threading"
   ],
   "projects": [
+    "../Fuse.Android.Permissions/Fuse.Android.Permissions.unoproj",
     "../Fuse.Common/Fuse.Common.unoproj",
     "../Fuse.Controls/Fuse.Controls.unoproj",
     "../Fuse.Elements/Fuse.Elements.unoproj",
@@ -23,7 +24,9 @@
     "iOS/AppDelegateLocalNotify.mm:csource:iOS",
     "Android/Impl.uno:source",
     "Android/Impl.uxl:extensions",
+    "Android/LocalNotificationHandler.java:file",
     "Android/LocalNotificationReceiver.java:file",
+    "Android/LocalNotificationBootReceiver.java:file",
     "Common.uno:source",
     "JS.uno:source",
     "Android/Assets/DefaultIcon.png:file"
