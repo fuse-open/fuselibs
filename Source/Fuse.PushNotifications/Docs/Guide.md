@@ -16,22 +16,9 @@ Include the Fuse push notification library by adding the following to your `.uno
         ...
     ],
 ```
-### Step 2. (Only for Android)
+### Step 2.
 
-Google notifications require a little extra info.
-
-Add the following to you `.unoproj`
-```json
-    "Android": {
-        ...
-        "GooglePlay": {
-            "SenderID": "111781901112"
-        }
-        ...
-    },
-```
-The `SenderID` is the sender ID from the [Firebase Console](https://console.firebase.google.com).
-If you don't yet have a project set up please see the [Android setup](#android-setup) section later in this document.
+Set up Firebase for Android and APNs for iOS, as described in the [Android setup](#android-setup) and [iOS setup](#ios-setup) sections later in this document.
 
 ## How this behaves in your app
 
@@ -47,8 +34,7 @@ All three callbacks mentioned are available in JavaScript and Uno.
 
 ### Android specific
 
-- Your SenderID is added to the project's `Manifest.xml` file along with some other plumbing
-- When your app starts the app registers with the `GCM` service.
+- When your app starts it registers with Firebase Cloud Messaging (FCM), and on Android 13 and later asks the user for permission to show notifications.
 
 ### iOS specific
 
@@ -84,12 +70,13 @@ Integrating with notifications from JavaScript is simple. Here is an example tha
             console.log("Reg Failed: " + reason);
         });
 
-        push.on("receivedMessage", function(payload) {
-            console.log("Recieved Push Notification: " + payload);
+        push.on("receivedMessage", function(payload, fromNotificationBar) {
+            console.log("Received Push Notification: " + payload);
         });
     </JavaScript>
 ```
 Here we're using the @EventEmitter `on` method to register our functions with the different events.
+`payload` is the notification as a JSON string. `fromNotificationBar` is `true` when the user tapped a notification to get here, and `false` when the notification arrived while the app was in the foreground.
 In a real app we should send our `registration ID` to our server when `registrationSucceeded` is triggered.
 
 ## Server Side
@@ -136,13 +123,7 @@ The `notification` entry is the standard Google way of doing this but we felt th
 
 ## Message size limits
 
-Google and Apple has different limits on the size of push notifications.
-
-- Google limits to 4096 bytes
-- Apple limits to 2048 bytes on iOS 8 and up but only 256 bytes on all earlier versions
-
-
-
+Both FCM and APNs limit notifications to 4096 bytes.
 
 ## Additional Android Push Notification Features
 

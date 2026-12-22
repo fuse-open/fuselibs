@@ -14,7 +14,7 @@ namespace Fuse.PushNotifications
 
 		Handles push notification from messaging services.
 
-		This module currently supports APNS (Apple Push Notification Service) and GCM (Google Cloud Messaging).
+		This module supports APNs (Apple Push Notification service) and FCM (Firebase Cloud Messaging).
 
 		@include Docs/Guide.md
 
@@ -74,6 +74,7 @@ namespace Fuse.PushNotifications
 		/**
 			@scriptevent receivedMessage
 			@param message The content of the notification as json
+			@param fromNotificationBar `true` if the user tapped a notification, `false` if it arrived while the app was in the foreground
 
 			Triggered when your app receives a notification.
 		*/
@@ -86,7 +87,7 @@ namespace Fuse.PushNotifications
 			@scriptevent registrationSucceeded
 			@param message The registration key from the backend
 
-			Triggered when your app registers with the APNS or GCM backend.
+			Triggered when your app registers with APNs or FCM.
 		*/
 		void OnRegistrationSucceeded(object sender, string message)
 		{
@@ -131,8 +132,9 @@ namespace Fuse.PushNotifications
 		/**
 			@scriptmethod register
 
-			Registers the app with APNS. Only neccesary if APNS.RegisterOnLaunch was
-			set to false in the unoproj file.
+			Registers the app for push notifications and asks the user for permission
+			to show them. Only necessary if `RegisterOnLaunch` was set to false in the
+			project file.
 		*/
 		public object Register(Context context, object[] args)
 		{
@@ -148,7 +150,7 @@ namespace Fuse.PushNotifications
 		/**
 			@scriptmethod isRegisteredForRemoteNotifications
 
-			Gets whether or not the user has enabled remote notifications
+			Gets whether the app is registered and the user allows notifications
 		*/
 		public object IsRegisteredForRemoteNotifications(Context context, object[] args)
 		{

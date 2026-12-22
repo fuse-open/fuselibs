@@ -38,6 +38,18 @@
 ### Fuse.Nodes
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
 
+### Fuse.PushNotifications
+- Build with the current Android Gradle Plugin: google-services 4.6.0 and firebase-messaging 26.0.3, overridable in the project file. Android apps that use push notifications now need `minVersion` 24
+- Leave out Firebase Analytics. Add it to your app if you use it
+- Fix crashes on Android for empty data values, data messages without an alert, invalid badge numbers and token refreshes while the app isn't running
+- Stop each new notification from replacing the previous one after the app was restarted on Android
+- Pass taps on notifications shown by Firebase to `receivedMessage`, and report taps with `fromNotificationBar` set to `true` on Android
+- Make the Android messaging service private, so other apps can't send it messages
+- Download `featuredImage` with timeouts and scale it down on Android
+- Deliver taps that launch the app, and notifications in the foreground, through `UNUserNotificationCenter` on iOS, without breaking `Fuse.LocalNotifications`
+- Make `isRegisteredForRemoteNotifications` return the real state on iOS and Android
+- Support device tokens of any length on iOS
+
 ### Fuse.Scripting
 - Stop retaining removed JavaScript trees, HTTP requests, and modules (#1537)
 - Replace third-party WebSocket libraries with native implementations (#1527)

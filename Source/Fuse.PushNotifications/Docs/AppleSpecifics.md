@@ -1,35 +1,46 @@
-This section covers how to set up a iOS Push Notifications to the point that you can send messages to a Fuse App.
+This section covers how to set up the Apple Push Notification service (APNs) so that you can send push notifications to a Fuse app.
 
-### Certifying your app for ACS
+### Enabling push notifications
 
-To do this you need an SSL certificate for your app.
+- In your [Apple Developer account](https://developer.apple.com/account), open `Certificates, Identifiers & Profiles`.
+- Create an explicit App ID (not a wildcard) for your app's bundle identifier, and enable `Push Notifications` for it.
+- Create an APNs authentication key (`.p8`) under `Keys`. Your server uses it to send notifications.
+- Enable the push capability in your project file, which adds the `aps-environment` entitlement:
+```json
+    "ios": {
+        "bundleIdentifier": "com.mycompany.myapp",
+        "systemCapabilities": {
+            "push": true
+        }
+    }
+```
 
-- Go to the [Apple Dev Center](https://developer.apple.com/account/overview.action)
-- Go to the Certificates Section for iOS apps
-- In the link bar on the left, under the `Identifiers` section click `App IDs`
-- Click the `+` icon in the top right to create a new App ID
-- Fill in the details, you cant use push notification with a `Wildcard App ID` so pick `Explicit App ID` and check in Xcode for the app's `Bundle ID`
-- Under `App Services` enable Push notifications (and anything else you need)
-- Click `Continue` and confirm the certificate choice you made.
+When the app starts it asks the user for permission to show notifications, and registers with APNs.
+If you set `RegisterOnLaunch` to `false`, this happens when you call `register()` instead.
 
-### Syncing Xcode
+### Sending notifications
 
-Your app is now authenticated for Push notifications. Be sure to resync your profiles in Xcode before re-building your app.
-To do this:
-- Open Xcode
-- In the menu-bar choose `Xcode`->`Preferences`
-- In the Preferences window view the `Accounts` tab
-- In the `Accounts` tab click `View Details` for the relevant Apple ID
-- Click the small refresh button in the bottom left of the `View Details` window
+When registration succeeds, the `registrationSucceeded` event is emitted with the device token as a hex string.
+Send this token to your server, and send notifications to it with the [APNs provider API](https://developer.apple.com/documentation/usernotifications/sending-notification-requests-to-apns).
 
-### Sending Push Notifications to iOS from macOS
+When the app is in the foreground the notification is passed to `receivedMessage` without being shown.
+Otherwise iOS shows it, and the notification is passed to `receivedMessage` when the user taps it, also when the tap launches the app.
 
-For simple testing you may find that setting up a server is a bit of an overkill. To this end we recommend [NWPusher](https://github.com/noodlewerk/NWPusher). Download the binary [here](https://github.com/noodlewerk/NWPusher/releases/tag/0.6.3) and then follow the following sections from the README
+### Testing on the iOS Simulator
 
-- `Getting started`
-- `Certificate`
-- Instead of reading the `Device Token` section simply add the example from above to your UX file
-- Finally, follow the `Push from OS X` Section
-
-Done, you should now be pushing notifications from macOS to iOS.
-
+The simulator can receive notifications without APNs:
+```sh
+xcrun simctl push booted com.mycompany.myapp notification.json
+```
+where `notification.json` contains the payload, for example:
+```json
+{
+    "aps": {
+        "alert": {
+            "title": "Well would ya look at that!",
+            "body": "Hello from the simulator"
+        }
+    },
+    "payload": "anything you like"
+}
+```

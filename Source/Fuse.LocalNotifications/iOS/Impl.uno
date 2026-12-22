@@ -63,8 +63,12 @@ namespace Fuse.LocalNotifications
 			if (sound)
 				notification.soundName = UILocalNotificationDefaultSoundName;
 			notification.applicationIconBadgeNumber = badgeNumber;
-			notification.userInfo = [[NSDictionary alloc] initWithObjectsAndKeys:
-									strPayload, @"payload", nil];
+			NSMutableDictionary* userInfo = [NSMutableDictionary dictionary];
+			if (strPayload)
+				userInfo[@"payload"] = strPayload;
+			if (title)
+				userInfo[@"title"] = title;
+			notification.userInfo = userInfo;
 
 			dispatch_async(dispatch_get_main_queue(), ^{
 				[[UIApplication sharedApplication] scheduleLocalNotification:notification];
