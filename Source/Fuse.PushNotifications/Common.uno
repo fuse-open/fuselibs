@@ -10,16 +10,6 @@ using Uno.Threading;
 namespace Fuse.PushNotifications
 {
 
-	[ForeignInclude(Language.Java,
-		"android.util.Log",
-		"java.util.ArrayList",
-		"java.util.List",
-		"android.graphics.Color"
-	)]
-	[Require("gradle.dependency.classPath", "com.google.gms:google-services:4.3.2")]
-	[Require("gradle.allProjects.repository", "maven {url 'https://maven.google.com'}")]
-	[Require("gradle.dependency.implementation", "com.google.firebase:firebase-analytics:21.3.0")]
-	[Require("gradle.buildFile.end", "apply plugin: 'com.google.gms.google-services'")]
 	public static class PushNotify
 	{
 		extern(Android)
@@ -130,32 +120,22 @@ namespace Fuse.PushNotifications
 			}
 		}
 
-		[Foreign(Language.ObjC)]
 		public extern(iOS) static void ClearBadgeNumber()
-		@{
-			dispatch_async(dispatch_get_main_queue(), ^{
-				[UIApplication sharedApplication].applicationIconBadgeNumber = 0;
-			});
-		@}
+		{
+			iOSImpl.ClearBadgeNumber();
+		}
 
 		public extern(!iOS) static void ClearBadgeNumber() { }
 
-		[Foreign(Language.ObjC)]
 		public extern(iOS) static void ClearAllNotifications()
-		@{
-			dispatch_async(dispatch_get_main_queue(), ^{
-				[UIApplication sharedApplication].applicationIconBadgeNumber = 1;
-				[UIApplication sharedApplication].applicationIconBadgeNumber = 0;
-			});
-		@}
+		{
+			iOSImpl.ClearAllNotifications();
+		}
 
-		[Foreign(Language.Java)]
 		public extern(Android) static void ClearAllNotifications()
-		@{
-			android.app.Activity activity = com.fuse.Activity.getRootActivity();
-			android.app.NotificationManager nMgr = (android.app.NotificationManager)activity.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
-			nMgr.cancelAll();
-		@}
+		{
+			AndroidImpl.ClearAllNotifications();
+		}
 
 		public extern(!iOS && !Android) static void ClearAllNotifications() { }
 
@@ -166,7 +146,7 @@ namespace Fuse.PushNotifications
 
 		public extern(Android) static void Register()
 		{
-			AndroidImpl.RegisterForPushNotifications();
+			UpdateManager.PostAction(AndroidImpl.RegisterForPushNotifications);
 		}
 
 		public extern(!iOS && !Android) static void Register() { }
@@ -176,7 +156,11 @@ namespace Fuse.PushNotifications
 			return iOSImpl.IsRegisteredForRemoteNotifications();
 		}
 
-		public extern(Android) static bool IsRegisteredForRemoteNotifications() { return true; }
+		public extern(Android) static bool IsRegisteredForRemoteNotifications()
+		{
+			return AndroidImpl.AreNotificationsEnabled();
+		}
+
 		public extern(!iOS && !Android) static bool IsRegisteredForRemoteNotifications() { return true; }
 	}
 }

@@ -1,90 +1,89 @@
-This section covers how to set up Firebase Push Notifications to the point that you can send test messages to a Fuse App from the Firebase console.
+This section covers how to set up Firebase Cloud Messaging (FCM) so that you can send push notifications to a Fuse app.
 
-### Registering the Sender ID
+### Requirements
 
-- Open the [Firebase Console](https://console.firebase.google.com)
-- Select your project or create one if you haven't already
-- Click the little cogwheel button at the top of the sidebar, and press "Project settings"
-- Navigate to the "Cloud Messaging" tab
-- Copy the "Sender ID" into your `.unoproj` like this:
+`Fuse.PushNotifications` uses Firebase Cloud Messaging, which requires Android 7.0 (API level 24) or later.
+Set the minimum SDK version in your project file:
 ```json
-		"Android": {
-			"GooglePlay": {
-				"SenderID": "<Sender ID goes here>"
-			}
-		}
+    "android": {
+        "sdk": {
+            "minVersion": 24
+        }
+    }
 ```
-### Registering the Android app
+The build stops with an error if the minimum SDK version is lower.
 
-To enable Firebase Cloud Messaging, you need to register an Android app with your Firebase project.
-If you haven't already registered an Android app, follow these steps:
+### Registering the Android app with Firebase
 
-- From the settings page, click the button to add a new Android app to the project
-- A dialog will pop up, prompting you for a package name (the other fields are optional).
-	By default, this will be `com.apps.<yourappnameinlowercase>`.
-	However, it is recommended to set your own:
+- Open the [Firebase Console](https://console.firebase.google.com) and select or create a project.
+- Add an Android app to the project. Use your app's package name, which is `com.apps.<yourappnameinlowercase>` unless you set your own:
 ```json
-		"Android": {
-			"Package": "com.mycompany.myapp",
-		}
+    "android": {
+        "package": "com.mycompany.myapp"
+    }
 ```
-- After adding the Android app, you will be prompted to download a `google-services.json` file. Download and copy it to the root of your project.
-- Add the following file to tell fuse to copy google-services.json to your android app folder:
-
-Android.uxl
-
+- Download the `google-services.json` file, put it in the root of your project and add it to your project file:
+```json
+    "includes": [
+        "*",
+        "google-services.json:file"
+    ]
+```
+- Add an `Android.uxl` file to your project that copies it into the Android build:
 ```xml
-<Extensions Backend="CPlusPlus" Condition="Android">
-    <CopyFile Condition="Android" Name="google-services.json" TargetName="app/google-services.json" />
-</Extensions>
+<extensions backend="cplusplus" condition="ANDROID">
+    <copyFile name="google-services.json" targetName="app/google-services.json" />
+</extensions>
 ```
 
+### Permission
 
+From Android 13 (API level 33) the user must allow the app to show notifications.
+The permission is requested when the app starts, or when you call `register()` if `RegisterOnLaunch` is `false`.
+If the user declines, the `error` event is emitted.
+Use `isRegisteredForRemoteNotifications()` to check whether notifications are allowed.
 
 ### Sending notifications
 
-After rebuilding your project with the new settings, you should be ready to send and receive push notifications.
+When your app starts, the `registrationSucceeded` event is emitted with the FCM registration token.
+Send this token to your server, and send messages to it with the [FCM HTTP v1 API](https://firebase.google.com/docs/cloud-messaging/send-message).
 
-> **Note:** Fuse currently only supports `data` type messages. See [here for details on messages types](https://firebase.google.com/docs/cloud-messaging/concept-options#data_messages) & [this forum post](https://forums.fusetools.com/t/push-notificacions-with-google-firebase-notifications/2910/16) for more information on how we will fix this in future.
-> Sadly this means you currently can't use the Firebase Console to send test notifications (they will appear in the notification bar but will fail to reach JS).
-> See the example below for an example of how to send messages to a Fuse app.
-
-When your app starts, the `registrationSucceeded` event will be triggered and you will be given the `regID`
-This, along with your FCM Server key, are the details that is needed to send that app a notification.
-
-Your server key can be found under the "Cloud Messaging" tab of the Project Settings page (where you obtained your Sender ID).
-
-Here some example Fuse code for sending your app a notification.
-```xml
-    <JavaScript>
-        var API_ACCESS_KEY = '----HARDCODED API KEY----';
-        var regID = '----HARDCODED REG ID FROM THE APP YOU ARE SENDING TO----';
-
-        module.exports.send = function() {
-            fetch('https://android.googleapis.com/gcm/send', {
-                method: 'post',
-                headers: {
-                    'Authorization': 'key=' + API_ACCESS_KEY,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    registration_ids: [regID],
-                    data: {
-                        notification: {
-                            alert: {
-                                title: 'Well would ya look at that!',
-                                body: 'Hello from some other app'
-                            }
-                        },
-                        payload: 'anything you like'
-                    }
-                })
-            }).then(function(response) {
-                console.log(JSON.stringify(response));
-            }, function(error) {
-                console.log(error);
-            });
+Data values in FCM messages must be strings, so nested objects such as `notification` are sent as JSON text.
+Fuse parses data values that contain JSON objects or arrays, so your JavaScript receives them as objects:
+```json
+{
+    "message": {
+        "token": "<registration token>",
+        "android": { "priority": "high" },
+        "data": {
+            "notification": "{\"alert\":{\"title\":\"Well would ya look at that!\",\"body\":\"Hello from the server\"}}",
+            "payload": "anything you like"
         }
-    </JavaScript>
+    }
+}
 ```
-Whilst hardcoding the RegID is clearly not a good idea, it serves the purpose for this simple test.
+
+When the app is in the foreground the message is passed to `receivedMessage` straight away.
+Otherwise Fuse shows a notification built from `notification.alert` (or `aps.alert`), and passes the message to `receivedMessage` when the user taps it.
+Messages without an alert are passed to `receivedMessage` the next time the app comes to the foreground.
+
+Messages sent with an FCM `notification` section (for example from the Firebase Console) also work.
+When the app is in the background, Android shows them itself, and the message's `data` is passed to `receivedMessage` when the user taps the notification.
+When the app is in the foreground, the title and body are added to the payload as `notification.alert`.
+
+Use high priority for messages that show a notification, so that Android lets the app download a `featuredImage` while it is in the background.
+
+### Dependency versions
+
+You can override the versions of the Firebase libraries in your project file:
+```json
+    "android": {
+        "pushNotifications": {
+            "firebaseMessagingVersion": "26.0.3",
+            "playServicesBaseVersion": "18.9.0",
+            "googleServicesVersion": "4.6.0"
+        }
+    }
+```
+
+`Fuse.PushNotifications` doesn't include Firebase Analytics. If you want it, add `com.google.firebase:firebase-analytics` to your app with a `gradle.dependency.implementation` requirement in a `.uxl` file.

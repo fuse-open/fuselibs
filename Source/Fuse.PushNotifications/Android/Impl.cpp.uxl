@@ -1,13 +1,20 @@
 <extensions backend="cplusplus" condition="ANDROID">
-    <require androidManifest.permission="com.google.android.c2dm.permission.RECEIVE" />
+    <require gradle.dependency.classPath="com.google.gms:google-services:@(project.android.pushNotifications.googleServicesVersion || '4.6.0')" />
+    <require gradle.dependency.implementation="com.google.firebase:firebase-messaging:@(project.android.pushNotifications.firebaseMessagingVersion || '26.0.3')" />
+    <require gradle.dependency.implementation="com.google.android.gms:play-services-base:@(project.android.pushNotifications.playServicesBaseVersion || '18.9.0')" />
+    <require gradle.buildFile.end><![CDATA[
+apply plugin: 'com.google.gms.google-services'
+if (android.defaultConfig.minSdk < 24) {
+    throw new GradleException("Fuse.PushNotifications requires Android API level 24 or later. Set \"android\": { \"sdk\": { \"minVersion\": 24 } } in your project file.")
+}
+]]></require>
 
     <processFile name="PushNotificationReceiver.java" targetName="@(java.sourceDirectory)/com/fuse/PushNotifications/PushNotificationReceiver.java" />
-    <processFile name="BigPictureStyleHttp.java" targetName="@(java.sourceDirectory)/com/fuse/PushNotifications/BigPictureStyleHttp.java" />
+    <processFile name="PushNotificationHandler.java" targetName="@(java.sourceDirectory)/com/fuse/PushNotifications/PushNotificationHandler.java" />
     <processFile name="BundleFiles.java" targetName="@(java.sourceDirectory)/com/fuse/PushNotifications/BundleFiles.java" />
 
     <require androidManifest.applicationElement><![CDATA[
-
-        <service android:name="com.fuse.PushNotifications.PushNotificationReceiver" android:exported="true">
+        <service android:name="com.fuse.PushNotifications.PushNotificationReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT"/>
             </intent-filter>

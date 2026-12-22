@@ -28,7 +28,7 @@
     "Android/Impl.cpp.uxl:extensions",
     "Android/RemoveAdvertisingId.uxl:extensions",
     "Android/PushNotificationReceiver.java:file",
-    "Android/BigPictureStyleHttp.java:file",
+    "Android/PushNotificationHandler.java:file",
     "Android/BundleFiles.java:file",
     "Android/Assets/DefaultIcon.png:file"
   ]
