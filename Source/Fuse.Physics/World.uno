@@ -8,6 +8,11 @@ namespace Fuse.Physics
 		void Update(double deltaTime, World world);
 	}
 
+	interface IIdleRule
+	{
+		bool IsIdle { get; }
+	}
+
 
 
 	public class World
@@ -102,6 +107,30 @@ namespace Fuse.Physics
 
 		bool _isSimulating;
 
+		internal bool IsSimulating { get { return _isSimulating; } }
+
+		internal void Wake()
+		{
+			if (_bodies.Count > 0)
+				EnsureSimulation();
+		}
+
+		bool CanSleep()
+		{
+			foreach (var r in _rules)
+			{
+				var idle = r as IIdleRule;
+				if (idle == null || !idle.IsIdle)
+					return false;
+			}
+			foreach (var b in _bodies)
+			{
+				if (!b.IsAtRest)
+					return false;
+			}
+			return true;
+		}
+
 		void EnsureSimulation()
 		{
 			if (_isSimulating) return;
@@ -111,6 +140,7 @@ namespace Fuse.Physics
 
 		void EndSimulation()
 		{
+			if (!_isSimulating) return;
 			UpdateManager.RemoveAction(OnUpdate, UpdateStage.Primary);
 			_isSimulating = false;
 		}
@@ -122,6 +152,7 @@ namespace Fuse.Physics
 		internal void AddRule(IRule rule)
 		{
 			_rules.Add(rule);
+			Wake();
 		}
 
 		internal void RemoveRule(IRule rule)
@@ -148,6 +179,9 @@ namespace Fuse.Physics
 
 			foreach (var b in _bodies)
 				b.Update(deltaTime);
+
+			if (CanSleep())
+				EndSimulation();
 		}
 	}
 }

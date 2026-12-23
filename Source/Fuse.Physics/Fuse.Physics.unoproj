@@ -4,7 +4,8 @@
   "publisher": "Fuse Open",
   "outputType": "library",
   "internalsVisibleTo": [
-    "Fuse.Controls"
+    "Fuse.Controls",
+    "Fuse.Physics.Test"
   ],
   "projects": [
     "../Fuse.Animations/Fuse.Animations.unoproj",

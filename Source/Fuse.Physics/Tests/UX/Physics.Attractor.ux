@@ -1,0 +1,8 @@
+<Panel ux:Class="UX.Physics.Attractor" Width="400" Height="400">
+	<Panel ux:Name="box" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable />
+	</Panel>
+	<Panel ux:Name="well" Width="100" Height="100" X="150" Y="150" Alignment="TopLeft">
+		<PointAttractor Radius="400" Strength="100" />
+	</Panel>
+</Panel>

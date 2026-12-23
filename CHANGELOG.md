@@ -55,6 +55,11 @@
 ### Fuse.Nodes
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
 
+### Fuse.Physics
+- Stop the physics simulation while every element is at rest, also with `PointAttractor` and `Spring`, and move the element back inside `Bounds` when the layout changes
+- `PointAttractor` keeps pulling other elements while one sits at its center, and a `Spring` target no longer needs a `Draggable`
+- `PointAttractor` and `Spring` wait until elements are laid out, so `EnteredForceField` and `ExitedForceField` no longer fire when a page opens
+
 ### Fuse.PushNotifications
 - Build with the current Android Gradle Plugin: google-services 4.6.0 and firebase-messaging 26.0.3, overridable in the project file. Android apps that use push notifications now need `minVersion` 24
 - Leave out Firebase Analytics. Add it to your app if you use it

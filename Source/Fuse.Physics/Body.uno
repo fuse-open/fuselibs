@@ -78,19 +78,49 @@ namespace Fuse.Physics
 
 			_translation = new Translation();
 			_draggable = Visual.FirstChild<Draggable>();
-			_position = float3(_draggable.Translation.X, _draggable.Translation.Y, 0);
+			if (_draggable != null)
+				_position = float3(_draggable.Translation.X, _draggable.Translation.Y, 0);
 			_translation.Vector = _position;
 
 			Visual.Children.Add(_translation);
 
 			World = world;
 
-			_draggable.AddPropertyListener(this);
+			if (_draggable != null)
+				_draggable.AddPropertyListener(this);
+
+			_element = Visual as Element;
+			if (_element != null)
+			{
+				_isPlaced = _element.ActualSize.X != 0 || _element.ActualSize.Y != 0;
+				_element.Placed += OnPlaced;
+			}
+			else
+			{
+				_isPlaced = true;
+			}
+		}
+
+		Element _element;
+		bool _isPlaced;
+
+		internal bool IsPlaced { get { return _isPlaced; } }
+
+		void OnPlaced(object sender, PlacedArgs args)
+		{
+			if (_isPlaced)
+				return;
+			_isPlaced = true;
+			World.Wake();
 		}
 
 		internal void Dispose()
 		{
-			_draggable.RemovePropertyListener(this);
+			if (_element != null)
+				_element.Placed -= OnPlaced;
+			_element = null;
+			if (_draggable != null)
+				_draggable.RemovePropertyListener(this);
 			Visual.Children.Remove(_translation);
 		}
 
@@ -155,6 +185,11 @@ namespace Fuse.Physics
 
 		internal float3 Position { get { return _position; } }
 
+		internal bool IsAtRest
+		{
+			get { return _motionOwner == null && _velocity.X == 0 && _velocity.Y == 0 && _velocity.Z == 0; }
+		}
+
 		internal float3 WorldPosition
 		{
 			get
@@ -203,7 +238,8 @@ namespace Fuse.Physics
 				}
 			}
 
-			_draggable.Translation = float2(_position.X, _position.Y);
+			if (_draggable != null)
+				_draggable.Translation = float2(_position.X, _position.Y);
 		}
 
 		void ApplyFriction(double deltaTime)
@@ -220,12 +256,21 @@ namespace Fuse.Physics
 		{
 			if (_motionOwner != null) return;
 			_position += _velocity * (float)deltaTime * 5;
+			if (Vector.Length(_velocity) < RestVelocity)
+				_velocity = float3(0);
 		}
+
+		internal const float RestVelocity = 0.01f;
 
 		void IPropertyListener.OnPropertyChanged(PropertyObject obj, Selector prop)
 		{
 			if (obj == _draggable && prop.Equals("Translation")) {
-				_position = float3(_draggable.Translation.X, _draggable.Translation.Y, 0);
+				var t = _draggable.Translation;
+				if (t.X != _position.X || t.Y != _position.Y)
+				{
+					_position = float3(t.X, t.Y, 0);
+					World.Wake();
+				}
 			}
 		}
 	}

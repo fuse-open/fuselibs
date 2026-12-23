@@ -1,0 +1,10 @@
+<Panel ux:Class="UX.Physics.FieldOnRoot" Width="400" Height="400">
+	<Panel ux:Name="ball" Width="40" Height="40" Alignment="TopLeft" Margin="20,20,0,0" Color="#f00">
+		<Draggable />
+		<EnteredForceField ForceField="pull" Threshold="0.2" ux:Name="entered" />
+		<ExitedForceField ForceField="pull" Threshold="0.2" ux:Name="exited" />
+	</Panel>
+	<Panel Width="80" Height="80" Alignment="BottomRight" Margin="20">
+		<PointAttractor ux:Name="pull" Radius="100" Strength="250" />
+	</Panel>
+</Panel>
