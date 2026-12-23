@@ -13,7 +13,7 @@ namespace Fuse.Controls.Native.iOS
 	[Require("source.include", "iOS/Helpers.h")]
 	[Require("source.include", "UIKit/UIKit.h")]
 	[Require("source.include", "CoreGraphics/CoreGraphics.h")]
-	extern(iOS) public class ScrollView : View, IScrollView
+	extern(iOS) public class ScrollView : View, IScrollView, ICancelUserScroll
 	{
 		ObjC.Object _delegateHandle;
 		IScrollViewHost _host;
@@ -40,6 +40,19 @@ namespace Fuse.Controls.Native.iOS
 		{
 			set { _snapMaxTransform = value; }
 		}
+
+		void ICancelUserScroll.CancelUserScroll()
+		{
+			CancelUserScroll(Handle);
+		}
+
+		[Foreign(Language.ObjC)]
+		static void CancelUserScroll(ObjC.Object handle)
+		@{
+			::UIScrollView* scrollView = (::UIScrollView*)handle;
+			scrollView.panGestureRecognizer.enabled = NO;
+			scrollView.panGestureRecognizer.enabled = YES;
+		@}
 
 		[Foreign(Language.ObjC)]
 		static void SetUserScroll(ObjC.Object handle, bool isScroll)

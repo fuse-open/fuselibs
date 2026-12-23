@@ -150,6 +150,11 @@ namespace Fuse.Controls.Native
 		bool SnapMaxTransform { set; }
 	}
 
+	internal interface ICancelUserScroll
+	{
+		void CancelUserScroll();
+	}
+
 	public interface IScrollViewHost
 	{
 		float PixelsPerPoint { get; }

@@ -114,6 +114,11 @@ namespace Fuse.Input
 		NodeShare = 1 << 3,
 	}
 
+	internal interface INativeGestureParent
+	{
+		void OnDescendantGestureCaptured();
+	}
+
 	/**
 		An IGesture indicates how it handles a request by returning one of these values.
 	*/
@@ -217,9 +222,23 @@ namespace Fuse.Input
 			_captureType = captureType;
 
 			if (captureType.HasFlag(CaptureType.Hard))
+			{
 				Target.BeginInteraction(this, OnLostCapture);
+				if (!prevCapture.HasFlag(CaptureType.Hard))
+					NotifyNativeGestureParents();
+			}
 
 			Handler.OnCaptureChanged( args, captureType, prevCapture );
+		}
+
+		void NotifyNativeGestureParents()
+		{
+			for (var v = Target; v != null; v = v.Parent)
+			{
+				var p = v as INativeGestureParent;
+				if (p != null)
+					p.OnDescendantGestureCaptured();
+			}
 		}
 
 		/**

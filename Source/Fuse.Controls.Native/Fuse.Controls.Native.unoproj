@@ -11,6 +11,7 @@
     "Fuse.Controls.Panels",
     "Fuse.Controls.Video",
     "Fuse.Controls.Primitives",
+    "Fuse.Controls.ScrollView",
     "Fuse.Controls.TimePicker",
     "Fuse.iOS",
     "Fuse.iOS.TextRenderer",
