@@ -180,8 +180,28 @@ namespace Fuse.Elements
 				throw;
 			}
 
-			_isValid = true;
+			_isValid = CanKeepCapture(_element);
 			return true;
+		}
+
+		/**
+			An element is captured by undoing its transform, which is impossible once it is scaled to
+			nothing and imprecise close to it. A new transform doesn't invalidate the capture, so one that
+			was made at such a scale must not be kept: it would still be used when the element has grown.
+		*/
+		internal static bool CanKeepCapture(Element elm)
+		{
+			return GetSmallestScale(elm) >= 0.01f;
+		}
+
+		//the scale in the direction where the element is the most squeezed
+		internal static float GetSmallestScale(Element elm)
+		{
+			var m = elm.WorldTransform;
+			var x = float3(m.M11, m.M12, m.M13);
+			var y = float3(m.M21, m.M22, m.M23);
+			var longest = Math.Max(Vector.Length(x), Vector.Length(y));
+			return longest > 0 ? Vector.Length(Vector.Cross(x, y)) / longest : 0;
 		}
 
 

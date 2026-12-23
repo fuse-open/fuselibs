@@ -53,6 +53,26 @@ namespace Fuse.Test
 
 		[Test]
 		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
+		public void ScaledFromZero()
+		{
+			const float tolerance = 2.0f / 255;
+
+			var p = new UX.Caching.ScaledFromZero();
+			using (var root = TestRootPanel.CreateWithChild(p, int2(20, 20)))
+			{
+				using (var fb = root.CaptureDraw())
+					fb.AssertPixel(float4(0, 0, 0, 0), int2(5, 10), tolerance);
+
+				p._scaling.X = 1;
+				root.StepFrame();
+
+				using (var fb = root.CaptureDraw())
+					fb.AssertSolidRectangle(float4(0.5f, 0, 0, 0.5f), new Recti(int2(6, 6), int2(8, 8)), tolerance);
+			}
+		}
+
+		[Test]
+		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
 		public void BorderIssue()
 		{
 			var p = new UX.Caching.BorderIssue();

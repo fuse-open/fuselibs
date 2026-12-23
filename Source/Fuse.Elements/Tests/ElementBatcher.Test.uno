@@ -134,6 +134,48 @@ namespace Fuse.Elements.Test
 
 		[Test]
 		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
+		public void ScaledFromZero()
+		{
+			ScaledFrom(0, 0);
+		}
+
+		[Test]
+		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
+		public void ScaledFromAlmostZero()
+		{
+			ScaledFrom(1e-6f, 45);
+		}
+
+		[Test]
+		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
+		public void RotatedAndScaledFromZero()
+		{
+			ScaledFrom(0, 45);
+		}
+
+		//an element that is first drawn at almost no size must be captured again when it has grown
+		void ScaledFrom(float scale, float degrees)
+		{
+			const float tolerance = 2.0f / 255;
+
+			var p = new UX.ElementBatcher.ScaledFromZero();
+			p._rotation.Degrees = degrees;
+			p._scaling.X = scale;
+			using (var root = TestRootPanel.CreateWithChild(p, int2(40, 120)))
+			{
+				using (var fb = root.CaptureDraw())
+					fb.AssertPixel(float4(0, 0, 0, 0), int2(25, 110), tolerance);
+
+				p._scaling.X = 1;
+				root.StepFrame();
+
+				using (var fb = root.CaptureDraw())
+					fb.AssertSolidRectangle(float4(1, 0, 0, 1), new Recti(int2(26, 106), int2(8, 8)), tolerance);
+			}
+		}
+
+		[Test]
+		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
 		public void ZeroSizeAfterFirstDraw()
 		{
 			var p = new UX.ElementBatcher.ZeroSizeAfterFirstDraw();
