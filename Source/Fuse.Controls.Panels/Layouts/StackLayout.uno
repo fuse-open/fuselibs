@@ -232,7 +232,7 @@ namespace Fuse.Layouts
 					if (AffectsLayout(e))
 					{
 						var old = e.MarginBoxPosition;
-						e.AdjustMarginBoxPosition( old + axis*off );
+						e.AdjustMarginBoxPosition( old + axis*off, nlp );
 					}
 				}
 			}

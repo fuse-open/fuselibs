@@ -404,17 +404,24 @@ namespace Fuse
 					break;
 
 				case InvalidateLayoutReason.ChildChanged:
-					for (var v = FirstChild<Visual>(); v != null; v = v.NextSibling<Visual>())
-						v.UpdateLayout();
+					UpdateChildrenLayout();
 					break;
 
 				case InvalidateLayoutReason.MarginBoxChanged:
 					RearrangeMarginBox();
+					if (_layoutDirty == InvalidateLayoutReason.ChildChanged)
+						UpdateChildrenLayout();
 					break;
 			}
 
 			//since not all paths above set this
 			_layoutDirty = InvalidateLayoutReason.NothingChanged;
+		}
+
+		void UpdateChildrenLayout()
+		{
+			for (var v = FirstChild<Visual>(); v != null; v = v.NextSibling<Visual>())
+				v.UpdateLayout();
 		}
 
 		float2 _ambPosition;
@@ -458,9 +465,14 @@ namespace Fuse
 
 		public float2 ArrangeMarginBox(float2 position, LayoutParams lp)
 		{
+			//this places nothing, so it must not count as the arrange that is still to come
+			if (IgnoresArrange(lp))
+				return OnArrangeMarginBox(position, lp);
+
 			var same = HasMarginBox &&
 				(_layoutDirty == InvalidateLayoutReason.NothingChanged) &&
-				_ambLayoutParams.IsCompatible(lp);
+				_ambLayoutParams.IsCompatible(lp) &&
+				(lp.Temporary || !_ambLayoutParams.Temporary);
 
 			const float zeroTolerance = 1e-05f;
 
@@ -479,7 +491,9 @@ namespace Fuse
 				marginBox = OnArrangeMarginBox(position, lp);
 			}
 
-			_layoutDirty = InvalidateLayoutReason.NothingChanged;
+			//a child that ignored this one still has to be reached by the layout
+			_layoutDirty = lp.Temporary && HasDirtyChild ?
+				InvalidateLayoutReason.ChildChanged : InvalidateLayoutReason.NothingChanged;
 
 			_ambMargin = marginBox;
 			_ambPosition = position;
@@ -489,11 +503,29 @@ namespace Fuse
 			return marginBox;
 		}
 
+		//Whether an arrange with these params only measures this visual, and leaves it where it is
+		internal virtual bool IgnoresArrange( LayoutParams lp ) { return false; }
+
+		bool HasDirtyChild
+		{
+			get
+			{
+				for (var v = FirstChild<Visual>(); v != null; v = v.NextSibling<Visual>())
+				{
+					if (v.IsLayoutDirty && v.HasMarginBox)
+						return true;
+				}
+				return false;
+			}
+		}
+
 		internal float2 MarginBoxPosition { get { return _ambPosition; } }
 
-		internal void AdjustMarginBoxPosition( float2 position )
+		//Moves the visual after it was arranged with `lp`
+		internal void AdjustMarginBoxPosition( float2 position, LayoutParams lp )
 		{
-			ArrangeMarginBox(position, _ambLayoutParams);
+			if (!IgnoresArrange(lp))
+				ArrangeMarginBox(position, _ambLayoutParams);
 		}
 
 		internal virtual bool CanAdjustMarginBox { get { return false; } }
