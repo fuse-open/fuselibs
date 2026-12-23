@@ -200,7 +200,7 @@ self = this;
 
     this._initBody = function(body) {
       this._bodyInit = body;
-      const contentType = this.headers.get('content-type')
+      const contentType = this.headers.get('content-type') || ''
       if (typeof body === 'string' && blobTypes.some(type => contentType.startsWith(type))) {
         this._bodyBlob = new Blob(body, { type: contentType});
       } else {
