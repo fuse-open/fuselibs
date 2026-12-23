@@ -72,6 +72,7 @@ namespace Fuse.Elements
 		}
 
 		internal float2 _actualSize, _intendedSize;
+		float2 _intendedPosition;
 
 
 		/**
@@ -261,7 +262,7 @@ namespace Fuse.Elements
 				_invalidValuesWarn = true;
 			}
 
-			if (!(lp.Temporary && ignoreTempArrange))
+			if (!IgnoresArrange(lp))
 			{
 				if (Visibility != Visibility.Collapsed)
 				{
@@ -324,6 +325,11 @@ namespace Fuse.Elements
 		}
 
 		internal bool ignoreTempArrange;
+		internal override bool IgnoresArrange( LayoutParams lp ) 
+		{
+			//without a place there is nothing to keep
+			return lp.Temporary && ignoreTempArrange && HasMarginBox;
+		}
 
 		internal override bool CanAdjustMarginBox { get { return true; } }
 		internal override void OnAdjustMarginBoxPosition( float2 position )
@@ -342,12 +348,14 @@ namespace Fuse.Elements
 			var s = Math.Max(size, float2(0));
 
 			_ppPrevSize = _intendedSize;
-			_ppPrevPosition = ActualPosition;
+			//a temporary arrange may have moved it already
+			var movedByTemp = _actualPosition != _intendedPosition;
+			_ppPrevPosition = movedByTemp ? _intendedPosition : ActualPosition;
 
 			//must check both current and intended in case something is modifying the temporary size
 			//when a true placement happens
 			var newSize = _ppPrevSize != s || _actualSize != s;
-			var newPosition = _ppPrevPosition.X != position.X || _ppPrevPosition.Y != position.Y;
+			var newPosition = _ppPrevPosition != position || ActualPosition != position;
 			bool newParent = _placedBefore != Parent;
 
 			if (newParent || newPosition || newSize)
@@ -383,6 +391,9 @@ namespace Fuse.Elements
 				InvalidateRenderBounds();
 				InvalidateHitTestBounds();
 			}
+
+			if (!temp)
+				_intendedPosition = position;
 
 			if (newPosition)
 			{

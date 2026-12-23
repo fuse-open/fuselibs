@@ -1,0 +1,69 @@
+<Panel ux:Class="UX.LayoutAnimation.Nested">
+	<Panel ux:Name="panel" X="0" Width="100" Height="100">
+		<LayoutAnimation>
+			<Move Vector="1" RelativeTo="PositionChange" Duration="1" />
+			<Resize Vector="1" RelativeTo="SizeChange" Duration="1" />
+		</LayoutAnimation>
+		<Panel ux:Name="animated" X="10" Width="20" Height="20">
+			<LayoutAnimation>
+				<Move Vector="1" RelativeTo="PositionChange" Duration="0.1" />
+			</LayoutAnimation>
+		</Panel>
+		<Panel ux:Name="plain" X="10" Width="20" Height="20" />
+	</Panel>
+
+	<!-- What is in the first cell is laid out on its own, and its room stays the same during the Resize -->
+	<Grid ux:Name="grid" X="0" Width="100" Height="100" Rows="1*" Columns="60,1*">
+		<LayoutAnimation>
+			<Move Vector="1" RelativeTo="PositionChange" Duration="1" />
+			<Resize Vector="1" RelativeTo="SizeChange" Duration="1" />
+		</LayoutAnimation>
+		<Panel ux:Name="gridAnimated" Row="0" Column="0" X="10" Width="20" Height="20">
+			<LayoutAnimation>
+				<Move Vector="1" RelativeTo="PositionChange" Duration="0.1" />
+			</LayoutAnimation>
+		</Panel>
+		<Panel ux:Name="gridPlain" Row="0" Column="0" X="10" Width="20" Height="20" />
+		<Panel ux:Name="between" Row="0" Column="0">
+			<Panel ux:Name="innermost" X="10" Width="20" Height="20">
+				<LayoutAnimation>
+					<Move Vector="1" RelativeTo="PositionChange" Duration="0.1" />
+				</LayoutAnimation>
+			</Panel>
+			<Panel ux:Name="sibling" Width="20" Height="20" />
+		</Panel>
+		<Panel ux:Name="anchored" Row="0" Column="1" Width="50%" Height="20" Anchor="50%,50%">
+			<LayoutAnimation>
+				<Move Vector="1" RelativeTo="PositionChange" Duration="0.1" />
+			</LayoutAnimation>
+		</Panel>
+	</Grid>
+
+	<StackPanel ux:Name="stack" Width="100" Height="100" ContentAlignment="VerticalCenter">
+		<LayoutAnimation>
+			<Resize Vector="1" RelativeTo="SizeChange" Duration="1" />
+		</LayoutAnimation>
+		<Panel ux:Name="stackAnimated" Width="20" Height="20">
+			<LayoutAnimation>
+				<Move Vector="1" RelativeTo="PositionChange" Duration="0.1" />
+			</LayoutAnimation>
+		</Panel>
+	</StackPanel>
+
+	<ScrollView ux:Name="scroll" Width="100" Height="100">
+		<LayoutAnimation>
+			<Resize Vector="1" RelativeTo="SizeChange" Duration="1" />
+		</LayoutAnimation>
+		<Panel ux:Name="scrollAnimated" Alignment="VerticalCenter" Width="20" Height="20">
+			<LayoutAnimation>
+				<Move Vector="1" RelativeTo="PositionChange" Duration="0.1" />
+			</LayoutAnimation>
+		</Panel>
+	</ScrollView>
+
+	<Panel ux:Class="UX.LayoutAnimation.NestedItem" X="10" Width="20" Height="20">
+		<LayoutAnimation>
+			<Move Vector="1" RelativeTo="PositionChange" Duration="0.1" />
+		</LayoutAnimation>
+	</Panel>
+</Panel>

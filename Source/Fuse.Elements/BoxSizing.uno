@@ -330,9 +330,11 @@ namespace Fuse.Elements
 			//apply anchoring
 			Size2 anchor;
 			EffectiveAnchor( element, halign, valign, out anchor );
-			element.ActualAnchor = float2( UnitSize( element, anchor.X, s.X, true, out ignore ),
+			var actualAnchor = float2( UnitSize( element, anchor.X, s.X, true, out ignore ),
 				UnitSize( element, anchor.Y, s.Y , true, out ignore ) );
-			p -= element.ActualAnchor;
+			if (!element.IgnoresArrange(lp))
+				element.ActualAnchor = actualAnchor;
+			p -= actualAnchor;
 
 			BoxPlacement bp;
 			bp.MarginBox = marginBox;

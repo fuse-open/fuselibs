@@ -10,7 +10,9 @@ namespace Fuse.Elements
 		{
 			//TODO: Ugh, not even sure how this works correctly
 			_actualSize = size;
-			InternArrangePaddingBox(LayoutParams.CreateTemporary(size));
+			//at its intended size (moving only, or at the end) there is nothing temporary about it
+			InternArrangePaddingBox(size == _intendedSize ?
+				LayoutParams.Create(size) : LayoutParams.CreateTemporary(size));
 
 			//TODO: this duplicates what is done in PerformPlacement
 			InvalidateVisual();
