@@ -43,6 +43,7 @@
 - Remove the pointer-moved handler when a gesture is removed (#1532)
 
 ### Fuse.Nodes
+- Fix an endless loop in `CancelInteractions` for elements with children, and cancel the interactions of all children
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
 
 ### Fuse.PushNotifications
