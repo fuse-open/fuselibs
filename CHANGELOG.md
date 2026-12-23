@@ -102,6 +102,9 @@
 - `Draggable` with `Axis="X"` or `Axis="Y"` no longer competes for movement along the other axis, so it doesn't take a scroll across it
 - Fix a crash when a `Draggable` is removed while a finger is on it
 
+### Fuse.Platform
+- iOS: Fix the height of the status bar on iOS 27
+
 ### Fuse.PushNotifications
 - Build with the current Android Gradle Plugin: google-services 4.6.0 and firebase-messaging 26.0.3, overridable in the project file. Android apps that use push notifications now need `minVersion` 24
 - Leave out Firebase Analytics. Add it to your app if you use it

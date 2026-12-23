@@ -266,10 +266,19 @@ namespace Fuse.Platform
 		static Rect GetStatusBarFrame()
 		{
 			return Uno.Platform.iOS.Support.CGRectToUnoRect(
-				Uno.Platform.iOS.Support.Pre_iOS8_HandleDeviceOrientation_Rect(
-					extern<Uno.Platform.iOS.uCGRect>"[UIApplication sharedApplication].statusBarFrame", null),
+				Uno.Platform.iOS.Support.Pre_iOS8_HandleDeviceOrientation_Rect(GetStatusBarCGRect(), null),
 				1);
 		}
+
+		// UIApplication.statusBarFrame is CGRectNull (at infinity) from iOS 27 on.
+		static extern Uno.Platform.iOS.uCGRect GetStatusBarCGRect()
+		@{
+		#if defined(__IPHONE_13_0) && __IPHONE_OS_VERSION_MAX_ALLOWED >= __IPHONE_13_0
+			if (@available(iOS 13.0, *))
+				return [UIApplication sharedApplication].keyWindow.windowScene.statusBarManager.statusBarFrame;
+		#endif
+			return [UIApplication sharedApplication].statusBarFrame;
+		@}
 
 		static float4 GetSafeFrame()
 		{
