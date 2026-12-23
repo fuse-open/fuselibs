@@ -66,6 +66,9 @@
 - Print object and array contents in console.log (#1528)
 - Allow Safari's Web Inspector to debug the JavaScript context on iOS (#1525)
 
+### Polyfills.Window
+- Fix `fetch` failing for a string as `body` without a `Content-Type`
+
 ### Other changes
 - Add Fuse.SecureStorage to store secrets in the iOS Keychain and the Android Keystore
 - Add Fuse.PlatformView to host SwiftUI and Jetpack Compose views (#1540)

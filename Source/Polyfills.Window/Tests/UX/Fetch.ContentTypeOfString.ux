@@ -1,0 +1,13 @@
+<Panel ux:Class="UX.Fetch.ContentTypeOfString">
+	<JavaScript>
+		function contentType(headers) {
+			var request = new Request("http://localhost", { method: "POST", headers: headers, body: "text" })
+			return request.headers.get("Content-Type")
+		}
+
+		exports.unspecified = contentType()
+		exports.json = contentType({ "Content-Type": "application/json" })
+	</JavaScript>
+	<FuseTest.DudElement StringValue="{unspecified}" ux:Name="unspecified"/>
+	<FuseTest.DudElement StringValue="{json}" ux:Name="json"/>
+</Panel>
