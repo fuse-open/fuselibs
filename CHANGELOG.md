@@ -88,6 +88,9 @@
 - `attract()`: don't throw when a new value removes the element that uses it
 - `spring()`: work again after its data is lost, and pass on that it was lost
 
+### Fuse.iOS.TextRenderer
+- Align text with `TextWrapping="NoWrap"` and `TextTruncation="None"`
+
 ### Fuse.Nodes
 - Fix an endless loop in `CancelInteractions` for elements with children, and cancel the interactions of all children
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
