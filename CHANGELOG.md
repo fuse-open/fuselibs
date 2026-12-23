@@ -18,6 +18,8 @@
 - Pass touches through native iOS panels that draw nothing (#1522)
 - Clip Android elements to their bounds when ClipToBounds is set (#1521)
 - Fix rendering and layout for Android edge-to-edge windows (#1519)
+- Deliver touches at the right position to rotated and scaled native views on Android
+- Deliver each touch once on iOS. A touch on a native view inside another one with input handling was raised twice, which cancelled drags and other gestures
 
 ### Fuse.Controls.Panels
 - Desktop: Pin pixel buffer with `GCHandle` in `Panel.Capture` `SavePng` to prevent GC relocation hazards and ensure `Bitmap` disposal
