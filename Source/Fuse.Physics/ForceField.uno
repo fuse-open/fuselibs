@@ -1,7 +1,6 @@
-
 namespace Fuse.Physics
 {
-	public abstract class ForceField: Behavior, IRule
+	public abstract class ForceField: Behavior, IRule, IIdleRule
 	{
 		World _world;
 
@@ -29,5 +28,15 @@ namespace Fuse.Physics
 		}
 
 		protected abstract void OnUpdate(double deltaTime, World world);
+
+		internal virtual bool IsIdle { get { return false; } }
+
+		bool IIdleRule.IsIdle { get { return IsIdle; } }
+
+		internal void Wake()
+		{
+			if (_world != null)
+				_world.Wake();
+		}
 	}
 }

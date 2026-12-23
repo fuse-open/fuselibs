@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.Physics.SpringPair" Width="400" Height="400">
+	<Panel ux:Name="a" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable />
+		<Spring Target="b" Length="100" />
+	</Panel>
+	<Panel ux:Name="b" Width="50" Height="50" X="300" Alignment="TopLeft" Color="#0f0" />
+</Panel>
