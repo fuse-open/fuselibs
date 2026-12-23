@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.Caching.ScaledFromZero">
+	<Panel Opacity="0.5">
+		<Rectangle Color="#F00" />
+		<Rotation Degrees="45" />
+		<Scaling ux:Name="_scaling" X="0" />
+	</Panel>
+</Panel>
