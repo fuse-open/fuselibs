@@ -34,6 +34,20 @@ namespace Fuse.Reactive.Bindings.Test
 		}
 
 		[Test]
+		//a `Snapshot` stops listening once it has its value, which must not keep that value from the others
+		public void Snapshot()
+		{
+			var p = new UX.DataSubscription.Snapshot();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				root.StepFrameJS();
+				Assert.AreEqual( "hi", p.before.Value );
+				Assert.AreEqual( "hi", p.snapshot.Value );
+				Assert.AreEqual( "hi", p.after.Value );
+			}
+		}
+
+		[Test]
 		//covers the deprecated support for {} bindings
 		public void Deprecated()
 		{

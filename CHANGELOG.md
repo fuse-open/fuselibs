@@ -44,6 +44,7 @@
 
 ### Fuse.Nodes
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
+- Fix a binding that never got its value, when it came after a `{Snapshot x}` of the same data
 
 ### Fuse.PushNotifications
 - Build with the current Android Gradle Plugin: google-services 4.6.0 and firebase-messaging 26.0.3, overridable in the project file. Android apps that use push notifications now need `minVersion` 24

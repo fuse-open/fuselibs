@@ -1,0 +1,8 @@
+<Panel ux:Class="UX.DataSubscription.Snapshot">
+	<JavaScript>
+		exports.a = "hi"
+	</JavaScript>
+	<Text Value="{a}" ux:Name="before"/>
+	<Text Value="{Snapshot a}" ux:Name="snapshot"/>
+	<Text Value="{a}" ux:Name="after"/>
+</Panel>
