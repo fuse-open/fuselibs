@@ -10,7 +10,7 @@ namespace Fuse.Controls.Native.Android
 		public ScrollView([UXParameter("Host")]IScrollViewHost host) { }
 	}
 
-	extern(Android) public class ScrollView : View, IScrollView
+	extern(Android) public class ScrollView : View, IScrollView, ICancelUserScroll
 	{
 		IScrollViewHost _host;
 
@@ -94,6 +94,17 @@ namespace Fuse.Controls.Native.Android
 		{
 			set { SetSnapMaxTransform(NativeHandle, value); }
 		}
+
+		void ICancelUserScroll.CancelUserScroll()
+		{
+			CancelUserScroll(NativeHandle);
+		}
+
+		[Foreign(Language.Java)]
+		void CancelUserScroll(Java.Object handle)
+		@{
+			((com.fuse.android.views.FuseScrollView)handle).cancelUserScroll();
+		@}
 
 		[Foreign(Language.Java)]
 		void SetUserScroll(Java.Object handle, bool isScroll)

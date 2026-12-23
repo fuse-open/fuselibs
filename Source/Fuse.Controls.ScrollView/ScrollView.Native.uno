@@ -5,8 +5,15 @@ using Fuse.Controls.Native;
 
 namespace Fuse.Controls
 {
-	public partial class ScrollViewBase
+	public partial class ScrollViewBase : Fuse.Input.INativeGestureParent
 	{
+		void Fuse.Input.INativeGestureParent.OnDescendantGestureCaptured()
+		{
+			var cancel = NativeView as ICancelUserScroll;
+			if (cancel != null)
+				cancel.CancelUserScroll();
+		}
+
 		IScrollView NativeScrollView
 		{
 			get { return NativeView as IScrollView; }

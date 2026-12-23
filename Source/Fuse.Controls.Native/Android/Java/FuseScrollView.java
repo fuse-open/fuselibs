@@ -13,6 +13,7 @@ public class FuseScrollView extends FrameLayout implements ScrollEventHandler {
 	private ViewGroup _currentScrollView = null;
 	private boolean _isHorizontal = false;
 	private boolean isScrolling = true;
+	private boolean _userScrollCancelled = false;
 	private android.widget.FrameLayout _container;
 
 	public FuseScrollView(android.content.Context context) {
@@ -150,21 +151,37 @@ public class FuseScrollView extends FrameLayout implements ScrollEventHandler {
 		//_currentScrollView.setLayoutParams(new ViewGroup.LayoutParams(params));
 	}
 
+	public void cancelUserScroll() {
+		if (_userScrollCancelled)
+			return;
+		_userScrollCancelled = true;
+		long now = android.os.SystemClock.uptimeMillis();
+		MotionEvent cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+		_currentScrollView.onTouchEvent(cancel);
+		cancel.recycle();
+		if (_scrollInteractionHandler != null)
+			_scrollInteractionHandler.onInteractionChanged(false);
+	}
+
 	@Override
 	public boolean onInterceptTouchEvent(MotionEvent ev) {
-		_currentScrollView.onInterceptTouchEvent(ev);
+		if (!_userScrollCancelled)
+			_currentScrollView.onInterceptTouchEvent(ev);
 		return true;
 	}
 
 	@Override
 	public boolean dispatchTouchEvent(MotionEvent ev) {
-		_currentScrollView.dispatchTouchEvent(ev);
+		if (ev.getActionMasked() == MotionEvent.ACTION_DOWN)
+			_userScrollCancelled = false;
+		if (!_userScrollCancelled)
+			_currentScrollView.dispatchTouchEvent(ev);
 		return super.dispatchTouchEvent(ev);
 	}
 
 	@Override
 	public boolean onTouchEvent(MotionEvent ev) {
-		if (this.isScrolling) {
+		if (this.isScrolling && !_userScrollCancelled) {
 			if (_scrollInteractionHandler != null) {
 				if (ev.getAction() == MotionEvent.ACTION_DOWN)
 					_scrollInteractionHandler.onInteractionChanged(true);
