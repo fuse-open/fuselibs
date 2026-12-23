@@ -192,7 +192,7 @@ namespace Fuse.Controls
 
 			var sz = Content.ArrangeMarginBox(Padding.XY, nlp);
 			Layouts.Layout.AdjustAlignBox(Content, sz, float4(Padding.XY,lp.Size-Padding.ZW),
-				align);
+				align, nlp);
 
 			_contentMarginSize = sz;
 			_contentAlignment = align;

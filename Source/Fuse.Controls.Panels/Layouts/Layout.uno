@@ -199,7 +199,8 @@ namespace Fuse.Layouts
 
 			TODO: this probably doesn't support `Element.Anchor`
 		*/
-		internal static void AdjustAlignBox(Visual node, float2 sz, float4 box, Alignment align)
+		internal static void AdjustAlignBox(Visual node, float2 sz, float4 box, Alignment align,
+			LayoutParams lp)
 		{
 			var pos = node.MarginBoxPosition;
 			var ha = AlignmentHelpers.GetHorizontalSimpleAlign(align);
@@ -209,7 +210,7 @@ namespace Fuse.Layouts
 			if (va != Alignment.Default)
 				pos.Y = SimpleOff( sz.Y, box.YW, va);
 
-			node.AdjustMarginBoxPosition( pos );
+			node.AdjustMarginBoxPosition( pos, lp );
 		}
 
 		static float SimpleOff(float sz, float2 range, SimpleAlignment align)
