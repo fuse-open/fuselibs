@@ -24,6 +24,7 @@
 - Android: Take `LineSpacing` in points instead of pixels
 
 ### Fuse.Controls.Panels
+- Android and iOS: Draw a `GraphicsView` again that was removed and added while a frame was scheduled
 - Desktop: Pin pixel buffer with `GCHandle` in `Panel.Capture` `SavePng` to prevent GC relocation hazards and ensure `Bitmap` disposal
 
 ### Fuse.Controls.Primitives
