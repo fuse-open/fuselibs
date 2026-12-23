@@ -53,6 +53,7 @@
 - Make the Android alarm receiver private, so other apps can't post notifications through it
 
 ### Fuse.Nodes
+- Fix an endless loop in `CancelInteractions` for elements with children, and cancel the interactions of all children
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
 
 ### Fuse.Physics

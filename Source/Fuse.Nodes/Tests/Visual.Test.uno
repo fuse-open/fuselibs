@@ -152,5 +152,95 @@ namespace Fuse.Test
 				Assert.AreEqual(InvalidateLayoutReason.NothingChanged,p.b.LayoutDirty);
 			}
 		}
+
+		class Interaction
+		{
+			public int Cancelled;
+
+			public Interaction(Visual visual)
+			{
+				visual.BeginInteraction(this, OnCancelled);
+			}
+
+			void OnCancelled()
+			{
+				//The interaction isn't ended, so when CancelInteractions goes round in circles it comes
+				//here again, and the test fails instead of hanging
+				if (++Cancelled > 1)
+					throw new Exception("The interaction was cancelled again");
+			}
+		}
+
+		class LinkedInteractions
+		{
+			readonly Visual _visual;
+			public int Cancelled;
+
+			public LinkedInteractions(Visual visual)
+			{
+				_visual = visual;
+				visual.BeginInteraction("a", End);
+				visual.BeginInteraction("b", End);
+			}
+
+			void End()
+			{
+				Cancelled++;
+				_visual.EndInteraction("a");
+				_visual.EndInteraction("b");
+			}
+		}
+
+		[Test]
+		public void CancelInteractionsEndingTogether()
+		{
+			var panel = new Fuse.Controls.Panel();
+			var linked = new LinkedInteractions(panel);
+			panel.CancelInteractions();
+			Assert.AreEqual(1, linked.Cancelled);
+			Assert.IsFalse(panel.IsInteracting);
+		}
+
+		[Test]
+		public void CancelInteractionsChildren()
+		{
+			var grandchild = new Fuse.Controls.Panel();
+			var child1 = new Fuse.Controls.Panel { Children = { grandchild } };
+			var child2 = new Fuse.Controls.Panel();
+			var parent = new Fuse.Controls.Panel { Children = { child1, child2 } };
+
+			var onParent = new Interaction(parent);
+			var onChild1 = new Interaction(child1);
+			var onChild2 = new Interaction(child2);
+			var onGrandchild = new Interaction(grandchild);
+
+			parent.CancelInteractions(Visual.CancelInteractionsType.Local);
+			Assert.AreEqual(1, onParent.Cancelled);
+			Assert.AreEqual(0, onChild1.Cancelled);
+
+			parent.EndInteraction(onParent);
+			parent.CancelInteractions();
+			Assert.AreEqual(1, onParent.Cancelled);
+			Assert.AreEqual(1, onChild1.Cancelled);
+			Assert.AreEqual(1, onChild2.Cancelled);
+			Assert.AreEqual(1, onGrandchild.Cancelled);
+		}
+
+		[Test]
+		//visuals next to it are left alone
+		public void CancelInteractionsSibling()
+		{
+			var child = new Fuse.Controls.Panel();
+			var visual = new Fuse.Controls.Panel { Children = { child } };
+			var sibling = new Fuse.Controls.Panel();
+			var parent = new Fuse.Controls.Panel { Children = { visual, sibling } };
+
+			var onChild = new Interaction(child);
+			var onSibling = new Interaction(sibling);
+
+			visual.CancelInteractions();
+			Assert.AreEqual(1, onChild.Cancelled);
+			Assert.AreEqual(0, onSibling.Cancelled);
+		}
 	}
 }

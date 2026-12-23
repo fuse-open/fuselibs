@@ -67,7 +67,7 @@ namespace Fuse
 
 				foreach (var id in ids)
 				{
-					if (_interactions.ContainsKey(id))
+					if (_interactions != null && _interactions.ContainsKey(id))
 					{
 						var i = _interactions[id];
 						i.Cancelled();
@@ -77,7 +77,7 @@ namespace Fuse
 
 			if (how == CancelInteractionsType.Recursive)
 			{
-				for (var v = FirstChild<Visual>(); v != null; v = NextSibling<Visual>())
+				for (var v = FirstChild<Visual>(); v != null; v = v.NextSibling<Visual>())
 					v.CancelInteractions(how);
 			}
 		}
