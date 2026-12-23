@@ -33,7 +33,7 @@ namespace Fuse.Controls
 			tv.TextTruncation = TextTruncation;
 			tv.TextWrapping = TextWrapping;
 			tv.LineSpacing = LineSpacing;
-			tv.FontSize = FontSize;
+			tv.FontSize = FontSizeScaled;
 			tv.Font = Font;
 			tv.TextAlignment = TextAlignment;
 			tv.TextColor = Color;
