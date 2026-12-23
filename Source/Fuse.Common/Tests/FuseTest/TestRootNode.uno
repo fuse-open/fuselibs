@@ -220,11 +220,16 @@ namespace FuseTest
 		public float StepIncrement { get { return _frameIncrement; } }
 
 		DrawContext _dc;
-		[Require("source.include", "uDroid/GLHelper.h")]
 		static void EnterBackgroundContext()
 		{
 			if defined(Android)
-				extern "GLHelper::SwapBackToBackgroundSurface()";
+				SwapBackToBackgroundSurface();
+		}
+
+		[Require("source.include", "uDroid/GLHelper.h")]
+		extern(Android) static void SwapBackToBackgroundSurface()
+		{
+			extern "GLHelper::SwapBackToBackgroundSurface()";
 		}
 
 		/**
