@@ -239,6 +239,8 @@ namespace Fuse.Controls
 
 			if defined(Android || iOS)
 			{
+				//it could have changed while this wasn't rooted
+				_inBackground = Fuse.Platform.Lifecycle.State == Fuse.Platform.ApplicationState.Background;
 				Fuse.Platform.Lifecycle.EnteringForeground += OnEnteringForeground;
 				Fuse.Platform.Lifecycle.EnteringBackground += OnEnteringBackground;
 			}
@@ -344,10 +346,10 @@ namespace Fuse.Controls
 		// used on platforms with native graphics views
 		void DrawFrame()
 		{
+			_frameScheduled = false;
+
 			if (_inBackground || !IsRootingCompleted)
 				return;
-
-			_frameScheduled = false;
 
 			var gv = NativeView as IGraphicsView;
 			if (gv != null)

@@ -23,6 +23,7 @@
 - Stop a native ScrollView from scrolling once a Fuse gesture inside it takes over, such as a `Draggable` drag
 
 ### Fuse.Controls.Panels
+- Android and iOS: Draw a `GraphicsView` again that was removed and added while a frame was scheduled
 - Desktop: Pin pixel buffer with `GCHandle` in `Panel.Capture` `SavePng` to prevent GC relocation hazards and ensure `Bitmap` disposal
 
 ### Fuse.Controls.Primitives
