@@ -197,8 +197,9 @@ namespace Fuse
 			List<IDataListener> listeners;
 			if (_dataListeners.TryGetValue(key, out listeners))
 			{
-				for (int i = 0; i < listeners.Count; i++)
-					listeners[i].OnDataChanged();
+				//a listener may remove itself when it's called
+				foreach (var listener in listeners.ToArray())
+					listener.OnDataChanged();
 			}
 		}
 

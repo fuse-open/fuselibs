@@ -55,6 +55,7 @@
 ### Fuse.Nodes
 - Fix an endless loop in `CancelInteractions` for elements with children, and cancel the interactions of all children
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
+- Fix a binding that never got its value, when it came after a `{Snapshot x}` of the same data
 
 ### Fuse.Physics
 - Stop the physics simulation while every element is at rest, also with `PointAttractor` and `Spring`, and move the element back inside `Bounds` when the layout changes
