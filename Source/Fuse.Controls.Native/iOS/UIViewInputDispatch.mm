@@ -81,11 +81,30 @@ void invokeOnSuperClass(id self, SEL _cmd, id touches, id uiEvent)
 	base(self, _cmd, touches, uiEvent);
 }
 
+bool isNearestInputHandler(UIView* self, UITouch* touch)
+{
+	for (UIView* v = touch.view; v != nil && v != self; v = v.superview)
+	{
+		if (objc_getAssociatedObject(v, InputHandlerKey) != NULL)
+			return false;
+	}
+	return true;
+}
+
 void dispatchEvent(int eventType, id self, id touches)
 {
 	InputHandler inputHandler = objc_getAssociatedObject(self, InputHandlerKey);
-	if (inputHandler != NULL)
-		inputHandler(eventType, objc_getAssociatedObject(self, VisualKey), [touches allObjects]);
+	if (inputHandler == NULL)
+		return;
+
+	NSMutableArray* own = [NSMutableArray array];
+	for (UITouch* touch in touches)
+	{
+		if (isNearestInputHandler((UIView*)self, touch))
+			[own addObject:touch];
+	}
+	if (own.count > 0)
+		inputHandler(eventType, objc_getAssociatedObject(self, VisualKey), own);
 }
 
 void touchesBegan(id self, SEL _cmd, id touches, id uiEvent)

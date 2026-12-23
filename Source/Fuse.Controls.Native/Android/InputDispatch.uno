@@ -323,11 +323,14 @@ namespace Fuse.Controls.Native.Android
 		public PointerEventData[] PointerEventDataForView(Java.Object rootView, Java.Object view, float pointDensity)
 		{
 			var pointerEventData = new PointerEventData[PointerCount];
-			var locationOnScreen = GetLocationOnScreen(view) - GetLocationOnScreen(rootView);
+			var mapped = new float[pointerEventData.Length * 2];
+			var mappedToRoot = MapToRoot(_handle, view, rootView, mapped);
+			var locationOnScreen = mappedToRoot ? float2(0) : GetLocationOnScreen(view) - GetLocationOnScreen(rootView);
 
 			for (var i = 0; i < pointerEventData.Length; i++)
 			{
-				var windowPoint = (locationOnScreen + GetPosition(i)) / pointDensity;
+				var position = mappedToRoot ? float2(mapped[i * 2], mapped[i * 2 + 1]) : GetPosition(i);
+				var windowPoint = (locationOnScreen + position) / pointDensity;
 				var pointerId = GetPointerId(i);
 
 				pointerEventData[i] = new PointerEventData()
@@ -354,6 +357,34 @@ namespace Fuse.Controls.Native.Android
 				return false;
 			}
 		}
+
+		[Foreign(Language.Java)]
+		static bool MapToRoot(Java.Object handle, Java.Object viewHandle, Java.Object rootHandle, float[] result)
+		@{
+			android.view.MotionEvent ev = (android.view.MotionEvent)handle;
+			android.view.View root = (android.view.View)rootHandle;
+			float[] pt = new float[2];
+			for (int i = 0; i < ev.getPointerCount(); i++) {
+				pt[0] = ev.getX(i);
+				pt[1] = ev.getY(i);
+				android.view.View v = (android.view.View)viewHandle;
+				while (v != root) {
+					if (!v.getMatrix().isIdentity())
+						v.getMatrix().mapPoints(pt);
+					pt[0] += v.getLeft();
+					pt[1] += v.getTop();
+					android.view.ViewParent parent = v.getParent();
+					if (!(parent instanceof android.view.View))
+						return false;
+					v = (android.view.View)parent;
+					pt[0] -= v.getScrollX();
+					pt[1] -= v.getScrollY();
+				}
+				result.set(i * 2, pt[0]);
+				result.set(i * 2 + 1, pt[1]);
+			}
+			return true;
+		@}
 
 		static int[] _locationOnScreen = new int[2];
 		float2 GetLocationOnScreen(Java.Object viewHandle)
