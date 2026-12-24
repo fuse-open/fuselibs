@@ -1,0 +1,12 @@
+<Panel ux:Class="UX.Draggable.OnTopDrop" Width="400" Height="400">
+	<WhileTrue ux:Name="go">
+		<Drop Source="box" Target="cover" />
+	</WhileTrue>
+	<Panel ux:Name="cover" Width="100" Height="100" X="200" Y="200" Alignment="TopLeft" Color="#00f" />
+	<Panel ux:Name="clip" Width="100" Height="100" Alignment="TopLeft" ClipToBounds="true">
+		<Panel ux:Name="box" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+			<Draggable ux:Name="drag" DrawOnTop="true" />
+			<Dropped To="cover" TargetHitAction="Snap" />
+		</Panel>
+	</Panel>
+</Panel>

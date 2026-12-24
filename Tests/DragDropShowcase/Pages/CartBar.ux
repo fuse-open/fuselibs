@@ -1,0 +1,26 @@
+<DockPanel ux:Class="CartBar" Height="64" Margin="6,4">
+	<Rectangle ux:Name="bg" Layer="Background" CornerRadius="12" Color="#1e293b" />
+	<Panel Dock="Right" Padding="12,0" HitTestMode="LocalBounds" Clicked="{clearCart}">
+		<Text Value="Clear" Width="40" TextAlignment="Center" Color="#94a3b8" FontSize="12" Alignment="Center" />
+	</Panel>
+	<StackPanel Padding="12,8" Alignment="VerticalCenter">
+		<Text Value="Cart: {cartItems} items" Color="#f8fafc" FontSize="15" />
+		<StackPanel Orientation="Horizontal" ItemSpacing="6">
+			<Text Value="Total USD {total}" Color="#94a3b8" FontSize="12" />
+			<WhileTrue Value="{discounted}">
+				<Text Value="coupon applied" Color="#34d399" FontSize="12" />
+			</WhileTrue>
+		</StackPanel>
+	</StackPanel>
+	<WhileDroppingBy SourceUxClass="ProductTile">
+		<Change bg.Color="#2563eb" Duration="0.1" />
+	</WhileDroppingBy>
+	<WhileDroppingBy SourceUxClass="ProductTile" Refused="true">
+		<Change bg.Color="#b91c1c" Duration="0.1" />
+		<Change soldOutHint.Opacity="1" Duration="0.1" />
+	</WhileDroppingBy>
+	<Text ux:Name="soldOutHint" Value="Sold out, can't add" Color="#fff" FontSize="12" Alignment="Center" Opacity="0" />
+	<Dropped ByUxClass="ProductTile" Accept="{cartAccepts}" Handler="{addToCart}">
+		<Scale Factor="1.06" Duration="0.12" />
+	</Dropped>
+</DockPanel>

@@ -51,7 +51,15 @@ namespace Fuse.Elements
 			dc.Clear(float4(0), 1);
 			//dc.PushScissor( new Recti(0, 0, fsz.X, fsz.Y));
 
-			DrawWithChildren(dc);
+			_drawDepth++;
+			try
+			{
+				DrawWithChildren(dc);
+			}
+			finally
+			{
+				_drawDepth--;
+			}
 
 			dc.PopRenderTargetFrustum();
 
@@ -69,6 +77,23 @@ namespace Fuse.Elements
 			if (Visibility != Visibility.Visible)
 				return;
 
+			if (SkipForDrawOnTop())
+				return;
+
+			_drawDepth++;
+			try
+			{
+				DrawElement(dc);
+			}
+			finally
+			{
+				_drawDepth--;
+			}
+			DrawOnTopElements(dc);
+		}
+
+		void DrawElement(DrawContext dc)
+		{
 			extern double cullTime;
 			if defined (FUSELIBS_PROFILING)
 				cullTime = Uno.Diagnostics.Clock.GetSeconds();

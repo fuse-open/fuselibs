@@ -1,0 +1,32 @@
+<Panel ux:Class="UX.Draggable.List" Width="400" Height="400">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable");
+		var result = Observable("");
+		module.exports = {
+			columns: [{ name: "a" }, { name: "b" }, { name: "c" }],
+			cards: [{ id: 7 }],
+			result: result,
+			onDrop: function(args) {
+				result.value = args.target.name + ":" + args.source.id + ":" + args.data;
+			}
+		};
+	</JavaScript>
+	<Text ux:Name="resultText" Value="{result}" Alignment="BottomRight" />
+	<Panel ux:Class="UX.ListCard" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable />
+		<Dropped ToTargetUxClass="UX.ListColumn" Data="{id}" TargetMissAction="Return" />
+	</Panel>
+	<Panel ux:Class="UX.ListColumn" Width="100" Height="100" Color="#ccc">
+		<Dropped ByUxClass="UX.ListCard" Handler="{onDrop}" />
+	</Panel>
+	<Panel Alignment="TopLeft">
+		<Each Items="{cards}">
+			<UX.ListCard />
+		</Each>
+	</Panel>
+	<StackPanel Orientation="Horizontal" Alignment="TopLeft" Y="200">
+		<Each Items="{columns}">
+			<UX.ListColumn />
+		</Each>
+	</StackPanel>
+</Panel>

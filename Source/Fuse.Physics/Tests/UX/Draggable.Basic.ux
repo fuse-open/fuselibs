@@ -1,0 +1,10 @@
+<Panel ux:Class="UX.Draggable.Basic" Width="400" Height="400">
+	<Panel ux:Name="holder">
+		<Panel ux:Name="box" Width="100" Height="100" Alignment="TopLeft" Color="#f00">
+			<Draggable ux:Name="drag"/>
+			<WhileDragging ux:Name="whileDragging"/>
+			<DragStarted><FuseTest.CountAction ux:Name="started"/></DragStarted>
+			<DragEnded><FuseTest.CountAction ux:Name="ended"/></DragEnded>
+		</Panel>
+	</Panel>
+</Panel>

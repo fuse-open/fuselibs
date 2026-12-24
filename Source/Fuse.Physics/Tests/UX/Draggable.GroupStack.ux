@@ -1,0 +1,17 @@
+<Panel ux:Class="UX.Draggable.GroupStack" Width="400" Height="400">
+	<Panel ux:Name="a" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable Group="g" Selected="true" GroupLayout="Stack" StackOffset="0,6" DrawOnTop="true" />
+		<Dropped To="target" TargetMissAction="Return" />
+		<WhileFollowing ux:Name="aFollowing" />
+	</Panel>
+	<Panel ux:Name="b" Width="50" Height="50" Y="60" Alignment="TopLeft" Color="#f00">
+		<Draggable Group="g" Selected="true" GroupLayout="Stack" DrawOnTop="true" />
+		<Dropped To="target" TargetMissAction="Return" />
+		<WhileFollowing ux:Name="bFollowing" />
+	</Panel>
+	<Panel ux:Name="c" Width="50" Height="50" Y="120" Alignment="TopLeft" Color="#f00">
+		<Draggable Group="g" Selected="true" GroupLayout="Stack" DrawOnTop="true" />
+		<Dropped To="target" TargetMissAction="Return" />
+	</Panel>
+	<Panel ux:Name="target" Width="40" Height="40" X="350" Y="350" Alignment="TopLeft" />
+</Panel>

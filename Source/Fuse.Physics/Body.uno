@@ -38,30 +38,69 @@ namespace Fuse.Physics
 		internal float3 _deltaFromCenter = float3(0);
 		internal ITransformOrigin _prevTransform;
 
+		float2 _pivot;
+
+		internal float2 Pivot { get { return _pivot; } }
+
+		internal float2 PivotWindowPosition
+		{
+			get { return Vector.Transform(float3(_pivot, 0), Visual.WorldTransform).XY; }
+		}
+
 		public void SetPointerPosition (float3 worldPos) {
 			_deltaFromCenter = float3(0);
-			_deltaFromCenter = worldPos - CenterPosition;
-
 			Element ele = Visual as Element;
+			if (ele != null)
+				SetPivot(ele.WindowToLocal(worldPos.XY));
+		}
 
-			if (ele != null) {
-				var localPos = float3(ele.ActualSize / 2, 0) + _deltaFromCenter;
+		internal void SetPivot(float2 localPos)
+		{
+			_deltaFromCenter = float3(0);
+			Element ele = Visual as Element;
+			if (ele == null)
+				return;
 
+			_pivot = localPos;
+			_deltaFromCenter = float3(localPos - ele.ActualSize / 2, 0);
+
+			if (_prevTransform == null)
 				_prevTransform = ele.TransformOrigin;
-				ele.ExplicitTransformOrigin = new Size2(
-					Size.Percent(localPos.X * 100 / Visual.LocalBounds.Maximum.X),
-					Size.Percent(localPos.Y * 100 / Visual.LocalBounds.Maximum.Y),
-				);
-			}
+			var before = ele.TransformOrigin.GetOffset(ele).XY;
+			ele.ExplicitTransformOrigin = new Size2(Size.Points(localPos.X), Size.Points(localPos.Y));
+			KeepPlaceAfterOriginChange(ele, before);
+		}
+
+		internal void MoveToward(float2 windowTarget, float fraction)
+		{
+			var d = WorldToMotionDelta(float3(PivotWindowPosition, 0), float3(windowTarget, 0));
+			_position += d * fraction;
 		}
 
 		public void ReleasePointer() {
 			_deltaFromCenter = float3(0);
 			Element ele = Visual as Element;
 
-			if (ele != null) {
+			if (ele != null && _prevTransform != null) {
+				var before = ele.TransformOrigin.GetOffset(ele).XY;
 				ele.TransformOrigin = _prevTransform;
+				_prevTransform = null;
+				KeepPlaceAfterOriginChange(ele, before);
 			}
+		}
+
+		void KeepPlaceAfterOriginChange(Element ele, float2 before)
+		{
+			var d = ele.TransformOrigin.GetOffset(ele).XY - before;
+			var m = ele.LocalTransform;
+			var shift = d - float2(d.X * m.M11 + d.Y * m.M21, d.X * m.M12 + d.Y * m.M22);
+			if (Vector.Length(shift) < 1e-4f)
+				return;
+
+			_position -= float3(shift, 0);
+			_translation.Vector = _position;
+			if (_draggable != null)
+				_draggable.Translation = float2(_position.X, _position.Y);
 		}
 
 		internal float3 CenterPosition
@@ -82,7 +121,7 @@ namespace Fuse.Physics
 				_position = float3(_draggable.Translation.X, _draggable.Translation.Y, 0);
 			_translation.Vector = _position;
 
-			Visual.Children.Add(_translation);
+			Visual.Children.Insert(0, _translation);
 
 			World = world;
 
@@ -122,6 +161,7 @@ namespace Fuse.Physics
 			if (_draggable != null)
 				_draggable.RemovePropertyListener(this);
 			Visual.Children.Remove(_translation);
+			_arrived = null;
 		}
 
 		internal static Body Pin(Visual n)
@@ -141,6 +181,8 @@ namespace Fuse.Physics
 			if (_motionOwner != null) return false;
 
 			_motionOwner = owner;
+			ClearGoal();
+			DraggableTrigger.DragBegan(Visual);
 
 			for (var fft = Visual.FirstChild<DragStarted>(); fft != null; fft = fft.NextSibling<DragStarted>())
 			{
@@ -150,18 +192,56 @@ namespace Fuse.Physics
 			return true;
 		}
 
-		internal void UnlockMotion()
+		internal bool TryFollow(object owner)
+		{
+			if (_motionOwner != null) return false;
+			_motionOwner = owner;
+			ClearGoal();
+			_velocity = float3(0);
+			DraggableTrigger.DragBegan(Visual);
+			return true;
+		}
+
+		internal void StopFollowing()
+		{
+			ReleasePointer();
+			_motionOwner = null;
+			DraggableTrigger.DragEnded(Visual);
+		}
+
+		internal void UnlockMotion(bool drop)
 		{
 			_motionOwner = null;
+			DraggableTrigger.DragEnded(Visual);
 
 			for (var fft = Visual.FirstChild<DragEnded>(); fft != null; fft = fft.NextSibling<DragEnded>())
 			{
 				fft.OnTriggered(this, _position);
 			}
 
-			for (var dropped = Visual.FirstChild<Dropped>(); dropped != null; dropped = dropped.NextSibling<Dropped>())
+			if (drop)
 			{
-				dropped.OnTriggered(this, _position);
+				Dropped best = null;
+				Element bestTarget = null;
+				var bestRatio = 0f;
+				for (var dropped = Visual.FirstChild<Dropped>(); dropped != null; dropped = dropped.NextSibling<Dropped>())
+				{
+					float ratio;
+					var target = dropped.FindHit(out ratio);
+					if (target != null && (best == null || ratio > bestRatio))
+					{
+						best = dropped;
+						bestTarget = target;
+						bestRatio = ratio;
+					}
+				}
+				if (best != null && Dropped.IsAccepted(bestTarget, Visual as Element))
+					best.DropOn(this, bestTarget);
+				else
+				{
+					for (var dropped = Visual.FirstChild<Dropped>(); dropped != null; dropped = dropped.NextSibling<Dropped>())
+						dropped.Missed(this);
+				}
 			}
 		}
 
@@ -187,7 +267,7 @@ namespace Fuse.Physics
 
 		internal bool IsAtRest
 		{
-			get { return _motionOwner == null && _velocity.X == 0 && _velocity.Y == 0 && _velocity.Z == 0; }
+			get { return _motionOwner == null && !_hasGoal && _velocity.X == 0 && _velocity.Y == 0 && _velocity.Z == 0; }
 		}
 
 		internal float3 WorldPosition
@@ -226,13 +306,13 @@ namespace Fuse.Physics
 
 				p.X = Math.Min(p.X, bmax.X-s.X);
 				p.Y = Math.Min(p.Y, bmax.Y-s.Y);
-				p.Z = Math.Max(p.Z, bmax.Z);
+				p.Z = Math.Min(p.Z, bmax.Z);
 
 				var d = (p-WorldPosition);
 
 				if (Vector.Length(d) > 0.01)
 				{
-					_position += d;
+					_position += WorldToMotionDelta(WorldPosition, p);
 					_translation.Vector = _position;
 					_velocity = float3(0);
 				}
@@ -240,6 +320,14 @@ namespace Fuse.Physics
 
 			if (_draggable != null)
 				_draggable.Translation = float2(_position.X, _position.Y);
+		}
+
+		float3 WorldToMotionDelta(float3 from, float3 to)
+		{
+			var space = Visual.Parent;
+			if (space == null)
+				return to - from;
+			return float3(space.WindowToLocal(to.XY) - space.WindowToLocal(from.XY), 0);
 		}
 
 		void ApplyFriction(double deltaTime)
@@ -252,9 +340,59 @@ namespace Fuse.Physics
 			}
 		}
 
+		bool _hasGoal;
+		float3 _goal;
+
+		internal bool HasGoal
+		{
+			get { return _hasGoal; }
+		}
+		Action _arrived;
+
+		internal void AnimateTo(float2 goal)
+		{
+			AnimateTo(goal, null);
+		}
+
+		internal void AnimateTo(float2 goal, Action arrived)
+		{
+			ClearGoal();
+			_goal = float3(goal, 0);
+			_hasGoal = true;
+			_arrived = arrived;
+			_velocity = float3(0);
+			World.Wake();
+		}
+
+		void ClearGoal()
+		{
+			_hasGoal = false;
+			var arrived = _arrived;
+			_arrived = null;
+			if (arrived != null)
+				UpdateManager.AddDeferredAction(arrived);
+		}
+
+		const float GoalSpeed = 12;
+
 		void ApplyMotion(double deltaTime)
 		{
 			if (_motionOwner != null) return;
+			if (_hasGoal)
+			{
+				var d = _goal - _position;
+				if (Vector.Length(d) < 0.5f)
+				{
+					_position = _goal;
+					ClearGoal();
+				}
+				else
+				{
+					_position += d * Math.Min(1f, (float)deltaTime * GoalSpeed);
+				}
+				_velocity = float3(0);
+				return;
+			}
 			_position += _velocity * (float)deltaTime * 5;
 			if (Vector.Length(_velocity) < RestVelocity)
 				_velocity = float3(0);
@@ -269,6 +407,9 @@ namespace Fuse.Physics
 				if (t.X != _position.X || t.Y != _position.Y)
 				{
 					_position = float3(t.X, t.Y, 0);
+					_velocity = float3(0);
+					ClearGoal();
+					_translation.Vector = _position;
 					World.Wake();
 				}
 			}

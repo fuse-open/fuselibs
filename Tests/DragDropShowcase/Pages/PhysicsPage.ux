@@ -1,0 +1,54 @@
+<DockPanel ux:Class="PhysicsPage">
+	<JavaScript File="../js/physics.js" />
+	<Text Dock="Top" Margin="10,6" Value="Drag the white ball near the red magnet and let go. Pull the green ball away from the grey one. Flick the yellow puck. Slide the blue knob." Color="#94a3b8" FontSize="11" TextWrapping="Wrap" />
+
+	<Panel ux:Name="slider" Dock="Bottom" Height="70" Margin="20,0,20,16">
+		<Rectangle ux:Name="track" Height="8" CornerRadius="4" Color="#334155" Alignment="VerticalCenter" />
+		<Panel ux:Name="knob" Width="36" Height="36" Alignment="Left">
+			<Draggable Axis="X" Bounds="slider" />
+			<DragEnded Handler="{knobEnded}" />
+			<WhileDragging><Scale Factor="1.3" Duration="0.1" /></WhileDragging>
+			<Circle Color="#38bdf8" />
+		</Panel>
+	</Panel>
+
+	<Panel ux:Name="arena" Margin="10">
+		<Rectangle Layer="Background" CornerRadius="12" Color="#111c33" />
+
+		<Panel ux:Name="ball" Width="44" Height="44" Alignment="TopLeft" Margin="30,30,0,0">
+			<Draggable />
+			<EnteredForceField ForceField="pull" Threshold="0.2" Handler="{entered}" />
+			<ExitedForceField ForceField="pull" Threshold="0.2" Handler="{exited}" />
+			<InForceFieldAnimation ForceField="pull" From="0" To="0.8">
+				<Change ballFill.Color="#ef4444" />
+				<Scale Factor="0.7" />
+			</InForceFieldAnimation>
+			<Circle ux:Name="ballFill" Color="#f8fafc" />
+		</Panel>
+
+		<Panel ux:Name="magnet" Width="80" Height="80" Alignment="TopRight" Margin="30">
+			<PointAttractor ux:Name="pull" Radius="160" Strength="250" />
+			<Text Value="magnet" Color="#fecaca" FontSize="11" Alignment="Center" />
+			<Circle Color="#7f1d1d" />
+			<Circle Margin="-60" Color="#7f1d1d33" />
+		</Panel>
+
+		<Panel ux:Name="anchor" Width="30" Height="30" Alignment="BottomLeft" Margin="60,0,0,140">
+			<Draggable />
+			<Circle Color="#64748b" />
+		</Panel>
+		<Panel ux:Name="bob" Width="40" Height="40" Alignment="BottomLeft" Margin="120,0,0,120">
+			<Draggable />
+			<Spring Target="anchor" Length="60" Stiffness="2" />
+			<DragStarted Handler="{bobStarted}" />
+			<Circle Color="#22c55e" />
+		</Panel>
+
+		<Panel ux:Name="puck" Width="50" Height="50" Alignment="BottomRight" Margin="0,0,40,40" Physics.Friction="0.002">
+			<Draggable Bounds="arena" />
+			<DragEnded Handler="{puckEnded}" />
+			<Rectangle CornerRadius="25" Color="#facc15" />
+			<Text Value="puck" Color="#422006" FontSize="11" Alignment="Center" />
+		</Panel>
+	</Panel>
+</DockPanel>

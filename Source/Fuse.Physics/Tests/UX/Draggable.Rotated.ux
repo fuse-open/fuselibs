@@ -1,0 +1,8 @@
+<Panel ux:Class="UX.Draggable.Rotated" Width="400" Height="400">
+	<Panel Alignment="TopLeft" Width="200" Height="200">
+		<Rotation Degrees="90" />
+		<Panel ux:Name="box" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+			<Draggable ux:Name="drag"/>
+		</Panel>
+	</Panel>
+</Panel>

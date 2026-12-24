@@ -602,6 +602,27 @@ namespace Fuse.Controls.Native
 		@}
 
 		[Foreign(Language.ObjC)]
+		public int IndexOfChild(ViewHandle childHandle)
+		@{
+			UIView* parent = (UIView*)@{Fuse.Controls.Native.ViewHandle:of(_this).NativeHandle:get()};
+			UIView* child = (UIView*)@{Fuse.Controls.Native.ViewHandle:of(childHandle).NativeHandle:get()};
+			NSUInteger index = [[parent subviews] indexOfObject:child];
+			return index == NSNotFound ? -1 : (int)index;
+		@}
+
+		public int ChildCount
+		{
+			get { return GetChildCount(); }
+		}
+
+		[Foreign(Language.ObjC)]
+		int GetChildCount()
+		@{
+			UIView* parent = (UIView*)@{Fuse.Controls.Native.ViewHandle:of(_this).NativeHandle:get()};
+			return (int)[[parent subviews] count];
+		@}
+
+		[Foreign(Language.ObjC)]
 		public void BringToFront()
 		@{
 			UIView* view = (UIView*)@{Fuse.Controls.Native.ViewHandle:of(_this).NativeHandle:get()};

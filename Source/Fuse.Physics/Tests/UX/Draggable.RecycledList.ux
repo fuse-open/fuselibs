@@ -1,0 +1,29 @@
+<Panel ux:Class="UX.Draggable.RecycledList" Width="400" Height="400">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable");
+		var result = Observable("");
+		var rows = [];
+		for (var i = 0; i < 100; i++) rows.push({ name: "r" + i });
+		module.exports = {
+			rows: rows,
+			result: result,
+			onDrop: function(args) { result.value = args.target.name; }
+		};
+	</JavaScript>
+	<Text ux:Name="resultText" Value="{result}" Alignment="BottomLeft" />
+	<Panel ux:Class="UX.RecycledCard" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable />
+		<Dropped ToTargetUxClass="UX.RecycledRow" TargetMissAction="Return" />
+	</Panel>
+	<Panel ux:Class="UX.RecycledRow" Height="50" Color="#ccc">
+		<Dropped ByUxClass="UX.RecycledCard" Handler="{onDrop}" />
+	</Panel>
+	<UX.RecycledCard />
+	<ScrollView ux:Name="scroll" Width="100" Height="200" X="200" Alignment="TopLeft">
+		<StackPanel ux:Name="list">
+			<Each Items="{rows}" Recycle="true" ItemSize="50">
+				<UX.RecycledRow />
+			</Each>
+		</StackPanel>
+	</ScrollView>
+</Panel>

@@ -191,6 +191,13 @@ namespace Fuse.Input
 			Gestures.RequestCaptureChange(this, args, captureType);
 		}
 
+		internal void RequestCapture( PointerEventArgs args )
+		{
+			if (_down.Count == 0)
+				return;
+			Capture(args);
+		}
+
 		internal void OnRequestChanged( PointerEventArgs args, CaptureType captureType )
 		{
 			//keep current state
