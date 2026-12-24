@@ -285,7 +285,10 @@ namespace Fuse.Controls.Native.Android
 		[Foreign(Language.Java)]
 		static void SetLineSpacing(Java.Object handle, float spacing)
 		@{
-			((android.widget.TextView)handle).setLineSpacing(spacing, 1.0f);
+			android.widget.TextView tv = (android.widget.TextView)handle;
+			float pixels = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP,
+				spacing, tv.getResources().getDisplayMetrics());
+			tv.setLineSpacing(pixels, 1.0f);
 		@}
 
 		[Foreign(Language.Java)]

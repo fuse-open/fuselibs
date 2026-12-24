@@ -21,6 +21,7 @@
 - Deliver touches at the right position to rotated and scaled native views on Android
 - Deliver each touch once on iOS. A touch on a native view inside another one with input handling was raised twice, which cancelled drags and other gestures
 - Stop a native ScrollView from scrolling once a Fuse gesture inside it takes over, such as a `Draggable` drag
+- Android: Take `LineSpacing` in points instead of pixels
 
 ### Fuse.Controls.Panels
 - Desktop: Pin pixel buffer with `GCHandle` in `Panel.Capture` `SavePng` to prevent GC relocation hazards and ensure `Bitmap` disposal
