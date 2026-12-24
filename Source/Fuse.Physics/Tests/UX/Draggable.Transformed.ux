@@ -1,0 +1,10 @@
+<Panel ux:Class="UX.Draggable.Transformed" Width="400" Height="400">
+	<Panel ux:Name="rotated" Width="50" Height="50" X="50" Y="50" Alignment="TopLeft" Color="#f00">
+		<Rotation Degrees="90" />
+		<Draggable ux:Name="rotatedDrag" />
+	</Panel>
+	<Panel ux:Name="scaled" Width="50" Height="50" X="50" Y="250" Alignment="TopLeft" Color="#0f0">
+		<Scaling Factor="0.5" />
+		<Draggable ux:Name="scaledDrag" />
+	</Panel>
+</Panel>

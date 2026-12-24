@@ -1,0 +1,17 @@
+<Panel ux:Class="UX.Draggable.TwoTargets" Width="400" Height="400">
+	<Panel ux:Name="box" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable />
+		<Dropped To="target" TargetHitAction="Snap" TargetMissAction="Return" />
+		<Dropped To="bin" TargetHitAction="Snap" TargetMissAction="Return" />
+	</Panel>
+	<Panel ux:Name="target" Width="100" Height="100" X="250" Y="250" Alignment="TopLeft" Color="#0f0">
+		<Dropped By="box">
+			<FuseTest.CountAction ux:Name="received" />
+		</Dropped>
+	</Panel>
+	<Panel ux:Name="bin" Width="100" Height="100" X="250" Y="140" Alignment="TopLeft" Color="#00f">
+		<Dropped By="box">
+			<FuseTest.CountAction ux:Name="binned" />
+		</Dropped>
+	</Panel>
+</Panel>

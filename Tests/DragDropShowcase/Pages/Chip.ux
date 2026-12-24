@@ -1,0 +1,10 @@
+<Panel ux:Class="Chip" Height="30" Padding="10,0">
+	<string ux:Property="Label" />
+	<bool ux:Property="Active" />
+	<Rectangle ux:Name="pill" Layer="Background" CornerRadius="15" Color="#1e293b" />
+	<Text Value="{ReadProperty this.Label}" Color="#94a3b8" FontSize="12" Alignment="Center" ux:Name="label"/>
+	<WhileTrue Value="{ReadProperty this.Active}">
+		<Change pill.Color="#2563eb" Duration="0.1" />
+		<Change label.Color="#ffffff" Duration="0.1" />
+	</WhileTrue>
+</Panel>

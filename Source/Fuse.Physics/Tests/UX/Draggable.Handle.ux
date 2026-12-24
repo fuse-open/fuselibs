@@ -1,0 +1,6 @@
+<Panel ux:Class="UX.Draggable.Handle" Width="400" Height="400">
+	<Panel ux:Name="box" Width="100" Height="100" Alignment="TopLeft" Color="#f00">
+		<Panel ux:Name="grip" Width="20" Height="20" Alignment="TopLeft" Color="#000" />
+		<Draggable ux:Name="drag" Handle="grip" />
+	</Panel>
+</Panel>

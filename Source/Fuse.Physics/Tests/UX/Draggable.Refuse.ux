@@ -1,0 +1,15 @@
+<Panel ux:Class="UX.Draggable.Refuse" Width="400" Height="400">
+	<Panel ux:Name="box" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable />
+		<Dropped To="target" TargetMissAction="Return" />
+		<WhileDraggingOver Target="target" ux:Name="overOk" />
+		<WhileDraggingOver Target="target" Refused="true" ux:Name="overRefused" />
+	</Panel>
+	<Panel ux:Name="target" Width="100" Height="100" X="250" Y="250" Alignment="TopLeft" Color="#0f0">
+		<Dropped By="box" Accept="false" ux:Name="targetDropped">
+			<FuseTest.CountAction ux:Name="received" />
+		</Dropped>
+		<WhileDroppingBy Source="box" ux:Name="byOk" />
+		<WhileDroppingBy Source="box" Refused="true" ux:Name="byRefused" />
+	</Panel>
+</Panel>

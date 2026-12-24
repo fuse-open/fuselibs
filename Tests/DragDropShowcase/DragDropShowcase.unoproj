@@ -1,0 +1,19 @@
+{
+  "Title": "Drag and Drop Showcase",
+  "RootNamespace": "",
+  "Packages": [
+    "Fuse",
+    "FuseJS"
+  ],
+  "Includes": [
+    "*",
+    "Pages/*.ux:UX",
+    "js/*.js:Bundle"
+  ],
+  "iOS": {
+    "BundleIdentifier": "com.apps.dragdropshowcase"
+  },
+  "Android": {
+    "Package": "com.apps.dragdropshowcase"
+  }
+}
