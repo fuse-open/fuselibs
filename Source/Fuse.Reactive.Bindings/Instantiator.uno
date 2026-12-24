@@ -79,6 +79,7 @@ namespace Fuse.Reactive
 		public TemplateMatch Template;
 		public bool Fresh;
 		public bool Quiet;
+		public bool RemoveAnimated;
 	}
 
 	struct TemplateMatch
@@ -848,7 +849,7 @@ namespace Fuse.Reactive
 			if (_availableItemsById != null)
 			{
 				foreach (var kvp in _availableItemsById)
-					DisposeWindowItem(kvp.Value, _recycle);
+					DisposeWindowItem(kvp.Value, _recycle && !kvp.Value.RemoveAnimated);
 				_availableItemsById.Clear();
 			}
 
@@ -887,8 +888,12 @@ namespace Fuse.Reactive
 
 			if (animate && _recycle)
 			{
-				DisposeWindowItem(wi);
-				return;
+				if (wi.Id == null || (_availableItemsById != null && _availableItemsById.ContainsKey(wi.Id)))
+				{
+					DisposeWindowItem(wi);
+					return;
+				}
+				wi.RemoveAnimated = true;
 			}
 
 			bool generic = wi.Id == null;

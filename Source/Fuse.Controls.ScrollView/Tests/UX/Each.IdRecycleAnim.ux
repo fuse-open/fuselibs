@@ -11,6 +11,7 @@
 		exports.addLate = function() { exports.items.insertAt(12, make(next++)) }
 		exports.removeLate = function() { exports.items.removeAt(12) }
 		exports.appendRow = function() { exports.items.add(make(next++)) }
+		exports.moveRow = function() { var it = exports.items.getAt(1); exports.items.removeAt(1); exports.items.insertAt(3, it) }
 		exports.replaceRows = function() {
 			var all = []; for (var i = 0; i < exports.items.length; ++i) all.push(exports.items.getAt(i))
 			all.splice(5, 1)
@@ -35,5 +36,6 @@
 	<FuseTest.Invoke Handler="{addLate}" ux:Name="CallAddLate"/>
 	<FuseTest.Invoke Handler="{removeLate}" ux:Name="CallRemoveLate"/>
 	<FuseTest.Invoke Handler="{appendRow}" ux:Name="CallAppend"/>
+	<FuseTest.Invoke Handler="{moveRow}" ux:Name="CallMove"/>
 	<FuseTest.Invoke Handler="{replaceRows}" ux:Name="CallReplace"/>
 </ScrollView>

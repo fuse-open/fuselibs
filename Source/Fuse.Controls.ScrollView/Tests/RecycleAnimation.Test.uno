@@ -216,6 +216,36 @@ namespace Fuse.Controls.ScrollViewTest
 			}
 		}
 
+		static Fuse.Controls.Panel Row(Fuse.Controls.Panel list, int index)
+		{
+			for (int i = 0; i < list.Children.Count; ++i)
+			{
+				var row = list.Children[i] as Fuse.Controls.Panel;
+				if (row != null && row.Color.W > 0 && index-- == 0)
+					return row;
+			}
+			return null;
+		}
+
+		[Test]
+		public void MoveWithIdentityKeyKeepsTheRow()
+		{
+			var p = new UX.EachIdRecycleAnim();
+			using (var root = TestRootPanel.CreateWithChild(p, int2(100,200)))
+			{
+				root.StepFrameJS();
+				Settle(root);
+				var moved = Row(p.list, 1);
+				var other = Row(p.list, 2);
+				Assert.AreEqual("", Change(root, p.list, p.CallMove));
+				Assert.AreEqual(moved, Row(p.list, 3));
+				Assert.AreEqual(other, Row(p.list, 1));
+				Assert.AreEqual(150, moved.ActualPosition.Y, 0.5f);
+				Settle(root);
+				Assert.AreEqual("100 ", Change(root, p.list, p.CallRemove));
+			}
+		}
+
 		[Test]
 		public void DeferredInsertRemoveMatchesPlain()
 		{
