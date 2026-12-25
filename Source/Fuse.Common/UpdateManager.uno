@@ -47,6 +47,7 @@ namespace Fuse
 		public Action action;
 		public IUpdateListener update;
 		public bool removed;
+		public bool background;
 		public int deferFrame;
 		public int sequence;
 
@@ -166,6 +167,16 @@ namespace Fuse
 			//us.sequence = sequence;
 
 			var s = _stages[(int)stage];
+			s.Insert( s.Listeners, us );
+		}
+
+		internal static void AddBackgroundAction(Action pu)
+		{
+			var us = new UpdateListener();
+			us.action = pu;
+			us.background = true;
+
+			var s = _stages[(int)UpdateStage.Primary];
 			s.Insert( s.Listeners, us );
 		}
 
@@ -295,9 +306,13 @@ namespace Fuse
 			_frameIndex++;
 		}
 
+		static bool _hadWork;
+		internal static bool HadWork { get { return _hadWork; } }
+
 		static Stage _currentStage = null;
 		public static void Update()
 		{
+			_hadWork = false;
 			ProcessPostActions();
 			ProcessStages();
 		}
@@ -364,6 +379,7 @@ namespace Fuse
 					}
 					else
 					{
+						_hadWork = true;
 						try
 						{
 							ul.Invoke();
@@ -385,6 +401,8 @@ namespace Fuse
 			for (int i=0; i < stage.Listeners.Count; ++i)
 			{
 				var ul = stage.Listeners[i];
+				if (!ul.removed && !ul.background)
+					_hadWork = true;
 				try
 				{
 					ul.Invoke();
@@ -411,6 +429,7 @@ namespace Fuse
 		{
 			for (var a = stage.GetFirstPriorityAction(); a != null; a = stage.GetFirstPriorityAction())
 			{
+				_hadWork = true;
 				try
 				{
 					a.Invoke();
