@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.Timeline.BoundProgress">
+	<Translation ux:Name="T"/>
+	<Slider ux:Name="S" Minimum="0" Maximum="1" Value="0.6"/>
+	<Timeline ux:Name="L" Progress="{ReadProperty S.Value}">
+		<Change T.X="100" Duration="1"/>
+	</Timeline>
+</Panel>

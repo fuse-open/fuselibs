@@ -1,0 +1,9 @@
+<Panel ux:Class="UX.PlayerRetime">
+	<Translation ux:Name="T"/>
+	<WhileTrue ux:Name="W">
+		<Change T.X="100" Duration="1"/>
+	</WhileTrue>
+	<Timeline ux:Name="Loop" PlayMode="Wrap">
+		<Change T.Y="100" Duration="1"/>
+	</Timeline>
+</Panel>

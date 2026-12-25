@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.Cycle.EqualRange">
+	<Translation ux:Name="T"/>
+	<WhileTrue Value="true">
+		<Cycle Target="T.X" Low="0" High="0"/>
+		<Cycle Target="T.Y" Low="1" High="1"/>
+	</WhileTrue>
+</Panel>

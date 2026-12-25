@@ -1,0 +1,13 @@
+<Panel ux:Class="UX.Change.Feedback">
+	<Panel ux:Name="Box" Width="100" Height="10" Alignment="TopLeft"/>
+	<Panel ux:Name="Fade" Opacity="0.8"/>
+	<WhileTrue ux:Name="W">
+		<Change Box.Width="width(Box) * 1.2"/>
+	</WhileTrue>
+	<WhileTrue ux:Name="F1">
+		<Change Fade.Opacity="{ReadProperty Fade.Opacity} * 0.9"/>
+	</WhileTrue>
+	<WhileTrue ux:Name="F2">
+		<Change Fade.Opacity="0.7"/>
+	</WhileTrue>
+</Panel>

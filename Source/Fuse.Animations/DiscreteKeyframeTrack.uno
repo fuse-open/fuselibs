@@ -15,6 +15,7 @@ namespace Fuse.Animations
 		
 		public KeyframeInterpolation Interpolation { get; set; }
 		
+		const float _zeroTolerance = 1e-05f;
 		double _duration;
 		bool _init;
 		void Init()
@@ -41,6 +42,15 @@ namespace Fuse.Animations
 			double interval, SeekDirection dir,
 			out object value, out double strength)
 		{
+			Init();
+			if (_frames.Count > 0 && _duration < _zeroTolerance)
+			{
+				value = _frames[_frames.Count-1].ObjectValue;
+				strength = progress > 0 ? 1 : 0;
+				return ((dir == SeekDirection.Forward ? progress >= 1 : progress <= 0) ?
+					SeekResult.Complete : SeekResult.None) | SeekResult.Stable;
+			}
+
 			return (this as DiscreteTrackProvider).GetSeekTime(tas, progress * _duration, interval, dir,
 				out value, out strength );
 		}
@@ -58,10 +68,11 @@ namespace Fuse.Animations
 			}
 			
 			int segment = -1;
-			while (segment < (_frames.Count-2) && _frames[segment+1].Time <= elapsed)
+			while (segment < (_frames.Count-1) && _frames[segment+1].Time <= elapsed + _zeroTolerance)
 				++segment;
 
-			if (segment == -1)
+			var atRest = _duration < _zeroTolerance && dir == SeekDirection.Backward && elapsed <= _zeroTolerance;
+			if (segment == -1 || atRest)
 			{
 				value = _frames[0].ObjectValue;
 				strength = 0;

@@ -1,0 +1,6 @@
+<Panel ux:Class="UX.RangeAnimation.Initial">
+	<Translation ux:Name="T"/>
+	<RangeAnimation ux:Name="R" Minimum="0" Maximum="100" Value="50">
+		<Change T.X="100" Duration="1"/>
+	</RangeAnimation>
+</Panel>

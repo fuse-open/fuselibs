@@ -1,0 +1,11 @@
+<Panel ux:Class="UX.ProgressAnimation.Source">
+	<Slider ux:Name="S" Minimum="0" Maximum="100"/>
+	<Translation ux:Name="T"/>
+	<WhileTrue ux:Name="W" Value="true">
+		<Panel>
+			<ProgressAnimation ux:Name="P" Source="S">
+				<Change T.X="100" Duration="1"/>
+			</ProgressAnimation>
+		</Panel>
+	</WhileTrue>
+</Panel>

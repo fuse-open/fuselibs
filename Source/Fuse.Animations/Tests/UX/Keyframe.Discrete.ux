@@ -1,0 +1,19 @@
+<Panel ux:Class="UX.Keyframe.Discrete">
+	<Panel ux:Name="One"/>
+	<Panel ux:Name="Two"/>
+	<Panel ux:Name="Zero"/>
+	<WhileTrue ux:Name="W">
+		<Change Target="One.Visibility">
+			<Keyframe Visibility="Hidden" Time="0.2"/>
+		</Change>
+		<Change Target="Two.Visibility" Delay="0.2">
+			<Keyframe Visibility="Hidden" Time="0.2"/>
+			<Keyframe Visibility="Collapsed" Time="0.5"/>
+		</Change>
+	</WhileTrue>
+	<WhileTrue ux:Name="WZero">
+		<Change Target="Zero.Visibility">
+			<Keyframe Visibility="Hidden" Time="0"/>
+		</Change>
+	</WhileTrue>
+</Panel>

@@ -46,7 +46,12 @@ namespace Fuse.Triggers
 		public float Minimum
 		{
 			get { return _minimum; }
-			set { _minimum = value; }
+			set
+			{
+				_minimum = value;
+				if (IsRootingCompleted)
+					Seek(RelativeValue);
+			}
 		}
 
 		float _maximum = 1;
@@ -54,7 +59,12 @@ namespace Fuse.Triggers
 		public float Maximum
 		{
 			get { return _maximum; }
-			set { _maximum = value; }
+			set
+			{
+				_maximum = value;
+				if (IsRootingCompleted)
+					Seek(RelativeValue);
+			}
 		}
 
 		double _prevValue;
@@ -63,7 +73,16 @@ namespace Fuse.Triggers
 			base.OnRooted();
 
 			_prevValue = Value;
-			BypassSeek(_prevValue);
+			BypassSeek(RelativeValue);
+		}
+
+		double RelativeValue
+		{
+			get
+			{
+				var range = Maximum - Minimum;
+				return range == 0 ? (Value > Minimum ? 1f : 0f) : Math.Clamp( (Value - Minimum) / range, 0, 1);
+			}
 		}
 
 		void Update()
@@ -72,8 +91,7 @@ namespace Fuse.Triggers
 			var diff = p - _prevValue;
 			_prevValue = p;
 
-			var relative = Math.Clamp( (p - Minimum) / (Maximum - Minimum), 0, 1);
-			Seek(relative, diff >= 0 ? AnimationVariant.Forward : AnimationVariant.Backward);
+			Seek(RelativeValue, diff >= 0 ? AnimationVariant.Forward : AnimationVariant.Backward);
 		}
 	}
 }

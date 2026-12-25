@@ -62,23 +62,28 @@ namespace Fuse.Triggers
 			get { return _source; }
 			set
 			{
-				DeinitProgress();
+				if (_listening)
+					DeinitProgress();
 				_source = value;
-				InitProgress();
+				if (_listening)
+					InitProgress();
 			}
 		}
 
+		bool _listening;
 		IProgress _progress;
 		double _prevValue;
 		protected override void OnRooted()
 		{
 			base.OnRooted();
 
+			_listening = true;
 			InitProgress();
 		}
 
 		protected override void OnUnrooted()
 		{
+			_listening = false;
 			DeinitProgress();
 
 			base.OnUnrooted();

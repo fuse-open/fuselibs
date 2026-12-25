@@ -109,7 +109,7 @@ namespace Fuse.Triggers.Actions
 			if (_hasProgress)
 				return _progress;
 			if (_hasDelay)
-				return _delay / totalDuration;
+				return totalDuration > 0 ? _delay / totalDuration : 0;
 			return 0;
 		}
 
