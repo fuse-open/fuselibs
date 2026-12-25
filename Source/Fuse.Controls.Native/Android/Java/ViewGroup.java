@@ -81,9 +81,35 @@ public class ViewGroup extends FrameLayout {
 	}
 
 	public static void UpdateChildRect(View view, int x, int y, int w, int h) {
+		if (moveWithoutLayout(view, x, y, w, h))
+			return;
 		FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, h);
 		lp.setMargins(x, y, 0, 0);
 		view.setLayoutParams(lp);
+	}
+
+	private static boolean moveWithoutLayout(View view, int x, int y, int w, int h) {
+		if (view.isLayoutRequested() || view.getWidth() != w || view.getHeight() != h)
+			return false;
+		ViewParent parent = view.getParent();
+		if (!(parent instanceof FrameLayout) || !(view.getLayoutParams() instanceof FrameLayout.LayoutParams))
+			return false;
+		FrameLayout frame = (FrameLayout)parent;
+		FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams)view.getLayoutParams();
+		if (lp.width != w || lp.height != h || lp.rightMargin != 0 || lp.bottomMargin != 0)
+			return false;
+		if (view.getLeft() != frame.getPaddingLeft() + lp.leftMargin || view.getTop() != frame.getPaddingTop() + lp.topMargin)
+			return false;
+		int dx = x - lp.leftMargin;
+		int dy = y - lp.topMargin;
+		if (dx == 0 && dy == 0)
+			return true;
+		if (!(frame instanceof ViewGroup))
+			return false;
+		lp.setMargins(x, y, 0, 0);
+		view.offsetLeftAndRight(dx);
+		view.offsetTopAndBottom(dy);
+		return true;
 	}
 
 	private static float blurRadius(float sigma) {

@@ -10,6 +10,7 @@
 
 ### Fuse.Controls.Native
 - Fix VideoView crash on Android (#1538)
+- Android: moving or scrolling a native view no longer runs a layout pass on every frame
 - Stop retaining native views after use on iOS and Android (#1534)
 - Shrink the bundled Material Symbols font on Android (#1524)
 - Round native views to whole pixels on Android (#1530)
