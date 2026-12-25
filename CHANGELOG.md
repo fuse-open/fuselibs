@@ -26,10 +26,14 @@
 ### Fuse.Controls.Panels
 - Android and iOS: Draw a `GraphicsView` again that was removed and added while a frame was scheduled
 - Desktop: Pin pixel buffer with `GCHandle` in `Panel.Capture` `SavePng` to prevent GC relocation hazards and ensure `Bitmap` disposal
+- iOS: `Resize` now resizes every native view, such as a plain `Panel` or `Text`. Android: gradients follow `Resize`
 
 ### Fuse.Controls.Primitives
 - Rasterize transformed `FuseTextRenderer` text crisply at quantized world scale (`1.0x`-`4.0x`) without layout reflows
 - Native texts and fields that are made after the start follow the text size in the settings of the phone
+
+### Fuse.Controls.ScrollView
+- `ScrollingAnimation`: update when the size of the content or the view changes, and when `Range` or `Inverse` changes. `Inverse` starts at 1
 
 ### Fuse.Desktop
 - Propagate mouse button and modifier flags from `DesktopRootViewport` into `Fuse.Input.Pointer` events
@@ -55,10 +59,17 @@
 - Ask for the notification permission on Android 13 and later the first time a notification is scheduled
 - Make the Android alarm receiver private, so other apps can't post notifications through it
 
+### Fuse.Motion
+- `Type="Easing"`: keep the current speed when the target changes during the motion
+- `attract()`: don't throw when a new value removes the element that uses it
+- `spring()`: work again after its data is lost, and pass on that it was lost
+
 ### Fuse.Nodes
 - Fix an endless loop in `CancelInteractions` for elements with children, and cancel the interactions of all children
 - Expose `MouseButton`, `Modifiers`, and button/modifier state properties on `PointerEventData` and `PointerEventArgs`
 - Fix a binding that never got its value, when it came after a `{Snapshot x}` of the same data
+- `Change`: `DegreesZ` changes Z instead of Y
+- `Shear`: `DegreesX` and `DegreesY` return degrees
 
 ### Fuse.Physics
 - Stop the physics simulation while every element is at rest, also with `PointAttractor` and `Spring`, and move the element back inside `Bounds` when the layout changes

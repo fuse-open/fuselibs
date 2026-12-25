@@ -31,7 +31,7 @@ namespace Fuse.Animations
 			if (_handler != null)
 				_handler( _simulation.Position );
 
-			if (_simulation.IsStatic)
+			if (_simulation != null && _simulation.IsStatic)
 				StopListenUpdate();
 		}
 
@@ -75,7 +75,7 @@ namespace Fuse.Animations
 				_simulation.Start();
 			}
 
-			if (!_listenUpdate)
+			if (!_listenUpdate && _simulation != null)
 			{
 				UpdateManager.AddAction( OnUpdate );
 				_listenUpdate = true;

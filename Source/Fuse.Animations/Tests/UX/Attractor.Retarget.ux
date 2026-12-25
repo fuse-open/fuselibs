@@ -1,0 +1,4 @@
+<Panel ux:Class="UX.Attractor.Retarget">
+	<Translation ux:Name="tr"/>
+	<Attractor ux:Name="at" Target="tr.X" Type="Easing" Easing="Linear" DurationExp="0" Distance="500"/>
+</Panel>

@@ -102,5 +102,32 @@ namespace Fuse.Controls.ScrollViewTest
 				Assert.AreEqual(0.0f, TriggerProgress(sv.S1));
 			}
 		}
+
+		[Test]
+		public void ScrollingAnimationSizing()
+		{
+			var p = new UX.ScrollingAnimation.Sizing();
+			using (var root = TestRootPanel.CreateWithChild(p, int2(100)))
+			{
+				root.StepFrame();
+				Assert.AreEqual(1, TriggerProgress(p.inverse));
+				Assert.AreEqual(0, TriggerProgress(p.normal));
+
+				p.sv.ScrollPosition = float2(0,100);
+				root.StepFrame();
+				Assert.AreEqual(0.5, TriggerProgress(p.normal));
+
+				p.c.Height = 500;
+				root.StepFrame();
+				Assert.AreEqual(0.25, TriggerProgress(p.normal));
+				Assert.AreEqual(0.75, TriggerProgress(p.inverse));
+
+				p.normal.Inverse = true;
+				Assert.AreEqual(0.75, TriggerProgress(p.normal));
+
+				p.normal.Range = Fuse.Triggers.ScrollingAnimationRange.SnapEnd;
+				Assert.AreEqual(1, TriggerProgress(p.normal));
+			}
+		}
 	}
 }

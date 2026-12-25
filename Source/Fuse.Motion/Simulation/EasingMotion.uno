@@ -84,7 +84,7 @@ namespace Fuse.Motion.Simulation
 			var prevPos = _blender.Lerp(_source, _destination,
 				_easing.Map((float)_progress - 0.001f) );
 			var desiredVelocity = _blender.Weight( _blender.Sub(desiredPosition, prevPos),
-				1 / 0.001f );
+				_progressSpeed / 0.001 );
 
 			if (_isLocked)
 			{
@@ -108,7 +108,7 @@ namespace Fuse.Motion.Simulation
 
 			_transitionRemain -= elapsed;
 			var rtp = (float)(_transitionRemain / _transitionTime);
-			var tp = rtp;
+			var tp = rtp * rtp * (3 - 2 * rtp);
 
 			_velocity = _blender.Lerp(desiredVelocity, _transitionVelocity, tp);
 			_position = _blender.Lerp(desiredPosition, _transitionPosition, tp);
