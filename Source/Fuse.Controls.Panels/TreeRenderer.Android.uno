@@ -150,7 +150,10 @@ namespace Fuse.Controls
 			if (p is Control)
 				((Control)p).CompensateForScrollView(ref transform);
 
+			var oldSize = viewHandle.Size;
 			viewHandle.UpdateViewRect(transform, size, density);
+			if (viewHandle.Size != oldSize)
+				UpdateGradient(e, viewHandle);
 		}
 
 		void ITreeRenderer.Placed(Element e)
@@ -160,9 +163,14 @@ namespace Fuse.Controls
 			var actualSize = (int2)(e.ActualSize * density);
 			_elements[e].UpdateViewRect(actualPosition.X, actualPosition.Y, actualSize.X, actualSize.Y);
 
+			UpdateGradient(e, _elements[e]);
+		}
+
+		void UpdateGradient(Element e, ViewHandle viewHandle)
+		{
 			var control = e as Control;
 			if (control != null && NativeBackground.IsGradient(control.Background))
-				NativeBackground.TryApply(e, control.Background, _elements[e]);
+				NativeBackground.TryApply(e, control.Background, viewHandle);
 		}
 
 		void ITreeRenderer.RenderBoundsChanged(Element e) {}

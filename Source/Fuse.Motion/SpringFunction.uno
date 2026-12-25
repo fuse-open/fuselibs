@@ -67,8 +67,9 @@ namespace Fuse.Motion
 			void IListener.OnLostData(IExpression source)
 			{
 				StopSimulation();
+				_hasStartValue = false;
 				if (_listener != null)
-					_listener.OnLostData( source );
+					_listener.OnLostData( _sf );
 			}
 
 			void StartSimulation()

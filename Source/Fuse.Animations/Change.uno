@@ -155,8 +155,8 @@ namespace Fuse.Animations
 		/** Specifies the Z component of the target Value in degrees */
 		public float DegreesZ
 		{
-			get { return Math.RadiansToDegrees(Y); }
-			set { Y = Math.DegreesToRadians(value); }
+			get { return Math.RadiansToDegrees(Z); }
+			set { Z = Math.DegreesToRadians(value); }
 		}
 
 		/** Specifies the X and Y components of the target Value */
