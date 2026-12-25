@@ -33,6 +33,7 @@
     "Fuse.Motion",
     "Fuse.Navigation",
     "Fuse.Physics",
+    "Fuse.Reorder",
     "Fuse.Nodes.Test",
     "Fuse.Reactive.Bindings",
     "Fuse.Reactive.Bindings.Test",

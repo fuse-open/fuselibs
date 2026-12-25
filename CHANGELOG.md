@@ -98,6 +98,16 @@
 - Make `isRegisteredForRemoteNotifications` return the real state on iOS and Android
 - Support device tokens of any length on iOS
 
+### Fuse.Reactive.Bindings
+- Shift the rows of an `Each` with `Offset` when data is removed or inserted before it. The rows used to keep their old data, so one was shown twice or skipped
+- Release the data subscription of an `Each` row whose nodes are reused for another item
+
+### Fuse.Reorder
+- Add Fuse.Reorder: `Reorder` and `Reorderable` let the user drag the items of a list, row or grid to new places, with `Reordered` reporting `from`, `to` and `value` for the app to move the data
+- Add `WhileReordering`, `WhileReorderActive`, `ReorderStarted`, `ReorderEnded` and the `ReorderMove` action for buttons and screen readers
+- Add `Reorder.Group`, `Key` and `Accept` to drag items between panels, like the columns of a board, with `source` and `target` in `Reordered` and the `WhileReorderOver` trigger
+- Scroll the nearest `ScrollView` while an item is dragged near its edge, and keep the dragged row of an `Each` with `Recycle="true"` without creating the rows in between
+
 ### Fuse.Scripting
 - Stop retaining removed JavaScript trees, HTTP requests, and modules (#1537)
 - Replace third-party WebSocket libraries with native implementations (#1527)

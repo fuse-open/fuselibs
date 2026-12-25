@@ -1,0 +1,22 @@
+<Panel ux:Class="UX.Reorder.Tiles" Width="402" Height="900">
+	<ScrollView>
+		<WrapPanel ux:Name="grid" Padding="6" Alignment="TopCenter">
+			<Reorder ux:Name="reorder" />
+			<Panel ux:Name="t5" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="5" /></Panel>
+			<Panel ux:Name="t2" Width="224" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="2" /></Panel>
+			<Panel ux:Name="t6" Width="224" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="6" /></Panel>
+			<Panel ux:Name="t4" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="4" /></Panel>
+			<Panel ux:Name="t1" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="1" /></Panel>
+			<Panel ux:Name="t3" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="3" /></Panel>
+			<Panel ux:Name="t10" Width="224" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="10" /></Panel>
+			<Panel ux:Name="t7" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="7" /></Panel>
+			<Panel ux:Name="t8" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="8" /></Panel>
+			<Panel ux:Name="t11" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="11" /></Panel>
+			<Panel ux:Name="t9" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="9" /></Panel>
+			<Panel ux:Name="t12" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="12" /></Panel>
+			<Panel ux:Name="t13" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="13" /></Panel>
+			<Panel ux:Name="t14" Width="224" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="14" /></Panel>
+			<Panel ux:Name="t15" Width="108" Height="108" Margin="4" HitTestMode="LocalBounds"><Reorderable Value="15" /></Panel>
+		</WrapPanel>
+	</ScrollView>
+</Panel>

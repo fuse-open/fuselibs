@@ -9,6 +9,7 @@
     "Fuse.Navigation",
     "Fuse.Reactive.Bindings.Test",
     "Fuse.Reactive.Test",
+    "Fuse.Reorder",
     "Fuse.Scripting.JavaScript",
     "Fuse.Scripting.JavaScript.Test",
     "Fuse.Scripting.Test"

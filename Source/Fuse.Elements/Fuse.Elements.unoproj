@@ -23,7 +23,8 @@
     "Fuse.iOS",
     "Fuse.iOS.Bindings",
     "Fuse.Nodes.Test",
-    "Fuse.Physics"
+    "Fuse.Physics",
+    "Fuse.Reorder"
   ],
   "references": [
     "Uno.Graphics.Utils",
