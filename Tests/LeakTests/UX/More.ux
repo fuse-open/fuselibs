@@ -1,4 +1,6 @@
 <Panel ux:Class="UX.Leaks.MoreCollection">
+	<Panel ux:Class="UX.Leaks.RemovedWhileDeactivating" Height="4"><AddingAnimation><Move X="10" Duration="5" /></AddingAnimation><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.ChangeRemovedWhileActive" ux:Name="cra" Height="4"><WhileTrue Value="true"><Change cra.Opacity="0.5" Duration="5" /><Scale Factor="2" Duration="5" /></WhileTrue><Fuse.Leaks.Test.LeakCounter /></Panel>
 	<Panel ux:Class="UX.Leaks.TransformChild" Height="4"><Translation X="1" /><Rotation Degrees="1" /><Fuse.Leaks.Test.LeakCounter /></Panel>
 	<Panel ux:Class="UX.Leaks.KeepInViewSelf" Height="4"><KeepInView /><Fuse.Leaks.Test.LeakCounter /></Panel>
 	<Panel ux:Class="UX.Leaks.SwipeGestureSelf" Height="4"><SwipeGesture Direction="Left" Length="50" /><Fuse.Leaks.Test.LeakCounter /></Panel>

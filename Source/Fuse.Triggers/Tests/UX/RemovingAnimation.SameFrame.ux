@@ -1,0 +1,9 @@
+<Panel ux:Class="UX.RemovingAnimation.SameFrame">
+	<WhileTrue ux:Name="W">
+		<Panel ux:Name="C">
+			<RemovingAnimation>
+				<Change C.Opacity="0" Duration="0.3"/>
+			</RemovingAnimation>
+		</Panel>
+	</WhileTrue>
+</Panel>

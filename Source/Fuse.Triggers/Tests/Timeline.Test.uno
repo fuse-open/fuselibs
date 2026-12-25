@@ -466,5 +466,20 @@ namespace Fuse.Triggers.Test
 				Assert.AreEqual(0.5f, p.T.Progress);
 			}
 		}
+
+		[Test]
+		public void BoundProgress()
+		{
+			var p = new UX.Timeline.BoundProgress();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				root.StepFrame(0.1f);
+				Assert.AreEqual(60, p.T.X, 1e-3);
+				root.StepFrame(0.1f);
+				Assert.AreEqual(60, p.T.X, 1e-3);
+				p.S.Value = 0.2;
+				Assert.AreEqual(20, p.T.X, 1e-3);
+			}
+		}
 	}
 }

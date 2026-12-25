@@ -1,0 +1,16 @@
+<Panel ux:Class="UX.Keyframe.Delay">
+	<Translation ux:Name="T"/>
+	<WhileTrue ux:Name="W">
+		<Change Target="T.X" Delay="1">
+			<Keyframe Value="100" Time="0.5"/>
+			<Keyframe Value="50" Time="1"/>
+		</Change>
+		<Change Target="T.Y" Delay="1">
+			<Keyframe Value="10" Time="0"/>
+			<Keyframe Value="20" Time="1"/>
+		</Change>
+		<Change Target="T.Z">
+			<Keyframe Value="30" Time="0.5"/>
+		</Change>
+	</WhileTrue>
+</Panel>

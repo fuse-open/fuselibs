@@ -54,6 +54,7 @@ namespace Fuse.Animations
 					_vectorValue = ContinuousConverter.In(value);
 				else
 					_objectValue = value;
+				OnValueChanged();
 			}
 		}
 
@@ -121,7 +122,7 @@ namespace Fuse.Animations
 		public float X
 		{
 			get { return _vectorValue.X; }
-			set { _vectorValue.X = value; }
+			set { _vectorValue.X = value; OnValueChanged(); }
 		}
 
 		/** Specifies the X component of the target Value in degrees */
@@ -135,7 +136,7 @@ namespace Fuse.Animations
 		public float Y
 		{
 			get { return _vectorValue.Y; }
-			set { _vectorValue.Y = value; }
+			set { _vectorValue.Y = value; OnValueChanged(); }
 		}
 
 		/** Specifies the Y component of the target Value in degrees */
@@ -149,7 +150,7 @@ namespace Fuse.Animations
 		public float Z
 		{
 			get { return _vectorValue.Z; }
-			set { _vectorValue.Z = value; }
+			set { _vectorValue.Z = value; OnValueChanged(); }
 		}
 
 		/** Specifies the Z component of the target Value in degrees */
@@ -163,7 +164,7 @@ namespace Fuse.Animations
 		public float2 XY
 		{
 			get { return _vectorValue.XY; }
-			set { _vectorValue = float4(value,_vectorValue.Z,_vectorValue.W); }
+			set { _vectorValue = float4(value,_vectorValue.Z,_vectorValue.W); OnValueChanged(); }
 		}
 
 		/** Specifies the X and Y components of the target Value in degrees */
@@ -186,8 +187,18 @@ namespace Fuse.Animations
 			mixHandle = Animator.Mixer.Register( Animator.Target, Animator.MixOp );
 		}
 
+		protected override bool CanReapply
+		{
+			get
+			{
+				var handle = mixHandle as MixerHandle<T>;
+				return UpdateManager.CurrentStage != UpdateStage.Layout && (handle == null || !handle.IsWriting);
+			}
+		}
+
 		public override void Disable()
 		{
+			base.Disable();
 			if (mixHandle == null)
 				return;
 
@@ -219,8 +230,18 @@ namespace Fuse.Animations
 			mixHandle = Animator.Mixer.Register( Animator.Target, Animator.MixOp );
 		}
 
+		protected override bool CanReapply
+		{
+			get
+			{
+				var handle = mixHandle as MixerHandle<T>;
+				return UpdateManager.CurrentStage != UpdateStage.Layout && (handle == null || !handle.IsWriting);
+			}
+		}
+
 		public override void Disable()
 		{
+			base.Disable();
 			if (mixHandle == null)
 				return;
 

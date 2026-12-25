@@ -781,6 +781,8 @@ namespace Fuse.Triggers
 		{
 			Stop(true);
 			CleanupState();
+			if (!IsPreservedRootFrame)
+				SetDone(null, false);
 			UnrootActions();
 
 			base.OnUnrooted();

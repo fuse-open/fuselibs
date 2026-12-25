@@ -72,5 +72,17 @@ namespace Fuse.Animations.Test
 				Assert.AreEqual(0, p.t2.X);
 			}
 		}
+
+		[Test]
+		public void EqualRange()
+		{
+			var p = new UX.Cycle.EqualRange();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				root.StepFrame(0.1f);
+				Assert.IsTrue(p.T.X == 0);
+				Assert.IsTrue(p.T.Y == 1);
+			}
+		}
 	}
 }

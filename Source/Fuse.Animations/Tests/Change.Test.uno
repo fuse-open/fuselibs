@@ -69,5 +69,77 @@ namespace Fuse.Animations.Test
 				}
 			}
 		}
+
+		[Test]
+		public void LateValue()
+		{
+			var p = new UX.Change.LateValue();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				p.W.Value = true;
+				root.StepFrame(0.5f);
+				root.StepFrame(0.1f);
+				Assert.AreEqual(10, p.T.X, 1e-3);
+				Assert.AreEqual(Fuse.Elements.Visibility.Hidden, p.B.Visibility);
+				Assert.AreEqual(float2(10, 0), p.M.LocalToParent(float2(0)), 1e-3f);
+
+				p.C.Value = 50;
+				p.D.Value = Fuse.Elements.Visibility.Collapsed;
+				p.Mv.X = 30;
+				root.PumpDeferred();
+				Assert.AreEqual(50, p.T.X, 1e-3);
+				Assert.AreEqual(Fuse.Elements.Visibility.Collapsed, p.B.Visibility);
+				Assert.AreEqual(float2(30, 0), p.M.LocalToParent(float2(0)), 1e-3f);
+
+				p.W.Value = false;
+				root.StepFrame(0.5f);
+				root.StepFrame(0.1f);
+				Assert.AreEqual(0, p.T.X);
+				Assert.AreEqual(Fuse.Elements.Visibility.Visible, p.B.Visibility);
+
+				p.C.Value = 70;
+				root.StepFrame(0.1f);
+				Assert.AreEqual(0, p.T.X);
+			}
+		}
+
+		[Test]
+		public void LayoutFeedback()
+		{
+			var p = new UX.Change.Feedback();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				root.StepFrame(0.1f);
+				p.W.Value = true;
+				for (int i = 0; i < 5; ++i)
+					root.StepFrame(0.1f);
+				Assert.AreEqual(120, p.Box.ActualSize.X, 1e-2);
+
+				p.W.Value = false;
+				root.StepFrame(0.1f);
+				root.StepFrame(0.1f);
+				Assert.AreEqual(100, p.Box.ActualSize.X, 1e-2);
+			}
+		}
+
+		[Test]
+		public void MixedFeedback()
+		{
+			var p = new UX.Change.Feedback();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				root.StepFrame(0.1f);
+				p.F2.Value = true;
+				root.StepFrame(0.1f);
+				p.F1.Value = true;
+				root.StepFrame(0.1f);
+				root.StepFrame(0.1f);
+				var before = p.Fade.Opacity;
+				for (int i = 0; i < 5; ++i)
+					root.StepFrame(0.1f);
+				Assert.AreEqual(before, p.Fade.Opacity, 1e-4);
+				Assert.IsTrue(before > 0.5f);
+			}
+		}
 	}
 }

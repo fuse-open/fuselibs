@@ -44,7 +44,7 @@ namespace Fuse.Animations
 		public float X
 		{
 			get { return _vectorValue.X; }
-			set { _vectorValue.X = value; }
+			set { _vectorValue.X = value; OnValueChanged(); }
 		}
 		
 		/** The animation amount on the Y-axis. 
@@ -61,7 +61,7 @@ namespace Fuse.Animations
 		public float Y
 		{
 			get { return _vectorValue.Y; }
-			set { _vectorValue.Y = value; }
+			set { _vectorValue.Y = value; OnValueChanged(); }
 		}
 		
 		/** The animation amount on the Z-axis. 
@@ -78,7 +78,7 @@ namespace Fuse.Animations
 		public float Z
 		{
 			get { return _vectorValue.Z; }
-			set { _vectorValue.Z = value; }
+			set { _vectorValue.Z = value; OnValueChanged(); }
 		}
 
 		/** The animation amount in the 3 different dimensions.
@@ -95,7 +95,7 @@ namespace Fuse.Animations
 		public float3 Vector
 		{
 			get { return _vectorValue.XYZ; }
-			set { _vectorValue = float4(value, _vectorValue.W); }
+			set { _vectorValue = float4(value, _vectorValue.W); OnValueChanged(); }
 		}
 
 		[WeakReference]
@@ -162,6 +162,7 @@ namespace Fuse.Animations
 		
 		public override void Disable()
 		{
+			base.Disable();
 			if (mixHandle == null)
 				return;
 			mixHandle.Unregister();
@@ -359,7 +360,7 @@ namespace Fuse.Animations
 		public float Factor 
 		{ 
 			get { return X; }
-			set { _vectorValue = float4(value); }
+			set { _vectorValue = float4(value); OnValueChanged(); }
 		}
 
 		internal override void Update(Visual elm, Scaling t, float4 value)
@@ -414,7 +415,7 @@ namespace Fuse.Animations
 		public float2 XY
 		{
 			get { return _vectorValue.XY; }
-			set { _vectorValue = float4(value,_vectorValue.Z,_vectorValue.W); }
+			set { _vectorValue = float4(value,_vectorValue.Z,_vectorValue.W); OnValueChanged(); }
 		}
 
 		/** Shear angle in Degrees. */

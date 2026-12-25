@@ -1,0 +1,10 @@
+<Panel ux:Class="UX.Change.LateValue" Width="100" Height="100">
+	<Translation ux:Name="T"/>
+	<Panel ux:Name="B"/>
+	<Panel ux:Name="M" Width="10" Height="10" Alignment="TopLeft"/>
+	<WhileTrue ux:Name="W">
+		<Change ux:Name="C" T.X="10" Duration="0.1"/>
+		<Change ux:Name="D" B.Visibility="Hidden"/>
+		<Move ux:Name="Mv" Target="M" X="10" Duration="0.1"/>
+	</WhileTrue>
+</Panel>
