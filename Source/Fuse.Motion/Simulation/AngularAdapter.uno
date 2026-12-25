@@ -141,7 +141,7 @@ namespace Fuse.Motion.Simulation
 
 		public void Reset( T value )
 		{
-			_impl.Reset(value);
+			_impl.Reset(In(value));
 		}
 
 		public void Start()

@@ -53,7 +53,7 @@ namespace Fuse.Triggers
 
 			_args = pr;
 			_args.AddSubscriber();
-			Activate(OnDone);
+			DirectActivate(OnDone);
 		}
 
 		void OnDone()

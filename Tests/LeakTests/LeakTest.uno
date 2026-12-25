@@ -401,5 +401,15 @@ namespace Fuse.Leaks.Test
 		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
 		public void SweepClipToShape() { LeakCheck.AssertFreed(NewSweepClipToShape); }
 		static Node NewSweepClipToShape() { return new UX.Leaks.ClippedToShape(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void RemovedWhileDeactivating() { LeakCheck.AssertFreed(NewRemovedWhileDeactivating); }
+		static Node NewRemovedWhileDeactivating() { return new UX.Leaks.RemovedWhileDeactivating(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void ChangeRemovedWhileActive() { LeakCheck.AssertFreed(NewChangeRemovedWhileActive); }
+		static Node NewChangeRemovedWhileActive() { return new UX.Leaks.ChangeRemovedWhileActive(); }
 	}
 }

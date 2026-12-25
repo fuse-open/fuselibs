@@ -1,0 +1,6 @@
+<Panel ux:Class="UX.Trigger.ActionZeroDelay" xmlns:ft="FuseTest">
+	<WhileTrue ux:Name="W">
+		<ft:CountAction ux:Name="F" Delay="0"/>
+		<ft:CountAction ux:Name="B" Delay="0" When="Backward"/>
+	</WhileTrue>
+</Panel>

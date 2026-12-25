@@ -1,0 +1,5 @@
+<Panel ux:Class="UX.Attract.Degrees">
+	<AttractorConfig Unit="Degrees" ux:Global="attractDegrees"/>
+	<Slider Minimum="0" Maximum="360" Value="90" ux:Name="slider"/>
+	<Rotation Degrees="attract({Property slider.Value}, attractDegrees)" ux:Name="R"/>
+</Panel>

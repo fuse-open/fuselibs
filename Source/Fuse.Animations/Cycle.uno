@@ -156,6 +156,9 @@ namespace Fuse.Animations
 		{
 			get
 			{
+				if (High == Low)
+					return 0;
+
 				double v = 0;
 				if (IsZeroCrossing)
 					v = (0-Low) / (High - Low);

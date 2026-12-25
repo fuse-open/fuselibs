@@ -1,0 +1,4 @@
+<Panel ux:Class="UX.Attractor.Enabled">
+	<Translation ux:Name="T"/>
+	<Attractor ux:Name="A" Target="T.X" IsEnabled="false" Type="Easing" Easing="Linear" Duration="1" DurationExp="0"/>
+</Panel>

@@ -107,6 +107,7 @@ namespace Fuse.Animations
 			}
 		}
 		
+		const float _zeroTolerance = 1e-05f;
 		double _duration;
 		bool _init;
 		void Init()
@@ -132,6 +133,15 @@ namespace Fuse.Animations
 			double interval, SeekDirection dir, 
 			out float4 value, out double strength)
 		{
+			Init();
+			if (_frames.Count > 0 && _duration < _zeroTolerance)
+			{
+				value = _frames[_frames.Count-1].Value;
+				strength = Math.Clamp(progress, 0, 1);
+				return ( (dir == SeekDirection.Forward ? progress >= 1 : progress <= 0) ?
+					SeekResult.Complete : SeekResult.None) | SeekResult.Stable;
+			}
+
 			return (this as ContinuousTrackProvider).GetSeekTime(tas, progress * _duration, interval, dir,
 				out value, out strength );
 		}
@@ -154,16 +164,18 @@ namespace Fuse.Animations
 				
 			if (segment == 0)
 			{
-				var segmentProgress = elapsed / _frames[0].TimeDelta;
 				value = _frames[0].Value;
-				strength = segmentProgress;
+				if (_frames[0].TimeDelta < _zeroTolerance)
+					strength = (dir == SeekDirection.Forward ?
+						elapsed >= -_zeroTolerance : elapsed > _zeroTolerance) ? 1 : 0;
+				else
+					strength = Math.Clamp(elapsed / _frames[0].TimeDelta, 0, 1);
 			}
 			else
 			{
 				int previous = segment - 1;
 				
-				const float zeroTolerance = 1e-05f;
-				var segmentProgress = _frames[segment].TimeDelta < zeroTolerance ? 0.0 :
+				var segmentProgress = _frames[segment].TimeDelta < _zeroTolerance ? 0.0 :
 					Math.Clamp( (elapsed - _frames[previous].Time) /  _frames[segment].TimeDelta, 0, 1);
 			
 				value = _pointInterpolater( _frames[previous].Value, _frames[segment].Value,

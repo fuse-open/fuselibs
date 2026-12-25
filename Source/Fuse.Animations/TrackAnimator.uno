@@ -260,6 +260,13 @@ namespace Fuse.Animations
 		//source value for actual animation, along with common accessors (used by Easing)
 		internal float4 _vectorValue;
 		internal object _objectValue;
+
+		internal event Action ValueChanged;
+		internal void OnValueChanged()
+		{
+			if (ValueChanged != null)
+				ValueChanged();
+		}
 	}
 	
 
@@ -277,9 +284,77 @@ namespace Fuse.Animations
 			var pr = animator.GetProvider(Variant);
 			_continuousProvider = pr as ContinuousTrackProvider;
 			_discreteProvider = pr as DiscreteTrackProvider;
+			Animator.ValueChanged += OnValueChanged;
+		}
+
+		public override void Disable()
+		{
+			base.Disable();
+			Animator.ValueChanged -= OnValueChanged;
+		}
+
+		enum LastSeek
+		{
+			None,
+			Progress,
+			Time,
+		}
+		LastSeek _lastSeek;
+		double _seekPosition, _seekStrength;
+		SeekDirection _lastDirection;
+		bool _inSeek;
+
+		protected virtual bool CanReapply { get { return true; } }
+
+		void OnValueChanged()
+		{
+			if (_inSeek || !CanReapply)
+				return;
+
+			if (_lastSeek == LastSeek.Progress)
+				SeekProgress(_seekPosition, 0, _lastDirection, _seekStrength);
+			else if (_lastSeek == LastSeek.Time)
+				SeekTime(_seekPosition, 0, _lastDirection, _seekStrength);
+		}
+
+		internal override SeekResult SeekProgress(double progress, double interval, SeekDirection dir,
+			double strength )
+		{
+			MarkSeek(LastSeek.Progress, progress, dir, strength);
+			try
+			{
+				return SeekProgressImpl(progress, interval, dir, strength);
+			}
+			finally
+			{
+				_inSeek = false;
+			}
+		}
+
+		internal override SeekResult SeekTime(double elapsed, double interval, SeekDirection dir,
+			double strength )
+		{
+			MarkSeek(LastSeek.Time, elapsed, dir, strength);
+			try
+			{
+				return SeekTimeImpl(elapsed, interval, dir, strength);
+			}
+			finally
+			{
+				_inSeek = false;
+			}
+		}
+
+		void MarkSeek(LastSeek type, double position, SeekDirection dir, double strength)
+		{
+			_lastSeek = type;
+			_seekPosition = position;
+			_lastDirection = dir;
+			_seekStrength = strength;
+			_inSeek = true;
 		}
 		
-		internal override SeekResult SeekProgress(double progress, double interval, SeekDirection dir, 
+		SeekResult SeekProgressImpl(double progress, double interval, SeekDirection dir,
 			double strength )
 		{
 			if (_continuousProvider != null)
@@ -305,7 +380,7 @@ namespace Fuse.Animations
 			return SeekResult.Stable | SeekResult.Complete;
 		}
 		
-		internal override SeekResult SeekTime(double elapsed, double interval, SeekDirection dir,
+		SeekResult SeekTimeImpl(double elapsed, double interval, SeekDirection dir,
 			double strength )
 		{
 			double relTime;
