@@ -1,0 +1,15 @@
+<Panel ux:Class="UX.Reorder.Scroll" Width="200" Height="200">
+	<ScrollView ux:Name="scroll">
+		<StackPanel ux:Name="list">
+			<Reorder ux:Name="reorder" AutoScrollEdge="40" AutoScrollSpeed="600" />
+			<Panel Height="50" HitTestMode="LocalBounds"><Reorderable Value="0" /></Panel>
+			<Panel Height="50" HitTestMode="LocalBounds"><Reorderable Value="1" /></Panel>
+			<Panel Height="50" HitTestMode="LocalBounds"><Reorderable Value="2" /></Panel>
+			<Panel Height="50" HitTestMode="LocalBounds"><Reorderable Value="3" /></Panel>
+			<Panel Height="50" HitTestMode="LocalBounds"><Reorderable Value="4" /></Panel>
+			<Panel Height="50" HitTestMode="LocalBounds"><Reorderable Value="5" /></Panel>
+			<Panel Height="50" HitTestMode="LocalBounds"><Reorderable Value="6" /></Panel>
+			<Panel Height="50" HitTestMode="LocalBounds"><Reorderable Value="7" /></Panel>
+		</StackPanel>
+	</ScrollView>
+</Panel>

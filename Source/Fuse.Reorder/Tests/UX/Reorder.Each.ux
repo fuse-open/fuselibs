@@ -1,0 +1,24 @@
+<Panel ux:Class="UX.Reorder.Each" Width="400" Height="400">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable");
+		var items = Observable({ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" });
+		var log = Observable("");
+		function moved(args) {
+			log.value = args.from + ">" + args.to + ":" + args.value;
+			var item = items.getAt(args.from);
+			items.removeAt(args.from);
+			items.insertAt(args.to, item);
+		}
+		module.exports = { items: items, moved: moved, log: log };
+	</JavaScript>
+	<StackPanel ux:Name="list" Alignment="Top">
+		<Reorder Reordered="{moved}" />
+		<Each Items="{items}" IdentityKey="id" Reuse="Frame">
+			<Panel Height="50">
+				<Reorderable Value="{id}" />
+				<Text Value="{id}" />
+			</Panel>
+		</Each>
+	</StackPanel>
+	<Text ux:Name="log" Value="{log}" Alignment="Bottom" />
+</Panel>

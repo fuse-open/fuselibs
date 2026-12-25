@@ -1,0 +1,34 @@
+<Panel ux:Class="UX.Reorder.BoardRow" Width="400" Height="400">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable");
+		var column = Observable({ id: "a" }, { id: "b" });
+		var row = Observable({ id: "x" });
+		var lists = { column: column, row: row };
+		var log = Observable("");
+		function moved(args) {
+			log.value = args.from + ">" + args.to + ":" + args.value + ":" + args.source + ">" + args.target;
+			var source = lists[args.source], target = lists[args.target];
+			var item = source.getAt(args.from);
+			source.removeAt(args.from);
+			target.insertAt(args.to, item);
+		}
+		module.exports = { column: column, row: row, moved: moved, log: log };
+	</JavaScript>
+	<StackPanel ux:Name="columnList" Alignment="TopLeft" Width="100">
+		<Reorder Group="mixed" Key="column" Reordered="{moved}" />
+		<Each Items="{column}" IdentityKey="id">
+			<Panel Width="100" Height="50" HitTestMode="LocalBounds">
+				<Reorderable Value="{id}" />
+			</Panel>
+		</Each>
+	</StackPanel>
+	<StackPanel ux:Name="rowList" Orientation="Horizontal" ItemSpacing="10" Alignment="BottomLeft" Height="50" Width="400" Color="#0001">
+		<Reorder Group="mixed" Key="row" Reordered="{moved}" />
+		<Each Items="{row}" IdentityKey="id">
+			<Panel Width="100" Height="50" HitTestMode="LocalBounds">
+				<Reorderable Value="{id}" />
+			</Panel>
+		</Each>
+	</StackPanel>
+	<Text ux:Name="log" Value="{log}" Alignment="Center" />
+</Panel>

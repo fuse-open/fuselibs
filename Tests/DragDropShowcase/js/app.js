@@ -8,7 +8,8 @@ var names = [
 	["shop", "Shop"],
 	["inbox", "Inbox"],
 	["sorter", "Sorter"],
-	["physics", "Physics"]
+	["physics", "Physics"],
+	["reorder", "Reorder"]
 ];
 
 var scenarios = names.map(function(n) {

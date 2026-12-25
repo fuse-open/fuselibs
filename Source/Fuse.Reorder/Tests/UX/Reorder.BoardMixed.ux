@@ -1,0 +1,42 @@
+<Panel ux:Class="UX.Reorder.BoardMixed" Width="400" Height="400">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable");
+		var rows = Observable();
+		for (var i = 0; i < 40; i++)
+			rows.add({ id: "r" + i });
+		var tiles = Observable({ id: "t0" }, { id: "t1" }, { id: "t2" }, { id: "t3" });
+		var lists = { rows: rows, tiles: tiles };
+		var log = Observable("");
+		function moved(args) {
+			log.value = args.from + ">" + args.to + ":" + args.value + ":" + args.source + ">" + args.target;
+			var source = lists[args.source], target = lists[args.target];
+			var item = source.getAt(args.from);
+			source.removeAt(args.from);
+			target.insertAt(args.to, item);
+		}
+		module.exports = { rows: rows, tiles: tiles, moved: moved, log: log };
+	</JavaScript>
+	<Grid ColumnCount="2">
+		<ScrollView ux:Name="scroll">
+			<StackPanel ux:Name="rowList">
+				<Reorder Group="mixed" Key="rows" Reordered="{moved}" />
+				<Each Items="{rows}" IdentityKey="id" Recycle="true">
+					<Panel Width="100" Height="50" Alignment="Left" HitTestMode="LocalBounds">
+						<Reorderable Value="{id}" />
+					</Panel>
+				</Each>
+			</StackPanel>
+		</ScrollView>
+		<ScrollView>
+			<WrapPanel ux:Name="tileList" Alignment="Top">
+				<Reorder Group="mixed" Key="tiles" Reordered="{moved}" />
+				<Each Items="{tiles}" IdentityKey="id">
+					<Panel Width="100" Height="50" HitTestMode="LocalBounds">
+						<Reorderable Value="{id}" />
+					</Panel>
+				</Each>
+			</WrapPanel>
+		</ScrollView>
+	</Grid>
+	<Text ux:Name="log" Value="{log}" Alignment="Bottom" />
+</Panel>

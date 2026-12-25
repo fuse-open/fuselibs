@@ -8,7 +8,7 @@
 			</WrapPanel>
 			<StackPanel Height="64">
 				<Each Items="{log}">
-					<Text Value="{}" Color="#34d399" FontSize="11" TextWrapping="NoWrap" TextTruncation="Standard" />
+					<Text Value="{data()}" Color="#34d399" FontSize="11" TextWrapping="NoWrap" TextTruncation="Standard" />
 				</Each>
 			</StackPanel>
 		</StackPanel>
@@ -19,6 +19,7 @@
 			<Case String="inbox"><InboxPage /></Case>
 			<Case String="sorter"><SorterPage /></Case>
 			<Case String="physics"><PhysicsPage /></Case>
+			<Case String="reorder"><ReorderPage /></Case>
 		</Match>
 	</ClientPanel>
 </App>

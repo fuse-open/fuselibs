@@ -1,0 +1,28 @@
+{
+  "copyright": "Copyright (c) Fuse Open",
+  "description": "Library for reordering items by dragging them",
+  "publisher": "Fuse Open",
+  "outputType": "library",
+  "internalsVisibleTo": [
+    "Fuse.Reorder.Test"
+  ],
+  "references": [
+    "Uno.Collections"
+  ],
+  "projects": [
+    "../Fuse.Common/Fuse.Common.unoproj",
+    "../Fuse.Controls.Native/Fuse.Controls.Native.unoproj",
+    "../Fuse.Controls.Panels/Fuse.Controls.Panels.unoproj",
+    "../Fuse.Controls.ScrollView/Fuse.Controls.ScrollView.unoproj",
+    "../Fuse.Elements/Fuse.Elements.unoproj",
+    "../Fuse.Gestures/Fuse.Gestures.unoproj",
+    "../Fuse.Nodes/Fuse.Nodes.unoproj",
+    "../Fuse.Reactive.Bindings/Fuse.Reactive.Bindings.unoproj",
+    "../Fuse.Scripting/Fuse.Scripting.unoproj",
+    "../Fuse.Triggers/Fuse.Triggers.unoproj"
+  ],
+  "includes": [
+    "Docs/**:file",
+    "*.uno"
+  ]
+}

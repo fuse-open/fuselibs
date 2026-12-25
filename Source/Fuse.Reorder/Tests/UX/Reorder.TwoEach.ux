@@ -1,0 +1,32 @@
+<Panel ux:Class="UX.Reorder.TwoEach" Width="400" Height="400">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable");
+		var first = Observable({ id: "a1" }, { id: "a2" }, { id: "a3" });
+		var second = Observable({ id: "b1" }, { id: "b2" }, { id: "b3" });
+		var log = Observable("");
+		function moved(args) {
+			log.value = args.from + ">" + args.to + ":" + args.value;
+			var list = args.value.charAt(0) === "a" ? first : second;
+			var item = list.getAt(args.from);
+			list.removeAt(args.from);
+			list.insertAt(args.to, item);
+		}
+		module.exports = { first: first, second: second, moved: moved, log: log };
+	</JavaScript>
+	<StackPanel ux:Name="list" Alignment="Top">
+		<Reorder Reordered="{moved}" />
+		<Each Items="{first}" IdentityKey="id" Reuse="Frame">
+			<Panel Height="50">
+				<Reorderable Value="{id}" />
+				<Text Value="{id}" />
+			</Panel>
+		</Each>
+		<Each Items="{second}" IdentityKey="id" Reuse="Frame">
+			<Panel Height="50">
+				<Reorderable Value="{id}" />
+				<Text Value="{id}" />
+			</Panel>
+		</Each>
+	</StackPanel>
+	<Text ux:Name="log" Value="{log}" Alignment="Bottom" />
+</Panel>

@@ -1,0 +1,11 @@
+<Panel ux:Class="UX.Reorder.Grid" Width="150" Height="400">
+	<WrapPanel ux:Name="grid" Alignment="Top">
+		<Reorder ux:Name="reorder" />
+		<Panel ux:Name="g0" Width="50" Height="50" HitTestMode="LocalBounds"><Reorderable Value="0" /></Panel>
+		<Panel ux:Name="g1" Width="50" Height="50" HitTestMode="LocalBounds"><Reorderable Value="1" /></Panel>
+		<Panel ux:Name="g2" Width="50" Height="50" HitTestMode="LocalBounds"><Reorderable Value="2" /></Panel>
+		<Panel ux:Name="g3" Width="50" Height="50" HitTestMode="LocalBounds"><Reorderable Value="3" /></Panel>
+		<Panel ux:Name="g4" Width="50" Height="50" HitTestMode="LocalBounds"><Reorderable Value="4" /></Panel>
+		<Panel ux:Name="g5" Width="50" Height="50" HitTestMode="LocalBounds"><Reorderable Value="5" /></Panel>
+	</WrapPanel>
+</Panel>
