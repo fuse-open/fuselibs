@@ -78,10 +78,22 @@ namespace Fuse.Triggers
 			{
 				_range = value;
 				_hasRange = true;
+				if (_scrollable != null)
+					BypassSeek(OffsetScrollProgress);
 			}
 		}
 
-		public bool Inverse { get; set; }
+		public bool Inverse
+		{
+			get { return _inverse; }
+			set
+			{
+				_inverse = value;
+				if (_scrollable != null)
+					BypassSeek(OffsetScrollProgress);
+			}
+		}
+		bool _inverse;
 
 		float _from, _to;
 		bool _hasFrom, _hasTo;
@@ -143,10 +155,7 @@ namespace Fuse.Triggers
 				float range = _scrollable.ToScalarPosition(range2);
 
 				const float zeroTolerance = 1e-05f;
-				if (Math.Abs(range) < zeroTolerance)
-					return 0;
-
-				var p = Math.Clamp( at / range, 0, 1 );
+				var p = Math.Abs(range) < zeroTolerance ? 0f : Math.Clamp( at / range, 0, 1 );
 				return Inverse ? 1-p : p;
 			}
 		}
@@ -178,8 +187,12 @@ namespace Fuse.Triggers
 
 		void IPropertyListener.OnPropertyChanged(PropertyObject obj, Selector prop)
 		{
-			if (obj == _scrollable && prop == _scrollPositionName)
+			if (obj != _scrollable)
+				return;
+			if (prop == _scrollPositionName)
 				Seek(OffsetScrollProgress);
+			else if (prop == ScrollView.SizingChanged)
+				BypassSeek(OffsetScrollProgress);
 		}
 	}
 

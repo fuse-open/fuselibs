@@ -122,6 +122,12 @@ namespace Fuse.Controls
 				((Control)p).CompensateForScrollView(ref transform);
 
 			viewHandle.SetTransform(transform);
+
+			if (!viewHandle.NeedsRenderBounds && viewHandle.Size != e.ActualSize)
+			{
+				viewHandle.SetSize(e.ActualSize);
+				UpdateGradient(e, viewHandle);
+			}
 		}
 
 		void ITreeRenderer.RenderBoundsChanged(Element e)
@@ -139,6 +145,11 @@ namespace Fuse.Controls
 			else
 				viewHandle.SetSize(e.ActualSize);
 
+			UpdateGradient(e, viewHandle);
+		}
+
+		void UpdateGradient(Element e, ViewHandle viewHandle)
+		{
 			var control = e as Control;
 			if (control != null && NativeBackground.IsGradient(control.Background))
 				NativeBackground.TryApply(e, control.Background, viewHandle);
