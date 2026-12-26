@@ -1,0 +1,9 @@
+<Panel ux:Class="UX.ScrollingAnimation.Sizing" Width="100" Height="100">
+	<ScrollView ux:Name="sv">
+		<StackPanel>
+			<Panel ux:Name="c" Height="300"/>
+		</StackPanel>
+		<ScrollingAnimation ux:Name="inverse" Inverse="true"/>
+		<ScrollingAnimation ux:Name="normal"/>
+	</ScrollView>
+</Panel>

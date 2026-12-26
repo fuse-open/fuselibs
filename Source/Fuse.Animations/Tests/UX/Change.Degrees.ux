@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.Change.Degrees">
+	<Rotation ux:Name="r"/>
+	<Shear ux:Name="sh" DegreesX="30" DegreesY="20"/>
+	<WhileTrue ux:Name="t">
+		<Change Target="r.EulerAngle" DegreesZ="90"/>
+	</WhileTrue>
+</Panel>

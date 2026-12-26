@@ -232,7 +232,7 @@ namespace Fuse
 		/** Shortcut to `Degrees.X` */
 		public float DegreesX
 		{
-			get { return _vector.X; }
+			get { return Math.RadiansToDegrees(_vector.X); }
 			set
 			{
 				var r = Math.DegreesToRadians(value);
@@ -247,7 +247,7 @@ namespace Fuse
 		/** Shortcut to `Degrees.Y` */
 		public float DegreesY
 		{
-			get { return _vector.Y; }
+			get { return Math.RadiansToDegrees(_vector.Y); }
 			set
 			{
 				var r = Math.DegreesToRadians(value);
