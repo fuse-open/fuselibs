@@ -64,6 +64,32 @@
 - Stop the physics simulation while every element is at rest, also with `PointAttractor` and `Spring`, and move the element back inside `Bounds` when the layout changes
 - `PointAttractor` keeps pulling other elements while one sits at its center, and a `Spring` target no longer needs a `Draggable`
 - `PointAttractor` and `Spring` wait until elements are laid out, so `EnteredForceField` and `ExitedForceField` no longer fire when a page opens
+- Fix a crash when a `Draggable` element is removed while it is pressed or dragged, and dragging after it is added again
+- Keep the dragged element under the finger, also inside a scaled or rotated parent and with `Bounds`
+- Stop a fling when `Dropped` returns the element with `TargetMissAction="Return"`, and support `Return` with `ToTargetUxClass`
+- Find `ToTargetUxClass` targets added after the drag source, and ignore removed ones
+- Turn off `WhileDroppingBy` on the target when the dragged element is removed, and let `WhileDraggingOver` work again after it is added back
+- Don't fire `Dropped` when the dragged element is removed, and keep an explicitly set `Draggable` and `Handler` after unrooting
+- Add `DeactivateOnDrop` to `WhileDraggingOver` and `WhileDroppingBy` to turn them off when the drag ends
+- Take scaling and rotation into account when measuring the overlap between a dragged element and its targets
+- Setting `Draggable.Translation` moves the element in the same frame
+- `Dropped` handlers get `args.target` and `args.source`, the data of the target and dragged elements, so drops onto `Each` items can tell which item was hit
+- Document `Draggable`, `DragStarted`, `DragEnded`, `WhileDraggingOver`, `WhileDroppingBy` and `Dropped`
+- Add `Draggable.DrawOnTop` to draw the dragged element above everything else, so it can be dragged out of a `ScrollView`
+- Add `Draggable.HoldDuration` to start a drag only after a press and hold, so lists still scroll with a swipe
+- Add `Draggable.Handle` to start drags only from part of the element
+- Add `TargetHitAction="Snap"` to `Dropped`, which pulses once the element has landed on the target; animate `TargetMissAction="Return"`, and apply `AreaThreshold` to `Dropped`
+- Add the `Drop` trigger action to drop an element onto a target without dragging, for example from a button
+- Leave out parts of a drop target hidden by a `ScrollView` or `ClipToBounds`, and ignore hidden targets, also in the `Drop` action
+- With several `Dropped` triggers, drop only onto the target the element overlaps most, and apply `TargetMissAction` only when all of them miss
+- Add `TargetHitAction="Return"` to send the element back after a drop, for copy-style drops
+- `Snap` lines the element up with the visible part of a partly clipped target
+- `DrawOnTop` also applies while a `Drop` action, `Snap` or `Return` moves the element
+- Move dragged elements in their parent's space, so elements with their own `Rotation` or `Scaling` follow the finger, and keep the grabbed point under the finger without a jump when the drag starts or ends
+- Add `Draggable.TargetMode="Pointer"` to pick the drop target under the finger instead of the one the element overlaps most
+- Add `Draggable.Group` and `Draggable.Selected` to drag several selected elements together; the target's `Dropped` handler is called once per element, with `args.groupIndex` and `args.groupSize`
+- Add `Draggable.GroupLayout` (`Keep` or `Stack`), `Draggable.StackOffset` and `WhileFollowing` to arrange and style the elements that move along with a dragged group; they now scale and rotate around the same point as the dragged element
+- Add `Accept` to a target's `Dropped` to refuse drops, and `Refused` to `WhileDraggingOver` and `WhileDroppingBy` to show it
 
 ### Fuse.PushNotifications
 - Build with the current Android Gradle Plugin: google-services 4.6.0 and firebase-messaging 26.0.3, overridable in the project file. Android apps that use push notifications now need `minVersion` 24
@@ -76,6 +102,16 @@
 - Deliver taps that launch the app, and notifications in the foreground, through `UNUserNotificationCenter` on iOS, without breaking `Fuse.LocalNotifications`
 - Make `isRegisteredForRemoteNotifications` return the real state on iOS and Android
 - Support device tokens of any length on iOS
+
+### Fuse.Reactive.Bindings
+- Shift the rows of an `Each` with `Offset` when data is removed or inserted before it. The rows used to keep their old data, so one was shown twice or skipped
+- Release the data subscription of an `Each` row whose nodes are reused for another item
+
+### Fuse.Reorder
+- Add Fuse.Reorder: `Reorder` and `Reorderable` let the user drag the items of a list, row or grid to new places, with `Reordered` reporting `from`, `to` and `value` for the app to move the data
+- Add `WhileReordering`, `WhileReorderActive`, `ReorderStarted`, `ReorderEnded` and the `ReorderMove` action for buttons and screen readers
+- Add `Reorder.Group`, `Key` and `Accept` to drag items between panels, like the columns of a board, with `source` and `target` in `Reordered` and the `WhileReorderOver` trigger
+- Scroll the nearest `ScrollView` while an item is dragged near its edge, and keep the dragged row of an `Each` with `Recycle="true"` without creating the rows in between
 
 ### Fuse.Scripting
 - Stop retaining removed JavaScript trees, HTTP requests, and modules (#1537)

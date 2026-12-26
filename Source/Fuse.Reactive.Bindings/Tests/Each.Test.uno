@@ -370,6 +370,25 @@ namespace Fuse.Reactive.Test
 		}
 
 		[Test]
+		public void OffsetShiftsWhenDataChangesBeforeIt()
+		{
+			var e = new UX.Each.OffsetShift();
+			using (var root = TestRootPanel.CreateWithChild(e))
+			{
+				root.StepFrameJS();
+				Assert.AreEqual("3,4,5", GetText(e));
+
+				e.CallRemove.Perform();
+				root.StepFrameJS();
+				Assert.AreEqual("4,5,6", GetText(e));
+
+				e.CallInsert.Perform();
+				root.StepFrameJS();
+				Assert.AreEqual("3,4,5", GetText(e));
+			}
+		}
+
+		[Test]
 		public void FunctionBasic()
 		{
 			var e = new UX.Each.Function.Basic();

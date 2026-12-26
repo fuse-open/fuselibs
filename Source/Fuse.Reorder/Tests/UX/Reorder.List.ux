@@ -1,0 +1,21 @@
+<Panel ux:Class="UX.Reorder.List" Width="400" Height="400">
+	<StackPanel ux:Name="list" Alignment="Top">
+		<Reorder ux:Name="reorder" />
+		<WhileReorderActive ux:Name="listActive" />
+		<Panel ux:Name="a" Height="50" HitTestMode="LocalBounds">
+			<Reorderable ux:Name="ra" Value="a" />
+			<WhileReordering ux:Name="aReordering" />
+			<WhileReorderActive ux:Name="aActive" />
+		</Panel>
+		<Panel ux:Name="b" Height="50" HitTestMode="LocalBounds">
+			<Reorderable ux:Name="rb" Value="b" />
+			<WhileReorderActive ux:Name="bActive" />
+		</Panel>
+		<Panel ux:Name="c" Height="50" HitTestMode="LocalBounds">
+			<Reorderable ux:Name="rc" Value="c" />
+		</Panel>
+		<Panel ux:Name="d" Height="50" HitTestMode="LocalBounds">
+			<Reorderable ux:Name="rd" Value="d" />
+		</Panel>
+	</StackPanel>
+</Panel>

@@ -19,6 +19,10 @@ namespace Fuse.Reactive
 		Action _recycleChanged;
 		bool _recycleWindowSetByUser;
 		bool _recycleWindowWarned;
+		int _recyclePin = -1;
+		WindowItem _held;
+		bool _heldBefore;
+		bool _recycleSlidingUp;
 
 		internal bool RecycleEnabled
 		{
@@ -36,6 +40,120 @@ namespace Fuse.Reactive
 		{
 			get { return _recycleOverscan; }
 			set { _recycleOverscan = Math.Max(0, value); ScheduleRecycleUpdate(); }
+		}
+
+		internal void RecyclePin(int dataIndex)
+		{
+			if (_recyclePin == dataIndex)
+				return;
+			_recyclePin = dataIndex;
+			if (dataIndex < 0)
+				RecycleRelease();
+			ScheduleRecycleUpdate();
+		}
+
+		bool RecycleHold(WindowItem wi, bool animate)
+		{
+			if (!_recycle || animate || _recyclePin < 0 || _held != null)
+				return false;
+			var index = _watcher.GetWindowItemIndex(wi);
+			if (index < 0 || index + Offset != _recyclePin || _recyclePin >= DataCount || !Object.Equals(_watcher.GetData(_recyclePin), wi.Data))
+				return false;
+			_held = wi;
+			_heldBefore = _recycleSlidingUp;
+			return true;
+		}
+
+		WindowItem RecycleTakeHeld(WindowItem item, TemplateMatch f)
+		{
+			var held = _held;
+			if (held == null || !f.Matches(held.Template))
+				return null;
+			if (item.Id != null ? !Object.Equals(item.Id, held.Id) : !Object.Equals(item.Data, held.Data))
+				return null;
+			_held = null;
+			return held;
+		}
+
+		bool IsHeldData(int index)
+		{
+			var data = _watcher.GetData(index);
+			if (_held.Id != null)
+				return Object.Equals(_held.Id, _watcher.GetDataId(data));
+			return Object.Equals(_held.Data, data);
+		}
+
+		Action _recycleCheckHeld;
+		bool _recycleCheckHeldPending;
+
+		void RecycleRelocateHeld()
+		{
+			if (RecycleFindHeld() || _recycleCheckHeldPending)
+				return;
+			_recycleCheckHeldPending = true;
+			if (_recycleCheckHeld == null)
+				_recycleCheckHeld = RecycleCheckHeld;
+			UpdateManager.AddDeferredAction(_recycleCheckHeld);
+		}
+
+		void RecycleCheckHeld()
+		{
+			_recycleCheckHeldPending = false;
+			if (_held != null && !RecycleFindHeld())
+				RecycleRelease();
+		}
+
+		bool RecycleFindHeld()
+		{
+			var count = DataCount;
+			var pin = _recyclePin;
+			for (int d = 0; d < count; d++)
+			{
+				if (pin - d >= 0 && pin - d < count && IsHeldData(pin - d))
+				{
+					_recyclePin = pin - d;
+					return true;
+				}
+				if (d > 0 && pin + d < count && IsHeldData(pin + d))
+				{
+					_recyclePin = pin + d;
+					return true;
+				}
+				if (pin - d < 0 && pin + d >= count)
+					break;
+			}
+			return false;
+		}
+
+		void RecycleRelease()
+		{
+			var held = _held;
+			if (held == null)
+				return;
+			_held = null;
+			if (Parent != null)
+				DisposeWindowItem(held, true);
+			else
+				held.Dispose();
+		}
+
+		internal bool IsHeld(Node child)
+		{
+			return _held != null && _held.Nodes != null && _held.Nodes.Contains(child);
+		}
+
+		Node HeldLastNode
+		{
+			get
+			{
+				var nodes = _held != null ? _held.Nodes : null;
+				return nodes != null && nodes.Count > 0 ? nodes[nodes.Count - 1].GetLastNodeInGroup() : null;
+			}
+		}
+
+		float HeldLength
+		{
+			get { return HeldLastNode != null ? RecycleLength(_recyclePin) : 0; }
 		}
 
 		internal void RecycleWindowSetByUser()
@@ -101,6 +219,8 @@ namespace Fuse.Reactive
 			_topSpacer = null;
 			_bottomSpacer = null;
 			_recycleUpdatePending = false;
+			_recyclePin = -1;
+			RecycleRelease();
 			RecycleForget();
 		}
 
@@ -170,8 +290,9 @@ namespace Fuse.Reactive
 			var previousStart = 0f;
 			for (int i = 0; i < count; ++i)
 			{
-				var nodes = _watcher.GetWindowItem(i).Nodes;
-				if (nodes == null || nodes.Count == 0)
+				var wi = _watcher.GetWindowItem(i);
+				var nodes = wi.Nodes;
+				if (nodes == null || nodes.Count == 0 || wi.ReusedFrame == UpdateManager.FrameIndex)
 				{
 					previous = null;
 					continue;
@@ -317,15 +438,20 @@ namespace Fuse.Reactive
 			if (want != Limit)
 				Limit = want;
 			if (first != Offset)
+			{
+				_recycleSlidingUp = first > Offset;
 				Offset = first;
+				_recycleSlidingUp = false;
+			}
 			_recycleGrowFrom = -1;
 			_recycleSettled = true;
 
 			_recycleLastFirst = first;
 			_recycleTop = top;
 
-			_recycleHost.SetRecycleSpacerLength(_topSpacer, top);
-			_recycleHost.SetRecycleSpacerLength(_bottomSpacer, Math.Max(0, total - first - want) * average);
+			var held = HeldLength;
+			_recycleHost.SetRecycleSpacerLength(_topSpacer, Math.Max(0f, top - (_heldBefore ? held : 0f)));
+			_recycleHost.SetRecycleSpacerLength(_bottomSpacer, Math.Max(0f, (total - first - want) * average - (_heldBefore ? 0f : held)));
 		}
 
 		void RetryRecycle()

@@ -83,7 +83,7 @@ namespace Fuse.Reactive
 			}
 		}
 
-		object GetData(int dataIndex)
+		internal object GetData(int dataIndex)
 		{
 			var e = _items as object[];
 			if (e != null) return e[dataIndex];
@@ -145,7 +145,7 @@ namespace Fuse.Reactive
 			Obtain the ID of an item based on the data. This uses the Identity properties.
 			@return id if found, null if not found or no matching ids configured
 		*/
-		object GetDataId(object data)
+		internal object GetDataId(object data)
 		{
 			switch (Identity)
 			{
@@ -297,18 +297,28 @@ namespace Fuse.Reactive
 
 		void IObserver.OnRemoveAt(int index)
 		{
-			Animate = true;
-			RemovedDataAt(index);
-			Animate = false;
+			if (index < Offset)
+				RemovedDataAt(Offset);
+			else
+			{
+				Animate = true;
+				RemovedDataAt(index);
+				Animate = false;
+			}
 			TrimAndPad();
 			_listener.DataChanged();
 		}
 
 		void IObserver.OnInsertAt(int index, object value)
 		{
-			Animate = true;
-			InsertedDataAt(index);
-			Animate = false;
+			if (index < Offset)
+				InsertedDataAt(Offset);
+			else
+			{
+				Animate = true;
+				InsertedDataAt(index);
+				Animate = false;
+			}
 			TrimAndPad();
 			_listener.DataChanged();
 		}

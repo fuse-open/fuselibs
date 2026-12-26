@@ -15,6 +15,7 @@
     "Fuse.Elements.Test",
     "Fuse.iOS",
     "Fuse.iOS.Bindings",
+    "Fuse.Reorder",
     "Fuse.Views"
   ],
   "references": [

@@ -1,0 +1,18 @@
+<Panel ux:Class="UX.Draggable.Drop" Width="400" Height="400">
+	<Panel ux:Name="target" Width="100" Height="100" X="250" Y="250" Alignment="TopLeft" Color="#0f0">
+		<WhileDroppingBy Source="box" ux:Name="dropping"/>
+		<WhileDroppingBy Source="box" DeactivateOnDrop="true" ux:Name="droppingOff"/>
+		<Dropped By="box" ux:Name="received">
+			<FuseTest.CountAction ux:Name="receivedCount"/>
+		</Dropped>
+	</Panel>
+	<Panel ux:Name="holder">
+		<Panel ux:Name="box" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+			<Draggable ux:Name="drag"/>
+			<WhileDraggingOver Target="target" ux:Name="over"/>
+			<WhileDraggingOver Target="target" DeactivateOnDrop="true" ux:Name="overOff"/>
+			<WhileDraggingOver Target="target" AreaThreshold="0.5" ux:Name="overHalf"/>
+			<Dropped To="target" TargetMissAction="Return" ux:Name="dropped"/>
+		</Panel>
+	</Panel>
+</Panel>

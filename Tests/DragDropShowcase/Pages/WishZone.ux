@@ -1,0 +1,11 @@
+<Panel ux:Class="WishZone" Width="64" Height="64">
+	<Circle ux:Name="bg" Layer="Background" Color="#3b0764" />
+	<StackPanel Alignment="Center">
+		<Text Value="Wish" Width="56" TextAlignment="Center" Color="#f0abfc" FontSize="11" Alignment="HorizontalCenter" />
+		<Text Value="{wishCount}" Width="56" TextAlignment="Center" Color="#fff" FontSize="14" Alignment="HorizontalCenter" />
+	</StackPanel>
+	<WhileDroppingBy SourceUxClass="ProductTile">
+		<Change bg.Color="#c026d3" Duration="0.1" />
+	</WhileDroppingBy>
+	<Dropped ByUxClass="ProductTile" Handler="{addToWishlist}" />
+</Panel>

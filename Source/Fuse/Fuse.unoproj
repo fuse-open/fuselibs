@@ -36,6 +36,7 @@
     "../Fuse.Reactive.Bindings/Fuse.Reactive.Bindings.unoproj",
     "../Fuse.Reactive.Expressions/Fuse.Reactive.Expressions.unoproj",
     "../Fuse.Reactive/Fuse.Reactive.unoproj",
+    "../Fuse.Reorder/Fuse.Reorder.unoproj",
     "../Fuse.Scripting.JavaScript/Fuse.Scripting.JavaScript.unoproj",
     "../Fuse.Scripting/Fuse.Scripting.unoproj",
     "../Fuse.Selection/Fuse.Selection.unoproj",

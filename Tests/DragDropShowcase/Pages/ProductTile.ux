@@ -1,0 +1,24 @@
+<Panel ux:Class="ProductTile" ux:Name="tile" Height="130">
+	<Draggable HoldDuration="0.25" DrawOnTop="true" TargetMode="Pointer" />
+	<DragStarted Handler="{dragStarted}" />
+	<Dropped ToTargetUxClass="CartBar" Data="{id}" TargetHitAction="Return" TargetMissAction="Return" />
+	<Dropped ToTargetUxClass="WishZone" Data="{id}" TargetHitAction="Return" TargetMissAction="Return" />
+	<WhileDraggingOver ToTargetUxClass="CartBar" />
+	<WhileDraggingOver ToTargetUxClass="WishZone" />
+	<WhileDragging>
+		<Scale Factor="0.6" Duration="0.15" Easing="QuadraticOut" />
+		<Change tile.Opacity="0.9" Duration="0.15" />
+	</WhileDragging>
+
+	<WhileTrue Value="{soldOut}">
+		<Panel Alignment="TopRight" Margin="8" Padding="6,2">
+			<Rectangle Layer="Background" CornerRadius="6" Color="#0008" />
+			<Text Value="Sold out" Color="#fff" FontSize="10" />
+		</Panel>
+	</WhileTrue>
+	<StackPanel Alignment="Bottom" Padding="10,8">
+		<Text Value="{name}" Color="#fff" FontSize="14" />
+		<Text Value="USD {price}" Color="#ffffffcc" FontSize="12" />
+	</StackPanel>
+	<Rectangle Layer="Background" CornerRadius="12" Color="{color}" />
+</Panel>

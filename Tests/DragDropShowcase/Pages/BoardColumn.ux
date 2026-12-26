@@ -1,0 +1,19 @@
+<DockPanel ux:Class="BoardColumn" ux:Name="column" Margin="3">
+	<Rectangle ux:Name="bg" Layer="Background" CornerRadius="10" Color="#1e293b" />
+	<DockPanel Dock="Top" Padding="8,6">
+		<Text Value="{name}" Color="#e2e8f0" FontSize="13" Dock="Left" />
+		<Text Value="{count}" Color="#94a3b8" FontSize="12" Dock="Right" />
+	</DockPanel>
+	<ScrollView>
+		<StackPanel Padding="6" ItemSpacing="6">
+			<Each Items="{cards}"><TaskCard /></Each>
+		</StackPanel>
+	</ScrollView>
+	<WhileDroppingBy SourceUxClass="TaskCard" DeactivateOnDrop="true">
+		<Change bg.Color="#334155" Duration="0.12" />
+	</WhileDroppingBy>
+	<WhileDroppingBy SourceUxClass="TaskCard" DeactivateOnDrop="true" Refused="true">
+		<Change bg.Color="#7f1d1d" Duration="0.12" />
+	</WhileDroppingBy>
+	<Dropped ByUxClass="TaskCard" Accept="{hasRoom}" Handler="{moveCard}" />
+</DockPanel>
