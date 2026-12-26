@@ -1,0 +1,14 @@
+<Panel ux:Class="UX.Draggable.ReturnOnHit" Width="400" Height="400">
+	<WhileTrue ux:Name="go">
+		<Drop Source="box" Target="target" />
+	</WhileTrue>
+	<Panel ux:Name="box" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable ux:Name="drag" />
+		<Dropped To="target" TargetHitAction="Return" TargetMissAction="Return" />
+	</Panel>
+	<Panel ux:Name="target" Width="100" Height="100" X="250" Y="250" Alignment="TopLeft" Color="#0f0">
+		<Dropped By="box">
+			<FuseTest.CountAction ux:Name="received" />
+		</Dropped>
+	</Panel>
+</Panel>

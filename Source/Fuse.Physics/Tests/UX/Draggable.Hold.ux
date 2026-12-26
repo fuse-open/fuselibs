@@ -1,0 +1,11 @@
+<Panel ux:Class="UX.Draggable.Hold" Width="400" Height="400">
+	<ScrollView ux:Name="scroll">
+		<Panel Height="1200">
+			<Panel ux:Name="box" Width="100" Height="100" Alignment="TopLeft" Color="#f00">
+				<Draggable ux:Name="drag" HoldDuration="0.3" />
+				<WhileDragging ux:Name="whileDragging" />
+				<DragStarted><FuseTest.CountAction ux:Name="started" /></DragStarted>
+			</Panel>
+		</Panel>
+	</ScrollView>
+</Panel>

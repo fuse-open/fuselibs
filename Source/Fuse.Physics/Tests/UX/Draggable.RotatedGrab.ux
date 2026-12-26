@@ -1,0 +1,10 @@
+<Panel ux:Class="UX.Draggable.RotatedGrab" Width="400" Height="500">
+	<Panel Width="360" Height="440" Alignment="TopCenter">
+		<Panel ux:Name="diamond" Width="60" Height="60" X="195" Y="335" Alignment="TopLeft">
+			<Rotation Degrees="45" />
+			<Draggable ux:Name="diamondDrag" />
+			<WhileDragging><Scale Factor="1.1" /></WhileDragging>
+			<Rectangle Color="#a855f7" />
+		</Panel>
+	</Panel>
+</Panel>

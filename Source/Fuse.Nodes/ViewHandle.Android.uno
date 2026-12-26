@@ -496,6 +496,18 @@ namespace Fuse.Controls.Native
 			return parent.indexOfChild(child);
 		@}
 
+		public int ChildCount
+		{
+			get { return GetChildCount(); }
+		}
+
+		[Foreign(Language.Java)]
+		int GetChildCount()
+		@{
+			android.view.ViewGroup parent = (android.view.ViewGroup)@{Fuse.Controls.Native.ViewHandle:of(_this).NativeHandle:get()};
+			return parent.getChildCount();
+		@}
+
 		[Foreign(Language.Java)]
 		public void BringToFront()
 		@{

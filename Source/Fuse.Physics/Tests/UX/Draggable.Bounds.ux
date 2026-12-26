@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.Draggable.Bounds" Width="400" Height="400">
+	<Panel ux:Name="area" Width="300" Height="300" Alignment="TopLeft">
+		<Panel ux:Name="box" Width="100" Height="100" Alignment="TopLeft" Color="#f00">
+			<Draggable ux:Name="drag" Bounds="area"/>
+		</Panel>
+	</Panel>
+</Panel>

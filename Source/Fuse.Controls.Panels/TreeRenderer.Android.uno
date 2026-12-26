@@ -10,7 +10,7 @@ using Uno.Compiler.ExportTargetInterop;
 
 namespace Fuse.Controls
 {
-	extern(Android) class TreeRenderer : ITreeRenderer, INativeEffectsTreeRenderer
+	extern(Android) class TreeRenderer : ITreeRenderer, INativeEffectsTreeRenderer, IOnTopTreeRenderer
 	{
 		class ViewGroup : ViewHandle
 		{
@@ -46,6 +46,8 @@ namespace Fuse.Controls
 		}
 
 		readonly Dictionary<Element,ViewHandle> _elements = new Dictionary<Element,ViewHandle>();
+		readonly Dictionary<Element,int> _onTop = new Dictionary<Element,int>();
+		Element _root;
 
 		void ITreeRenderer.RootingStarted(Element e)
 		{
@@ -58,7 +60,10 @@ namespace Fuse.Controls
 				GetParentViewGroup(e).InsertChild(v, 0);
 			}
 			else
+			{
 				_setRoot(v);
+				_root = e;
+			}
 
 			if (!v.HandlesInput)
 				Fuse.Controls.Native.Android.InputDispatch.AddListener(v, e);
@@ -106,8 +111,39 @@ namespace Fuse.Controls
 
 		void ITreeRenderer.Rooted(Element e) { }
 
+		void IOnTopTreeRenderer.OnTopChanged(Element e, bool onTop)
+		{
+			ViewHandle v;
+			var parent = e.Parent as Element;
+			if (!_elements.TryGetValue(e, out v) || _root == null || e == _root
+				|| parent == null || !_elements.ContainsKey(parent) || onTop == _onTop.ContainsKey(e))
+				return;
+
+			var parentView = GetParentViewGroup(e);
+			var rootView = _elements[_root];
+			if (onTop)
+			{
+				_onTop.Add(e, parentView.IndexOfChild(v));
+				parentView.RemoveChild(v);
+				rootView.InsertChild(v);
+			}
+			else
+			{
+				var index = _onTop[e];
+				_onTop.Remove(e);
+				rootView.RemoveChild(v);
+				parentView.InsertChild(v, Math.Clamp(index, 0, parentView.ChildCount));
+			}
+			UpdateTransform(e);
+		}
+
 		void ITreeRenderer.Unrooted(Element e)
 		{
+			if (_onTop.Remove(e) && _root != null && _elements.ContainsKey(_root))
+				_elements[_root].RemoveChild(_elements[e]);
+			if (e == _root)
+				_root = null;
+
 			if (e.Parent is Element && _elements.ContainsKey((Element)e.Parent))
 				_elements[(Element)e.Parent].RemoveChild(_elements[e]);
 			else
@@ -141,7 +177,19 @@ namespace Fuse.Controls
 
 		void ITreeRenderer.TransformChanged(Element e)
 		{
+			UpdateTransform(e);
+		}
+
+		void UpdateTransform(Element e)
+		{
 			var viewHandle = _elements[e];
+			if (_onTop.ContainsKey(e))
+			{
+				var onTopTransform = Matrix.Mul(e.WorldTransform, _root.WorldTransformInverse);
+				viewHandle.UpdateViewRect(onTopTransform, e.ActualSize, e.Viewport.PixelsPerPoint);
+				return;
+			}
+
 			var transform = e.LocalTransform;
 			var size = e.ActualSize;
 			var density = e.Viewport.PixelsPerPoint;
@@ -155,6 +203,11 @@ namespace Fuse.Controls
 
 		void ITreeRenderer.Placed(Element e)
 		{
+			if (_onTop.ContainsKey(e))
+			{
+				UpdateTransform(e);
+				return;
+			}
 			var density = e.Viewport.PixelsPerPoint;
 			var actualPosition = (int2)(e.ActualPosition * density);
 			var actualSize = (int2)(e.ActualSize * density);

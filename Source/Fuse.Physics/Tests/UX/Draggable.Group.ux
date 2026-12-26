@@ -1,0 +1,20 @@
+<Panel ux:Class="UX.Draggable.Group" Width="400" Height="400">
+	<Panel ux:Name="a" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable Group="g" Selected="true" />
+		<Dropped To="target" TargetHitAction="Return" TargetMissAction="Return" Data="a" />
+		<WhileDragging ux:Name="aDragging" />
+	</Panel>
+	<Panel ux:Name="b" Width="50" Height="50" X="60" Alignment="TopLeft" Color="#f00">
+		<Draggable Group="g" Selected="true" />
+		<Dropped To="target" TargetHitAction="Return" TargetMissAction="Return" Data="b" />
+		<WhileDragging ux:Name="bDragging" />
+	</Panel>
+	<Panel ux:Name="c" Width="50" Height="50" X="120" Alignment="TopLeft" Color="#f00">
+		<Draggable ux:Name="cDrag" Group="g" />
+		<Dropped To="target" TargetHitAction="Return" TargetMissAction="Return" />
+	</Panel>
+	<Panel ux:Name="target" Width="150" Height="150" X="200" Y="200" Alignment="TopLeft" Color="#0f0">
+		<Dropped By="a" ux:Name="gotA" />
+		<Dropped By="b" ux:Name="gotB" />
+	</Panel>
+</Panel>

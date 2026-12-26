@@ -1,0 +1,18 @@
+<Panel ux:Class="UX.Draggable.PointerTarget" Width="400" Height="400">
+	<Panel ux:Name="box" Width="200" Height="200" Alignment="TopLeft" Color="#f00">
+		<Draggable ux:Name="drag" />
+		<Dropped To="big" TargetMissAction="Return" />
+		<Dropped To="small" TargetMissAction="Return" />
+		<WhileDraggingOver Target="small" ux:Name="overSmall" />
+	</Panel>
+	<Panel ux:Name="big" Width="200" Height="150" X="100" Y="200" Alignment="TopLeft" Color="#0f0">
+		<Dropped By="box">
+			<FuseTest.CountAction ux:Name="gotBig" />
+		</Dropped>
+	</Panel>
+	<Panel ux:Name="small" Width="60" Height="60" X="320" Y="200" Alignment="TopLeft" Color="#00f">
+		<Dropped By="box">
+			<FuseTest.CountAction ux:Name="gotSmall" />
+		</Dropped>
+	</Panel>
+</Panel>

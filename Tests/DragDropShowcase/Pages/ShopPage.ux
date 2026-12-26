@@ -1,0 +1,30 @@
+<DockPanel ux:Class="ShopPage">
+	<JavaScript File="../js/shop.js" />
+	<DockPanel Dock="Top" Padding="10,6">
+		<Text Dock="Left" Value="Hold a product, point at the cart or the wishlist, let go" Color="#94a3b8" FontSize="11" Alignment="VerticalCenter" />
+	</DockPanel>
+	<DockPanel Dock="Bottom">
+		<WishZone Dock="Right" Margin="0,4,6,4" />
+		<Panel Dock="Left" ux:Name="couponHolder" Width="84" Margin="6,4,0,4">
+			<Panel ux:Name="coupon" Height="40" Alignment="VerticalCenter">
+				<Draggable DrawOnTop="true" />
+				<Dropped To="cart" Data="{couponCode}" DataTranferMode="Move" TargetHitAction="Return" TargetMissAction="Return" />
+				<WhileDraggingOver Target="cart" />
+				<Rectangle Layer="Background" CornerRadius="8" Color="#059669" />
+				<Text Value="SAVE10" Color="#fff" FontSize="12" Alignment="Center" />
+			</Panel>
+		</Panel>
+		<CartBar ux:Name="cart">
+			<WhileDroppingBy Source="coupon">
+				<Change cart.Opacity="0.7" Duration="0.1" />
+			</WhileDroppingBy>
+			<Dropped By="coupon" Handler="{applyCoupon}" />
+		</CartBar>
+	</DockPanel>
+	<ScrollView>
+		<Panel Padding="8">
+			<ColumnLayout ColumnCount="2" ItemSpacing="8" ColumnSpacing="8" />
+			<Each Items="{products}"><ProductTile /></Each>
+		</Panel>
+	</ScrollView>
+</DockPanel>

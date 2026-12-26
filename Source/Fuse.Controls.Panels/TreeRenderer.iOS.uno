@@ -10,7 +10,7 @@ using Uno.Compiler.ExportTargetInterop;
 
 namespace Fuse.Controls
 {
-	extern(iOS) class TreeRenderer : ITreeRenderer, INativeEffectsTreeRenderer
+	extern(iOS) class TreeRenderer : ITreeRenderer, INativeEffectsTreeRenderer, IOnTopTreeRenderer
 	{
 		Action<ViewHandle> _setRoot;
 		Action<ViewHandle> _clearRoot;
@@ -22,6 +22,8 @@ namespace Fuse.Controls
 		}
 
 		readonly Dictionary<Element,ViewHandle> _elements = new Dictionary<Element,ViewHandle>();
+		readonly Dictionary<Element,int> _onTop = new Dictionary<Element,int>();
+		Element _root;
 
 		// Elements shown as a plain container view, below the root: the views that let
 		// touches through when the element draws nothing (UpdatePassThrough).
@@ -38,7 +40,10 @@ namespace Fuse.Controls
 			if (hasParent)
 				_elements[(Element)e.Parent].InsertChild(v, 0);
 			else
+			{
 				_setRoot(v);
+				_root = e;
+			}
 
 			if (!v.HandlesInput)
 				Fuse.Controls.Native.iOS.InputDispatch.AddInputHandler(e, v);
@@ -79,8 +84,36 @@ namespace Fuse.Controls
 
 		void ITreeRenderer.Rooted(Element e) { }
 
+		void IOnTopTreeRenderer.OnTopChanged(Element e, bool onTop)
+		{
+			ViewHandle v;
+			var parent = e.Parent as Element;
+			if (!_elements.TryGetValue(e, out v) || _root == null || e == _root
+				|| parent == null || !_elements.ContainsKey(parent) || onTop == _onTop.ContainsKey(e))
+				return;
+
+			var parentView = _elements[parent];
+			var rootView = _elements[_root];
+			if (onTop)
+			{
+				_onTop.Add(e, parentView.IndexOfChild(v));
+				rootView.InsertChild(v);
+			}
+			else
+			{
+				var index = _onTop[e];
+				_onTop.Remove(e);
+				parentView.InsertChild(v, Math.Clamp(index, 0, parentView.ChildCount));
+			}
+			UpdateTransform(e);
+		}
+
 		void ITreeRenderer.Unrooted(Element e)
 		{
+			_onTop.Remove(e);
+			if (e == _root)
+				_root = null;
+
 			if (e.Parent is Element && _elements.ContainsKey((Element)e.Parent))
 				_elements[(Element)e.Parent].RemoveChild(_elements[e]);
 			else
@@ -114,7 +147,18 @@ namespace Fuse.Controls
 
 		void ITreeRenderer.TransformChanged(Element e)
 		{
+			UpdateTransform(e);
+		}
+
+		void UpdateTransform(Element e)
+		{
 			var viewHandle = _elements[e];
+			if (_onTop.ContainsKey(e))
+			{
+				viewHandle.SetTransform(Matrix.Mul(e.WorldTransform, _root.WorldTransformInverse));
+				return;
+			}
+
 			var transform = e.LocalTransform;
 
 			var p = e.Parent;
