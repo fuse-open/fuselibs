@@ -170,6 +170,7 @@ namespace Fuse.Elements
 		}
 
 		static ElementAtlasFramebufferPoolImpl _poolImpl;
+		static internal int TestFramebufferCount { get { return _poolImpl != null ? _poolImpl.Count : 0; } }
 
 		static void EnsurePool()
 		{
@@ -191,7 +192,13 @@ namespace Fuse.Elements
 
 	class ElementAtlasFramebufferPoolImpl : ISoftDisposable
 	{
+		// Each one takes several megabytes, so they are only made when needed.
+		const int MaxCount = 20;
+
+		// The one that was used last is the first.
 		LinkedList<ElementAtlasFramebufferPoolEntry> _framebufferPool;
+
+		internal int Count { get { return _framebufferPool != null ? _framebufferPool.Count : 0; } }
 
 		internal ElementAtlasFramebufferPoolImpl()
 		{
@@ -262,8 +269,6 @@ namespace Fuse.Elements
 				return;
 
 			_framebufferPool = new LinkedList<ElementAtlasFramebufferPoolEntry>();
-			for (int i = 0; i < 20; ++i)
-				AddEntry();
 		}
 
 		LinkedListNode<ElementAtlasFramebufferPoolEntry> AddEntry()
@@ -278,12 +283,21 @@ namespace Fuse.Elements
 		{
 			EnsurePool();
 
-			// find most recently used
-			var fb = _framebufferPool.Last;
-			while (fb != null && (fb.Value.Owner != null && fb.Value.Owner.Pinned))
-				fb = fb.Previous;
+			// find one that nobody owns, or else the least recently used
+			LinkedListNode<ElementAtlasFramebufferPoolEntry> fb = null;
+			for (var node = _framebufferPool.Last; node != null; node = node.Previous)
+			{
+				var owner = node.Value.Owner;
+				if (owner == null)
+				{
+					fb = node;
+					break;
+				}
+				if (fb == null && !owner.Pinned)
+					fb = node;
+			}
 
-			if (fb == null)
+			if (fb == null || (fb.Value.Owner != null && _framebufferPool.Count < MaxCount))
 				fb = AddEntry();
 
 			UpdateUsage(fb);

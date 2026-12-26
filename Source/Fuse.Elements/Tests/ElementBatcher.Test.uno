@@ -105,6 +105,82 @@ namespace Fuse.Elements.Test
 		}
 
 		[Test]
+		public void FramebuffersOnDemand()
+		{
+			using (var rootPanel = new TestRootPanel())
+			{
+				rootPanel.CleanLowMemory();
+				Assert.AreEqual(0, ElementAtlasFramebufferPool.TestFramebufferCount);
+
+				var first = UseFramebuffer();
+				var second = UseFramebuffer();
+				Assert.AreEqual(2, ElementAtlasFramebufferPool.TestFramebufferCount);
+
+				//a second use takes the same one
+				first.Pin();
+				first.Unpin();
+				Assert.AreEqual(2, ElementAtlasFramebufferPool.TestFramebufferCount);
+
+				//one that is no longer needed is taken again
+				first.Dispose();
+				first = UseFramebuffer();
+				Assert.AreEqual(2, ElementAtlasFramebufferPool.TestFramebufferCount);
+
+				first.Dispose();
+				second.Dispose();
+			}
+		}
+
+		[Test]
+		public void FramebufferLimit()
+		{
+			using (var rootPanel = new TestRootPanel())
+			{
+				rootPanel.CleanLowMemory();
+
+				var used = new List<ElementAtlasFramebuffer>();
+				for (int i = 0; i < 20; ++i)
+					used.Add(UseFramebuffer());
+
+				_collected = 0;
+				foreach (var one in used)
+					one.FramebufferCollected += OnCollected;
+
+				//the least recently used is taken, which is not in use now
+				used[0].Pin();
+				used[2].Pin();
+				used.Add(UseFramebuffer());
+				Assert.AreEqual(20, ElementAtlasFramebufferPool.TestFramebufferCount);
+				Assert.AreEqual(1, _collected);
+				Assert.AreEqual(used[1], _lastCollected);
+
+				used[0].Unpin();
+				used[2].Unpin();
+				foreach (var one in used)
+				{
+					one.FramebufferCollected -= OnCollected;
+					one.Dispose();
+				}
+			}
+		}
+
+		static ElementAtlasFramebuffer UseFramebuffer()
+		{
+			var one = new ElementAtlasFramebuffer();
+			one.Pin();
+			one.Unpin();
+			return one;
+		}
+
+		int _collected;
+		object _lastCollected;
+		void OnCollected(object sender, EventArgs args)
+		{
+			_collected++;
+			_lastCollected = sender;
+		}
+
+		[Test]
 		[Ignore("Fails on macOS (InvalidFramebufferOperation)", "HOST_MAC && !MOBILE")]
 		public void MoveAfterFirstDraw()
 		{
