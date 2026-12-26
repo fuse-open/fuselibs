@@ -32,6 +32,9 @@
 - Rasterize transformed `FuseTextRenderer` text crisply at quantized world scale (`1.0x`-`4.0x`) without layout reflows
 - Native texts and fields that are made after the start follow the text size in the settings of the phone
 
+### Fuse.Controls.Video
+- Windows: Cache natural video size/position while paused, cap WPF frame uploads to 60 Hz, reuse pinned pixel buffer and `VideoTexture`, and deduplicate `ProgressChanged` notifications
+
 ### Fuse.Desktop
 - Propagate mouse button and modifier flags from `DesktopRootViewport` into `Fuse.Input.Pointer` events
 

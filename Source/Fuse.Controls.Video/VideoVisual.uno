@@ -231,14 +231,21 @@ namespace Fuse.Controls.VideoImpl
 			remove { ProgressChanged -= value; }
 		}
 
+		double _lastPosition = -1.0, _lastDuration;
 		event ValueChangedHandler<double> ProgressChanged;
 		void OnProgressChanged()
 		{
-			if (ProgressChanged != null)
-			{
-				var progress = ((IPlayback)this).Progress;
-				ProgressChanged(this, new ValueChangedArgs<double>(progress));
-			}
+			if (ProgressChanged == null)
+				return;
+
+			var position = _videoService.Position;
+			var duration = _videoService.Duration;
+			if (position == _lastPosition && duration == _lastDuration)
+				return;
+
+			_lastPosition = position;
+			_lastDuration = duration;
+			ProgressChanged(this, new ValueChangedArgs<double>(((IPlayback)this).Progress));
 		}
 
 		void OnUpdate()
@@ -246,6 +253,8 @@ namespace Fuse.Controls.VideoImpl
 			_videoService.Update();
 			if (_videoService.IsValid)
 				OnProgressChanged();
+			else
+				_lastPosition = -1.0;
 		}
 
 		void OnRenderParamChanged(object sender, EventArgs args)
