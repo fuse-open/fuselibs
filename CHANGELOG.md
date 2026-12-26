@@ -31,6 +31,7 @@
 ### Fuse.Controls.Primitives
 - Rasterize transformed `FuseTextRenderer` text crisply at quantized world scale (`1.0x`-`4.0x`) without layout reflows
 - Native texts and fields that are made after the start follow the text size in the settings of the phone
+- Desktop: Fix `FuseTextEdit` `IsReadOnly` text-entry guard, selection-preserving control characters, `Enter` selection replacement, and `TextRenderer.GetPositionedRuns()` font initialization; add multiline `Tab` indentation (respecting handled `Tab` in `KeyboardBootstrapper`), `Ctrl+Left/Right` word navigation/selection, line-scoped `Home`/`End` with `Ctrl+Home`/`End`, bounded `Ctrl+Z`/`Ctrl+Y`/`Ctrl+Shift+Z` undo/redo, and Windows desktop `Ctrl+C`/`X`/`V` clipboard support
 
 ### Fuse.Desktop
 - Propagate mouse button and modifier flags from `DesktopRootViewport` into `Fuse.Input.Pointer` events
@@ -86,6 +87,9 @@
 - Link Android's prebuilt V8 against a newer NDK (#1520)
 - Print object and array contents in console.log (#1528)
 - Allow Safari's Web Inspector to debug the JavaScript context on iOS (#1525)
+
+### Fuse.Text
+- Add `MoveToLineStart`, `MoveToLineEnd`, `MoveWordLeft`, `MoveWordRight`, `GetCharIndex`, `GetCaretIndex`, and `GetSelectedText` to `Fuse.Text.Edit.CaretContext`
 
 ### Polyfills.Window
 - Fix `fetch` failing for a string as `body` without a `Content-Type`
