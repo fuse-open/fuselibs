@@ -279,7 +279,11 @@ namespace Fuse.Triggers
 				if (IsRootingCompleted)
 					base.Seek(value);
 				else if (!_hasInitialProgress)
+				{
 					_initialProgress = value;
+					if (!_hasTargetProgress)
+						_targetProgress = value;
+				}
 				_progressOrigin = null;
 			}
 		}

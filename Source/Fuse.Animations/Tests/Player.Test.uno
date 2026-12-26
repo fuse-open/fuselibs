@@ -72,5 +72,90 @@ namespace Fuse.Animations.Test
 				Assert.IsFalse(player.TestIsStarted);
 			}
 		}
+
+		[Test]
+		public void RetimeForward()
+		{
+			var p = new UX.PlayerRetime();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				p.W.Value = true;
+				root.StepFrame(0.2f);
+				Assert.AreEqual(20, p.T.X, 1e-3);
+
+				p.W.TimeMultiplier = 2;
+				root.StepFrame(0.2f);
+				Assert.AreEqual(60, p.T.X, 1e-3);
+				root.StepFrame(0.2f);
+				Assert.AreEqual(100, p.T.X, 1e-3);
+			}
+		}
+
+		[Test]
+		public void RetimeBackward()
+		{
+			var p = new UX.PlayerRetime();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				p.W.Value = true;
+				root.StepFrame(1f);
+				root.StepFrame(0.1f);
+				p.W.Value = false;
+				root.StepFrame(0.2f);
+				Assert.AreEqual(80, p.T.X, 1e-3);
+
+				p.W.TimeMultiplier = 0.5;
+				root.StepFrame(0.4f);
+				Assert.AreEqual(60, p.T.X, 1e-3);
+				root.StepFrame(1.2f);
+				root.StepFrame(0.1f);
+				Assert.AreEqual(0, p.T.X, 1e-3);
+			}
+		}
+
+		[Test]
+		public void RetimeWrap()
+		{
+			var p = new UX.PlayerRetime();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				root.StepFrame(0.2f);
+				var start = p.Loop.Progress;
+				p.Loop.TimeMultiplier = 2;
+				root.StepFrame(0.1f);
+				Assert.AreEqual(start + 0.2, p.Loop.Progress, 1e-3);
+				root.StepFrame(0.5f);
+				Assert.AreEqual(start + 0.2, p.Loop.Progress, 1e-3);
+			}
+		}
+
+		[Test]
+		public void RetimeEveryFrame()
+		{
+			var p = new UX.PlayerRetime();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				p.W.Value = true;
+				_retime = p.W;
+				UpdateManager.AddAction(Retime);
+				try
+				{
+					for (int i = 0; i < 10; ++i)
+						root.StepFrame(0.1f);
+				}
+				finally
+				{
+					UpdateManager.RemoveAction(Retime);
+					_retime = null;
+				}
+				Assert.IsTrue(p.T.X > 80);
+			}
+		}
+
+		Fuse.Triggers.WhileTrue _retime;
+		void Retime()
+		{
+			_retime.TimeMultiplier = _retime.TimeMultiplier + 0.001;
+		}
 	}
 }

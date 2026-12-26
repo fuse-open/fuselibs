@@ -62,7 +62,7 @@ namespace Fuse.Animations
 			//this is important for issues like  https://github.com/fusetools/fuselibs-private/issues/788
 			//the time check is to avoid double stepping if animation already done this frame
 			if (isAnimating && _stepTime < Time.FrameTime)
-				SourceTime = Time.FrameTime - (Time.FrameInterval * _timeMultiplier);
+				SourceTime = Time.FrameTime - Time.FrameInterval;
 			else
 				SourceTime = Time.FrameTime;
 		}
@@ -168,6 +168,19 @@ namespace Fuse.Animations
 			SeekProgress(p);
 		}
 
+		public void Retime(double t, double timeMult)
+		{
+			var animate = Animate;
+			var target = IsProgress ? Target : (Target / Duration);
+			AlterDuration(t, timeMult);
+			if (!animate)
+				return;
+
+			MarkSource(true);
+			Target = IsProgress ? target : (target * Duration);
+			Animate = true;
+		}
+
 		public double TimeMultiplier { get { return _timeMultiplier; } }
 	}
 	
@@ -205,7 +218,7 @@ namespace Fuse.Animations
 		
 		public void TimeChanged()
 		{
-			_progress.AlterDuration( Animation.GetAnimatorsDuration(Variant), 
+			_progress.Retime( Animation.GetAnimatorsDuration(Variant),
 				Animation.GetTimeMultiplier(Variant) );
 		}
 

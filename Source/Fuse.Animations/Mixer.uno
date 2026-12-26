@@ -199,6 +199,7 @@ namespace Fuse.Animations
 		}
 		
 		internal bool DirtyValue;
+		internal bool IsWriting;
 		
 		abstract public T RestValue { get; }
 		abstract public void OnComplete();
@@ -285,7 +286,15 @@ namespace Fuse.Animations
 
 			_hasSetValue = true;
 			_lastSetValue = value;
-			Property.Set(value, this);
+			IsWriting = true;
+			try
+			{
+				Property.Set(value, this);
+			}
+			finally
+			{
+				IsWriting = false;
+			}
 		}
 	}
 
@@ -399,6 +408,8 @@ namespace Fuse.Animations
 			Master.MarkDirty();
 		}
 		
+		public bool IsWriting { get { return Master != null && Master.IsWriting; } }
+
 		public T RestValue 
 		{ 
 			get 

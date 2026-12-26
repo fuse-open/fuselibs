@@ -116,7 +116,7 @@ namespace Fuse.Animations
 			{
 				if (_isEnabled == value)
 					return;
-				_isEnabled = true;
+				_isEnabled = value;
 				if (!_isEnabled && _sim != null)
 					_sim.Reset( Target.Get() );
 				CheckNeedUpdate();
@@ -140,7 +140,12 @@ namespace Fuse.Animations
 			}
 			set
 			{
-				if (IsRootingCompleted)
+				if (IsRootingCompleted && !IsEnabled)
+				{
+					_sim.Reset( value );
+					Target.Set( value, this );
+				}
+				else if (IsRootingCompleted)
 				{
 					_sim.Destination = value;
 					CheckNeedUpdate();

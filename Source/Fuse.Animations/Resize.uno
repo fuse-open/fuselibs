@@ -68,14 +68,14 @@ namespace Fuse.Animations
 		public float X
 		{
 			get { return _vectorValue.X; }
-			set { _vectorValue.X = value; }
+			set { _vectorValue.X = value; OnValueChanged(); }
 		}
 		
 		/** The `Y` value of `Vector` */
 		public float Y
 		{
 			get { return _vectorValue.Y; }
-			set { _vectorValue.Y = value; }
+			set { _vectorValue.Y = value; OnValueChanged(); }
 		}
 		
 		/**
@@ -86,7 +86,7 @@ namespace Fuse.Animations
 		public float2 Vector
 		{
 			get { return _vectorValue.XY; }
-			set { _vectorValue = float4(value, _vectorValue.ZW); }
+			set { _vectorValue = float4(value, _vectorValue.ZW); OnValueChanged(); }
 		}
 
 		internal override AnimatorState CreateState(CreateStateParams p)
@@ -134,6 +134,11 @@ namespace Fuse.Animations
 				e.Placed += OnPlaced;
 		}
 		
+		protected override bool CanReapply
+		{
+			get { return UpdateManager.CurrentStage != UpdateStage.Layout; }
+		}
+
 		public override void Disable()
 		{
 			base.Disable();

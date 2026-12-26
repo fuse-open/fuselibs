@@ -8,6 +8,15 @@
 - Leave HarfBuzz, FreeType and ICU out of iOS and Android builds (#1526)
 - Use `UXParameter` for Cycle's Target constructor parameter (#1531)
 
+### Fuse.Animations
+- Keyframes: hold the rest value during `Delay` instead of running backwards, and don't go past a single keyframe
+- Keyframes on values that can't be interpolated, such as `Visibility`, now apply the last keyframe. A dummy last keyframe added as a workaround will show
+- Keep playing when `TimeMultiplier` or `StretchDuration` changes during an animation, and don't jump when an animation with a multiplier is retargeted
+- `Change`, `Move`, `Scale`, `Rotate`, `Skew` and `Resize`: apply a new value while the trigger is active, such as a binding that gets its data late
+- `Attractor`: `IsEnabled="false"` now works. While disabled, `Value` sets the target directly
+- `attract()` and `Attractor`: start from the right angle with `Unit="Degrees"`
+- `Cycle`: don't write NaN when `Low` and `High` are equal
+
 ### Fuse.Controls.Native
 - Fix VideoView crash on Android (#1538)
 - Stop retaining native views after use on iOS and Android (#1534)
@@ -88,6 +97,14 @@
 
 ### Polyfills.Window
 - Fix `fetch` failing for a string as `body` without a `Content-Type`
+
+### Fuse.Triggers
+- Free a trigger that is removed while it is pulsing or deactivating
+- `ProgressAnimation`: don't listen to `Source` twice, which threw when the source changed after the animation was removed
+- `RemovingAnimation`: remove an element that is added and removed in the same frame
+- `RangeAnimation`: use `Minimum` and `Maximum` for the initial value, and update when they change
+- `Timeline`: keep a bound `Progress` that has a value when rooted
+- Actions with `Delay="0"` now run in a trigger without a duration
 
 ### Other changes
 - Add Fuse.SecureStorage to store secrets in the iOS Keychain and the Android Keystore
