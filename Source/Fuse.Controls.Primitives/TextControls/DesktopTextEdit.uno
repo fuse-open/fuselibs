@@ -223,7 +223,8 @@ namespace Fuse.Controls
 			else
 			{
 				var sz = base.OnArrangeMarginBox(position, lp);
-				_textWindow.ArrangeMarginBox(float2(0), LayoutParams.Create(sz));
+				if (!IgnoresArrange(lp))
+					_textWindow.ArrangeMarginBox(float2(0), LayoutParams.Create(sz));
 				return sz;
 			}
 
