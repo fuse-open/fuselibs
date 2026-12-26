@@ -7,6 +7,7 @@
 - Upgrade Uno and macOS dependencies (#1545)
 - Leave HarfBuzz, FreeType and ICU out of iOS and Android builds (#1526)
 - Use `UXParameter` for Cycle's Target constructor parameter (#1531)
+- iOS: Run at up to 120 frames per second while something moves, and at 60 at rest, in apps that set `"iOS": { "HighFrameRate": true }` in their `.unoproj`. Off by default. Needs an Uno version with `iOS.HighFrameRate`
 
 ### Fuse.Controls.Native
 - Fix VideoView crash on Android (#1538)

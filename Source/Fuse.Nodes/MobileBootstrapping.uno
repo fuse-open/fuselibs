@@ -1,4 +1,5 @@
 using Uno;
+using Uno.Compiler.ExportTargetInterop;
 using Fuse.Platform;
 
 namespace Fuse
@@ -46,11 +47,42 @@ namespace Fuse
 		static void OnEnterInteractive(Fuse.Platform.ApplicationState state)
 		{
 			Uno.Platform.Displays.MainDisplay.TicksPerSecond = 60;
+			_isInteractive = true;
+			_isHighFrameRate = false;
 		}
 
 		static void OnExitInteractive(Fuse.Platform.ApplicationState state)
 		{
+			_isInteractive = false;
 			Uno.Platform.Displays.MainDisplay.TicksPerSecond = 20;
 		}
+
+		static bool _isInteractive;
+		static bool _isHighFrameRate;
+		extern(iOS) static bool _allowHighFrameRate = AllowHighFrameRate();
+		extern(iOS) static double _lastWork;
+		const double _highFrameRateLinger = 0.5;
+
+		extern(iOS) internal static void UpdateFrameRate()
+		{
+			if (!_allowHighFrameRate || !_isInteractive)
+				return;
+
+			if (UpdateManager.HadWork)
+				_lastWork = Time.FrameTime;
+
+			var high = Time.FrameTime - _lastWork < _highFrameRateLinger;
+			if (high == _isHighFrameRate)
+				return;
+
+			_isHighFrameRate = high;
+			Uno.Platform.Displays.MainDisplay.TicksPerSecond = high ? 120u : 60u;
+		}
+
+		[Foreign(Language.ObjC)]
+		extern(iOS) static bool AllowHighFrameRate()
+		@{
+			return [[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CADisableMinimumFrameDurationOnPhone"] boolValue];
+		@}
 	}
 }

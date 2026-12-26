@@ -61,7 +61,7 @@ namespace Fuse
 	{
 		public FramebufferPoolImpl()
 		{
-			UpdateManager.AddAction(Update);
+			UpdateManager.AddBackgroundAction(Update);
 			DisposalManager.Add(this);
 		}
 

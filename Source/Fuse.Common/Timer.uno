@@ -23,7 +23,7 @@ namespace Fuse
 		void Start()
 		{
 			_startTime = Uno.Diagnostics.Clock.GetSeconds();
-			UpdateManager.AddAction(Update);
+			UpdateManager.AddBackgroundAction(Update);
 			_running = true;
 		}
 
