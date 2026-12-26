@@ -37,6 +37,7 @@
 
 ### Fuse.Elements
 - Bypass `1.0x` element draw caching and atlas batching when scaled above `1.05x` (unless `CachingMode="Always"`)
+- Fix elements staying invisible when they grow from a scale of zero
 - Replace the System.Drawing EXIF reader with a pure-Uno parser (#1549)
 - Draw effects on native views and add InnerShadow, ColorAdjust, ColorTransform, Elevation, ShaderEffect, Blend, and ClipPath (#1541)
 - Stop retaining removed triggers, animators, transforms, and navigation elements (#1533)

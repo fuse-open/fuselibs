@@ -1,0 +1,9 @@
+<StackPanel ux:Class="UX.ElementBatcher.ScaledFromZero">
+	<Each Count="10">
+		<Rectangle Width="20" Alignment="Left" Height="10" Color="#00F" />
+	</Each>
+	<Rectangle Width="20" Alignment="Right" Height="20" Color="#F00">
+		<Rotation ux:Name="_rotation" />
+		<Scaling ux:Name="_scaling" />
+	</Rectangle>
+</StackPanel>

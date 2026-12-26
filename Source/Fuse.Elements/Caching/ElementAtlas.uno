@@ -181,6 +181,8 @@ namespace Fuse.Elements
 					Rect visibleRect = Rect.Transform(elm.RenderBoundsWithEffects.FlatRect, localToClipTransform);
 					if (!scissorRectInClipSpace.Intersects(visibleRect))
 						continue;
+					if (Cache.GetSmallestScale(elm) == 0)
+						continue;
 
 					var cachingRect = ElementBatch.GetCachingRect(elm);
 					var offset = (float2)(entry.AtlasRect.Minimum - cachingRect.Minimum) / density;
@@ -212,9 +214,12 @@ namespace Fuse.Elements
 					dc.PopScissor();
 					dc.PopViewport();
 
-					if (!entry.IsValid)
-						_invalidElements--;
-					entry.IsValid = true;
+					if (Cache.CanKeepCapture(elm))
+					{
+						if (!entry.IsValid)
+							_invalidElements--;
+						entry.IsValid = true;
+					}
 				}
 			}
 
