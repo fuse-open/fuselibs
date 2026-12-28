@@ -155,6 +155,12 @@ namespace Fuse.Controls.Native
 		void CancelUserScroll();
 	}
 
+	internal interface IUserScrollHost
+	{
+		void OnUserScrollStarted();
+		bool ShouldBeginUserScroll(float2 translation);
+	}
+
 	public interface IScrollViewHost
 	{
 		float PixelsPerPoint { get; }

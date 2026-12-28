@@ -95,7 +95,8 @@ namespace Fuse.Controls
 			}
 			else
 			{
-				ScrollPosition = Math.Min( MaxScroll, Math.Max( MinScroll, ScrollPosition ) );
+				if (NativeScrollView == null)
+					ScrollPosition = Math.Min( MaxScroll, Math.Max( MinScroll, ScrollPosition ) );
 				//force messages since relative position always changes
 				OnScrollPositionChanged(float2(0), false, this);
 			}

@@ -13,6 +13,7 @@ void installMethods(UIView* view);
 const void* InputHandlerKey = &InputHandlerKey;
 const void* VisualKey = &VisualKey;
 const void* PassThroughKey = &PassThroughKey;
+const void* IgnoredTouchKey = &IgnoredTouchKey;
 
 void addInputHandler(UIView* view, InputHandler inputHandler, id visual)
 {
@@ -25,6 +26,11 @@ void removeInputHandler(UIView* view)
 {
 	objc_setAssociatedObject(view, InputHandlerKey, NULL, OBJC_ASSOCIATION_COPY_NONATOMIC);
 	objc_setAssociatedObject(view, VisualKey, NULL, OBJC_ASSOCIATION_COPY_NONATOMIC);
+}
+
+void setTouchIgnored(UITouch* touch, bool ignored)
+{
+	objc_setAssociatedObject(touch, IgnoredTouchKey, ignored ? @YES : nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
 void setHitTestPassThrough(UIView* view, bool passThrough)
@@ -100,8 +106,15 @@ void dispatchEvent(int eventType, id self, id touches)
 	NSMutableArray* own = [NSMutableArray array];
 	for (UITouch* touch in touches)
 	{
-		if (isNearestInputHandler((UIView*)self, touch))
-			[own addObject:touch];
+		if (!isNearestInputHandler((UIView*)self, touch))
+			continue;
+		if (objc_getAssociatedObject(touch, IgnoredTouchKey) != nil)
+		{
+			if (eventType == EVENTTYPE_RELEASED || eventType == EVENTTYPE_CANCELLED)
+				setTouchIgnored(touch, false);
+			continue;
+		}
+		[own addObject:touch];
 	}
 	if (own.count > 0)
 		inputHandler(eventType, objc_getAssociatedObject(self, VisualKey), own);

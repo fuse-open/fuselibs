@@ -1,0 +1,17 @@
+<Panel ux:Class="UX.Pointer.LoseSoftSwipe">
+	<StackPanel ux:Name="Scroll" Alignment="Top">
+		<Panel Height="300" HitTestMode="LocalBounds">
+			<SwipeGesture ux:Name="Down" Direction="Down" Length="100" />
+			<Swiped Source="Down">
+				<Set Result.Value="down" />
+			</Swiped>
+		</Panel>
+		<Panel Height="300" HitTestMode="LocalBounds">
+			<SwipeGesture ux:Name="Left" Direction="Left" Length="100" />
+			<Swiped Source="Left">
+				<Set Result.Value="left" />
+			</Swiped>
+		</Panel>
+	</StackPanel>
+	<Text ux:Name="Result" Value="none" />
+</Panel>

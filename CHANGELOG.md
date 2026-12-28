@@ -9,6 +9,10 @@
 - Use `UXParameter` for Cycle's Target constructor parameter (#1531)
 
 ### Fuse.Controls.Native
+- Android: scrolling a native ScrollView cancels the taps, clicks and long presses it started on its items, and a touch that stops a moving list no longer taps an item
+- iOS: a touch that stops a moving native ScrollView no longer taps or clicks an item
+- iOS: a drag that starts on a `Draggable` or another Fuse gesture inside a native ScrollView goes to that gesture instead of racing the scroll, and scrolls that start on Fuse panels are no longer held back by them
+- A native ScrollView that is removed and added again, such as on a tab switch, keeps its scroll position instead of showing the top of the list or, with `Each Recycle`, blank space above the rows
 - Fix VideoView crash on Android (#1538)
 - Android: moving or scrolling a native view no longer runs a layout pass on every frame
 - Stop retaining native views after use on iOS and Android (#1534)
@@ -65,6 +69,8 @@
 - Stop the physics simulation while every element is at rest, also with `PointAttractor` and `Spring`, and move the element back inside `Bounds` when the layout changes
 - `PointAttractor` keeps pulling other elements while one sits at its center, and a `Spring` target no longer needs a `Draggable`
 - `PointAttractor` and `Spring` wait until elements are laid out, so `EnteredForceField` and `ExitedForceField` no longer fire when a page opens
+- `Draggable` with `Axis="X"` or `Axis="Y"` no longer competes for movement along the other axis, so it doesn't take a scroll across it
+- Fix a crash when a `Draggable` is removed while a finger is on it
 
 ### Fuse.PushNotifications
 - Build with the current Android Gradle Plugin: google-services 4.6.0 and firebase-messaging 26.0.3, overridable in the project file. Android apps that use push notifications now need `minVersion` 24

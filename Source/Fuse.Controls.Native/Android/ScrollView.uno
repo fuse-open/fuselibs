@@ -18,7 +18,7 @@ namespace Fuse.Controls.Native.Android
 		public ScrollView([UXParameter("Host")]IScrollViewHost host) : base(Create())
 		{
 			_host = host;
-			InstallCallback(NativeHandle, OnScrollChanged, OnInteractionChanged);
+			InstallCallback(NativeHandle, OnScrollChanged, OnInteractionChanged, OnUserScrollStarted);
 		}
 
 		public override void Dispose()
@@ -42,7 +42,7 @@ namespace Fuse.Controls.Native.Android
 		@}
 
 		[Foreign(Language.Java)]
-		void InstallCallback(Java.Object handle, Action<int, int, int, int> callback, Action<bool> interactionCallback)
+		void InstallCallback(Java.Object handle, Action<int, int, int, int> callback, Action<bool> interactionCallback, Action userScrollCallback)
 		@{
 			((com.fuse.android.views.FuseScrollView)handle).setScrollEventHandler(
 				new com.fuse.android.views.ScrollEventHandler() {
@@ -55,6 +55,9 @@ namespace Fuse.Controls.Native.Android
 				new com.fuse.android.views.ScrollInteractionEventHandler() {
 					public void onInteractionChanged(boolean isInteracting) {
 						interactionCallback.run(isInteracting);
+					}
+					public void onUserScrollStarted() {
+						userScrollCallback.run();
 					}
 				});
 		@}
@@ -147,6 +150,13 @@ namespace Fuse.Controls.Native.Android
 		void OnInteractionChanged(bool isInteracting)
 		{
 			_host.OnInteractionChanged(isInteracting);
+		}
+
+		void OnUserScrollStarted()
+		{
+			var host = _host as IUserScrollHost;
+			if (host != null)
+				host.OnUserScrollStarted();
 		}
 
 		[Foreign(Language.Java)]

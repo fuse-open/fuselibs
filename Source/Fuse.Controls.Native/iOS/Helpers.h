@@ -72,10 +72,18 @@
 
 @property (copy) void (^didScrollCallback)(id);
 @property (copy) void (^didInteractinglCallback)(BOOL);
+@property CFTimeInterval lastScrollTime;
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView;
 - (void)scrollViewWillBeginDragging:(UIScrollView *)scrollView;
 - (void)scrollViewDidEndDragging:(UIScrollView *)scrollView willDecelerate:(BOOL)decelerate;
 
+@end
+
+@interface FuseUIScrollView : UIScrollView
+@property (copy) bool (^shouldBeginUserScroll)(float, float);
+@end
+
+@interface TouchStopsScrollRecognizer : UIGestureRecognizer<UIGestureRecognizerDelegate>
 @end
 
 @interface UIControlEventHandler : NSObject { }

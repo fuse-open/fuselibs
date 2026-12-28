@@ -1,0 +1,18 @@
+<Panel ux:Class="UX.Pointer.LoseSoftInside">
+	<Panel ux:Name="Scroll" Height="200" Alignment="Top">
+		<Panel ux:Name="Row" HitTestMode="LocalBounds">
+			<LongPressed>
+				<Set Result.Value="long" />
+			</LongPressed>
+			<Clicked>
+				<Set Result.Value="clicked" />
+			</Clicked>
+		</Panel>
+	</Panel>
+	<Panel ux:Name="Outside" Height="200" Alignment="Bottom" HitTestMode="LocalBounds">
+		<LongPressed>
+			<Set Result.Value="outside" />
+		</LongPressed>
+	</Panel>
+	<Text ux:Name="Result" Value="none" />
+</Panel>
