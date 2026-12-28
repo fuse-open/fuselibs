@@ -351,7 +351,9 @@ namespace Fuse.Gestures
 	public class SwipingAnimation : Trigger, IPropertyListener
 	{
 		/** Attach to this `SwipeGesture` */
-		public SwipeGesture Source { get; private set; }
+		[WeakReference]
+		SwipeGesture _source;
+		public SwipeGesture Source { get { return _source; } private set { _source = value; } }
 
 		SwipeRegion _region;
 
@@ -364,6 +366,8 @@ namespace Fuse.Gestures
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			if (Source == null)
+				return;
 			_region = Source.Region;
 			_region.AddPropertyListener(this);
 			OnProgressChanged(Source.Region.Progress);
@@ -371,7 +375,9 @@ namespace Fuse.Gestures
 
 		protected override void OnUnrooted()
 		{
-			_region.RemovePropertyListener(this);
+			if (_region != null)
+				_region.RemovePropertyListener(this);
+			_region = null;
 			base.OnUnrooted();
 		}
 
@@ -480,7 +486,9 @@ namespace Fuse.Gestures
 	public class WhileSwipeActive : WhileTrigger, IPropertyListener
 	{
 		/** The @SwipeGesture that this trigger should respond to. */
-		public SwipeGesture Source { get; private set; }
+		[WeakReference]
+		SwipeGesture _source;
+		public SwipeGesture Source { get { return _source; } private set { _source = value; } }
 
 		SwipeRegion _region;
 
@@ -512,6 +520,8 @@ namespace Fuse.Gestures
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			if (Source == null)
+				return;
 			_region = Source.Region;
 			_region.AddPropertyListener(this);
 			OnProgressChanged(Source.Region.Progress);
@@ -519,7 +529,9 @@ namespace Fuse.Gestures
 
 		protected override void OnUnrooted()
 		{
-			_region.RemovePropertyListener(this);
+			if (_region != null)
+				_region.RemovePropertyListener(this);
+			_region = null;
 			base.OnUnrooted();
 		}
 
@@ -579,7 +591,9 @@ namespace Fuse.Gestures
 	public class Swiped : Trigger
 	{
 		/** The @SwipeGesture that this trigger should respond to. */
-		public SwipeGesture Source { get; private set; }
+		[WeakReference]
+		SwipeGesture _source;
+		public SwipeGesture Source { get { return _source; } private set { _source = value; } }
 
 		[UXConstructor]
 		public Swiped( [UXParameter("Source")] SwipeGesture source)
@@ -603,13 +617,17 @@ namespace Fuse.Gestures
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			if (Source == null)
+				return;
 			_region = Source.Region;
 			_region.Swiped += OnSwiped;
 		}
 
 		protected override void OnUnrooted()
 		{
-			_region.Swiped -= OnSwiped;
+			if (_region != null)
+				_region.Swiped -= OnSwiped;
+			_region = null;
 			base.OnUnrooted();
 		}
 
@@ -637,7 +655,9 @@ namespace Fuse.Gestures
 	public class WhileSwiping : WhileTrigger, IPropertyListener
 	{
 		/** The @SwipeGesture that this trigger should respond to. */
-		public SwipeGesture Source { get; private set; }
+		[WeakReference]
+		SwipeGesture _source;
+		public SwipeGesture Source { get { return _source; } private set { _source = value; } }
 
 		SwipeRegion _region;
 
@@ -650,6 +670,8 @@ namespace Fuse.Gestures
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			if (Source == null)
+				return;
 			_region = Source.Region;
 			_region.AddPropertyListener(this);
 			OnInProgressChanged(_region.InProgress);
@@ -657,7 +679,9 @@ namespace Fuse.Gestures
 
 		protected override void OnUnrooted()
 		{
-			_region.RemovePropertyListener(this);
+			if (_region != null)
+				_region.RemovePropertyListener(this);
+			_region = null;
 			base.OnUnrooted();
 		}
 

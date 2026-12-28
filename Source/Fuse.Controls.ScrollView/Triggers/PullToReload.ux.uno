@@ -3,6 +3,7 @@ using Uno;
 using Fuse;
 using Fuse.Triggers;
 using Fuse.Elements;
+using Fuse.Triggers.Actions;
 
 namespace Fuse.Triggers
 {
@@ -60,8 +61,60 @@ namespace Fuse.Triggers
 
 		public event VisualEventHandler ReloadHandler;
 
+		class Forward
+		{
+			[WeakReference]
+			PullToReload _owner;
+
+			public Forward(PullToReload owner)
+			{
+				_owner = owner;
+			}
+
+			public void StartPull()
+			{
+				var o = _owner;
+				if (o != null) o.StartPull();
+			}
+
+			public void ReleasePull()
+			{
+				var o = _owner;
+				if (o != null) o.ReleasePull();
+			}
+
+			public void ReachThreshold()
+			{
+				var o = _owner;
+				if (o != null) o.ReachThreshold();
+			}
+		}
+
+		bool _hasCallbacks;
+		void EnsureCallbacks()
+		{
+			if (_hasCallbacks)
+				return;
+			_hasCallbacks = true;
+
+			var forward = new Forward(this);
+			var start = new Callback();
+			start.Action = forward.StartPull;
+			start.When = TriggerWhen.Forward;
+			var release = new Callback();
+			release.Action = forward.ReleasePull;
+			release.When = TriggerWhen.Backward;
+			var threshold = new Callback();
+			threshold.Action = forward.ReachThreshold;
+			threshold.Delay = 0.5f;
+			Actions.Insert(0, threshold);
+			Actions.Insert(0, release);
+			Actions.Insert(0, start);
+		}
+
 		protected override void OnRooted()
 		{
+			EnsureCallbacks();
 			base.OnRooted();
 
 			//default to fallback states to make them optional (do now to avoid unnecessary instantiation)

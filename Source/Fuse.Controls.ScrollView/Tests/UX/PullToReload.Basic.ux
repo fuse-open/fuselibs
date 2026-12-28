@@ -1,0 +1,4 @@
+<ScrollView ux:Class="UX.PullToReload.Basic">
+	<PullToReload ux:Name="P" />
+	<Rectangle Height="2000" />
+</ScrollView>

@@ -101,6 +101,8 @@ namespace Fuse.Reactive
 			_topSpacer = null;
 			_bottomSpacer = null;
 			_recycleUpdatePending = false;
+			_recycleChanged = null;
+			_recycleUpdateAction = null;
 			RecycleForget();
 		}
 
