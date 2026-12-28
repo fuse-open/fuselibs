@@ -32,6 +32,9 @@
 - Rasterize transformed `FuseTextRenderer` text crisply at quantized world scale (`1.0x`-`4.0x`) without layout reflows
 - Native texts and fields that are made after the start follow the text size in the settings of the phone
 
+### Fuse.Controls.ScrollView
+- Fix a leak of every `PullToReload`, which also kept the elements its states change and the panel holding them
+
 ### Fuse.Desktop
 - Propagate mouse button and modifier flags from `DesktopRootViewport` into `Fuse.Input.Pointer` events
 
@@ -44,6 +47,7 @@
 - Stop retaining PageControl after removing a PageIndicator (#1535)
 
 ### Fuse.Gestures
+- Fix a leak of every row that has a `SwipingAnimation`, `Swiped`, `WhileSwiping` or `WhileSwipeActive` pointing at its `SwipeGesture`, such as swipe-to-archive rows in a list that is removed and added again
 - Remove the pointer-moved handler when a gesture is removed (#1532)
 
 ### Fuse.LocalNotifications
@@ -77,6 +81,9 @@
 - Deliver taps that launch the app, and notifications in the foreground, through `UNUserNotificationCenter` on iOS, without breaking `Fuse.LocalNotifications`
 - Make `isRegisteredForRemoteNotifications` return the real state on iOS and Android
 - Support device tokens of any length on iOS
+
+### Fuse.Reactive.Bindings
+- Fix a leak of every `Each` with `Recycle="true"`, which also kept its last row and the elements after it
 
 ### Fuse.Scripting
 - Stop retaining removed JavaScript trees, HTTP requests, and modules (#1537)
