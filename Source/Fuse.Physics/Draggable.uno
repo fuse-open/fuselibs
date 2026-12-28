@@ -104,13 +104,14 @@ namespace Fuse.Physics
 			if (_bounds != null)
 				_bounds.Placed -= OnPlaced;
 
+			_gesture.Dispose();
+			_gesture = null;
+
 			_body.World.RemoveRule(this);
 			_body.Unpin();
 			_body = null;
 			_point = null;
 
-			_gesture.Dispose();
-			_gesture = null;
 			base.OnUnrooted();
 		}
 
@@ -133,7 +134,13 @@ namespace Fuse.Physics
 		{
 			get
 			{
-				float sig = _point.Down == -1 ? 0f : Vector.Length( _point.Current - _point.Start );
+				var moved = _point.Current - _point.Start;
+				switch (Axis)
+				{
+					case Axis2D.X: moved.Y = 0; break;
+					case Axis2D.Y: moved.X = 0; break;
+				}
+				float sig = _point.Down == -1 ? 0f : Vector.Length(moved);
 
 				return new GesturePriorityConfig( GesturePriority.Low, sig );
 			}

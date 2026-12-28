@@ -1,6 +1,8 @@
 #if !(@{Fuse.Controls.Native.iOS.GraphicsView:isStripped} && @{Fuse.Controls.Native.iOS.FocusHelpers:isStripped} && @{Fuse.Controls.Native.iOS.InputDispatch:isStripped} && @{Fuse.Controls.Native.iOS.KeyboardView:isStripped} && @{Fuse.Controls.Native.iOS.ScrollView:isStripped} && @{Fuse.Controls.Native.iOS.SingleLineTextEdit:isStripped} && @{Fuse.Controls.Native.iOS.MultiLineTextEdit:isStripped} && @{Fuse.Controls.Native.iOS.UIControlEvent:isStripped})
 
 #import "Helpers.h"
+#import "UIViewInputDispatch.h"
+#import <UIKit/UIGestureRecognizerSubclass.h>
 
 @implementation ShapeView {
 	UIControl* children_;
@@ -167,6 +169,7 @@ static id currentFirstResponder;
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView
 {
+	self.lastScrollTime = CACurrentMediaTime();
 	[self didScrollCallback](scrollView);
 }
 
@@ -178,6 +181,77 @@ static id currentFirstResponder;
 - (void)scrollViewDidEndDragging:(UIScrollView *)scrollView willDecelerate:(BOOL)decelerate
 {
 	[self didInteractinglCallback](NO);
+}
+
+@end
+
+@implementation FuseUIScrollView
+
+- (BOOL)gestureRecognizerShouldBegin:(UIGestureRecognizer*)gestureRecognizer
+{
+	if (gestureRecognizer == self.panGestureRecognizer && self.shouldBeginUserScroll != nil)
+	{
+		CGPoint translation = [self.panGestureRecognizer translationInView:self];
+		if (!self.shouldBeginUserScroll((float)translation.x, (float)translation.y))
+			return NO;
+	}
+	return [super gestureRecognizerShouldBegin:gestureRecognizer];
+}
+
+- (BOOL)touchesShouldCancelInContentView:(UIView*)view
+{
+	if ([view isKindOfClass:[UISlider class]] || [view isKindOfClass:[UISwitch class]])
+		return [super touchesShouldCancelInContentView:view];
+	return YES;
+}
+
+@end
+
+@implementation TouchStopsScrollRecognizer
+
+- (instancetype)init
+{
+	self = [super initWithTarget:nil action:nil];
+	self.cancelsTouchesInView = NO;
+	self.delaysTouchesBegan = NO;
+	self.delaysTouchesEnded = NO;
+	self.delegate = self;
+	return self;
+}
+
+- (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event
+{
+	UIScrollView* scrollView = (UIScrollView*)self.view;
+	bool moving = scrollView.isDecelerating;
+	if (!moving && [scrollView.delegate isKindOfClass:[ScrollViewDelegate class]])
+		moving = CACurrentMediaTime() - ((ScrollViewDelegate*)scrollView.delegate).lastScrollTime < 0.1;
+	for (UITouch* touch in touches)
+		setTouchIgnored(touch, moving);
+}
+
+- (void)touchesEnded:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event
+{
+	[self failWhenAllTouchesEnded:event];
+}
+
+- (void)touchesCancelled:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event
+{
+	[self failWhenAllTouchesEnded:event];
+}
+
+- (void)failWhenAllTouchesEnded:(UIEvent*)event
+{
+	for (UITouch* touch in [event touchesForGestureRecognizer:self])
+	{
+		if (touch.phase != UITouchPhaseEnded && touch.phase != UITouchPhaseCancelled)
+			return;
+	}
+	self.state = UIGestureRecognizerStateFailed;
+}
+
+- (BOOL)gestureRecognizer:(UIGestureRecognizer*)gestureRecognizer shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer*)other
+{
+	return YES;
 }
 
 @end

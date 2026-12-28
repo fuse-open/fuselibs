@@ -23,6 +23,36 @@ namespace Fuse.Physics.Test
 		}
 
 		[Test]
+		public void AxisLimitsSignificance()
+		{
+			var p = new UX.Physics.AxisX();
+			using (var root = TestRootPanel.CreateWithChild(p, int2(400)))
+			{
+				var gesture = (Fuse.Input.IGesture)p.drag;
+				root.PointerPress(float2(50,50));
+				root.PointerSlide(float2(50,50), float2(52,80), 300);
+				Assert.AreEqual(2, gesture.Priority.Significance, 0.01f);
+				root.PointerSlide(float2(52,80), float2(82,80), 300);
+				Assert.IsTrue(gesture.Priority.Significance >= 10);
+				root.PointerRelease(float2(82,80));
+			}
+		}
+
+		[Test]
+		public void UnrootWhileDragging()
+		{
+			var p = new UX.Physics.Basic();
+			using (var root = TestRootPanel.CreateWithChild(p, int2(400)))
+			{
+				DragAndHold(root, float2(50,50), float2(150,50));
+				p.Children.Remove(p.box);
+				root.StepFrame();
+				root.PointerRelease(float2(150,50));
+				root.StepFrame();
+			}
+		}
+
+		[Test]
 		public void SleepsWhenIdle()
 		{
 			var p = new UX.Physics.Basic();

@@ -426,6 +426,88 @@ namespace Fuse.Input
 			}
 		}
 
+		static readonly List<int> _pointsInside = new List<int>();
+
+		internal static void LoseSoftCapturesInside(Visual root)
+		{
+			_pointsInside.Clear();
+			for (int i=0; i < _captures.Count; ++i)
+			{
+				var c = _captures[i];
+				if (c.Deleted || !IsInside(c.Visual, root))
+					continue;
+				for (int p=0; p < c.PointIndex.Count; ++p)
+				{
+					if (!_pointsInside.Contains(c.PointIndex[p]))
+						_pointsInside.Add(c.PointIndex[p]);
+				}
+			}
+
+			for (int p=0; p < _pointsInside.Count; ++p)
+			{
+				if (GetFirstCapture(CaptureType.Hard, _pointsInside[p], null) != null)
+				{
+					_pointsInside.Clear();
+					return;
+				}
+			}
+
+			using (var cl = CaptureLock())
+			{
+				for (int i=_captures.Count - 1; i >= 0; --i)
+				{
+					var c = _captures[i];
+					if (c.Deleted || IsGestureInProgress(c))
+						continue;
+					for (int p=0; p < _pointsInside.Count; ++p)
+					{
+						if (c.AcceptsPoint(_pointsInside[p]))
+						{
+							c.LostCallback();
+							cl.Delete(c);
+							break;
+						}
+					}
+				}
+			}
+			_pointsInside.Clear();
+		}
+
+		internal static bool IsClaimedInside(Visual root, float scrollDistance)
+		{
+			for (int i=0; i < _captures.Count; ++i)
+			{
+				var c = _captures[i];
+				if (c.Deleted || !IsInside(c.Visual, root))
+					continue;
+				if (c.Type.HasFlag(CaptureType.Hard))
+					return true;
+				var g = c.Identity as Gesture;
+				if (g == null)
+					continue;
+				var significance = g.Handler.Priority.Significance;
+				if (significance > 0 && significance >= scrollDistance * 0.7f)
+					return true;
+			}
+			return false;
+		}
+
+		static bool IsGestureInProgress(Capture c)
+		{
+			var g = c.Identity as Gesture;
+			return g != null && g.Handler.Priority.Significance > 0;
+		}
+
+		static bool IsInside(Visual v, Visual root)
+		{
+			for (; v != null; v = v.Parent)
+			{
+				if (v == root)
+					return true;
+			}
+			return false;
+		}
+
 		internal static void LoseCapture(int pointIndex)
 		{
 			using (var cl = CaptureLock())

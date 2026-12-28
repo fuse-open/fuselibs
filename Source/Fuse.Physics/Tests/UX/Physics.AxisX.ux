@@ -1,0 +1,5 @@
+<Panel ux:Class="UX.Physics.AxisX">
+	<Panel ux:Name="box" Width="100" Height="100" Alignment="TopLeft" Color="#f00">
+		<Draggable ux:Name="drag" Axis="X" />
+	</Panel>
+</Panel>

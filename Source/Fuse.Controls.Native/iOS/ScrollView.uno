@@ -61,14 +61,46 @@ namespace Fuse.Controls.Native.iOS
 			scrollView.scrollEnabled = isScroll;
 		@}
 
+		float2 _pendingPosition;
+		bool _hasPendingPosition;
+
 		public float2 ScrollPosition
 		{
-			set { SetContentOffset(Handle, value.X, value.Y, false); }
+			set
+			{
+				_pendingPosition = value;
+				_hasPendingPosition = true;
+				SetContentOffset(Handle, value.X, value.Y, false);
+			}
 		}
 
 		public float2 Goto
 		{
-			set { SetContentOffset(Handle, value.X, value.Y, true); }
+			set
+			{
+				_hasPendingPosition = false;
+				SetContentOffset(Handle, value.X, value.Y, true);
+			}
+		}
+
+		void ApplyPendingPosition(float2 contentSize)
+		{
+			if (!_hasPendingPosition)
+				return;
+			float x, y;
+			GetContentOffset(Handle, out x, out y);
+			if (x != _pendingPosition.X || y != _pendingPosition.Y)
+			{
+				SetContentOffset(Handle, _pendingPosition.X, _pendingPosition.Y, false);
+				GetContentOffset(Handle, out x, out y);
+			}
+			var room = contentSize - Size;
+			if (Math.Abs(x - _pendingPosition.X) < 0.5f && Math.Abs(y - _pendingPosition.Y) < 0.5f
+				&& room.X >= _pendingPosition.X - 0.5f && room.Y >= _pendingPosition.Y - 0.5f)
+			{
+				_hasPendingPosition = false;
+				_host.OnScrollPositionChanged(float2(x, y));
+			}
 		}
 
 		[UXConstructor]
@@ -76,7 +108,21 @@ namespace Fuse.Controls.Native.iOS
 		{
 			_host = host;
 			_delegateHandle = AddCallback(Handle, OnScrollViewDidScroll, OnInteractionChanged);
+			SetShouldBeginUserScroll(Handle, ShouldBeginUserScroll);
 		}
+
+		bool ShouldBeginUserScroll(float x, float y)
+		{
+			var host = _host as IUserScrollHost;
+			return host == null || host.ShouldBeginUserScroll(float2(x, y));
+		}
+
+		[Foreign(Language.ObjC)]
+		static void SetShouldBeginUserScroll(ObjC.Object handle, Func<float, float, bool> callback)
+		@{
+			FuseUIScrollView* scrollView = (FuseUIScrollView*)handle;
+			[scrollView setShouldBeginUserScroll: callback];
+		@}
 
 		public override void Dispose()
 		{
@@ -91,12 +137,13 @@ namespace Fuse.Controls.Native.iOS
 		@{
 			::UIScrollView* scrollView = (::UIScrollView*)handle;
 			[scrollView setDelegate:nil];
+			[(FuseUIScrollView*)scrollView setShouldBeginUserScroll:nil];
 		@}
 
 		[Foreign(Language.ObjC)]
 		static ObjC.Object Create()
 		@{
-			::UIScrollView* scrollView = [[::UIScrollView alloc] init];
+			::UIScrollView* scrollView = [[FuseUIScrollView alloc] init];
 			[scrollView setMultipleTouchEnabled:true];
 			[scrollView setOpaque:true];
 			scrollView.showsHorizontalScrollIndicator = false;
@@ -105,6 +152,8 @@ namespace Fuse.Controls.Native.iOS
 			// Left to UIKit, the scroll view also insets its content by the part of the safe area
 			// it overlaps, which shifts the content when Fuse first places the view.
 			scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+			scrollView.delaysContentTouches = NO;
+			[scrollView addGestureRecognizer:[[TouchStopsScrollRecognizer alloc] init]];
 			return  scrollView;
 		@}
 
@@ -124,7 +173,8 @@ namespace Fuse.Controls.Native.iOS
 			float x = 0.0f;
 			float y = 0.0f;
 			GetContentOffset(Handle, out x, out y);
-			_host.OnScrollPositionChanged(float2(x, y));
+			if (!_hasPendingPosition)
+				_host.OnScrollPositionChanged(float2(x, y));
 			if (!_snapMinTransform)
 				SetDisableBounceStart(Handle, _scrollDirection == ScrollDirections.Horizontal);
 			if (!_snapMaxTransform)
@@ -133,6 +183,8 @@ namespace Fuse.Controls.Native.iOS
 
 		void OnInteractionChanged(bool isInteracting)
 		{
+			if (isInteracting)
+				_hasPendingPosition = false;
 			_host.OnInteractionChanged(isInteracting);
 		}
 
@@ -140,6 +192,7 @@ namespace Fuse.Controls.Native.iOS
 		{
 			var contentSize = _host.ContentSize;
 			SetContentSize(Handle, contentSize.X, contentSize.Y);
+			ApplyPendingPosition(contentSize);
 		}
 
 		[Foreign(Language.ObjC)]
