@@ -381,5 +381,48 @@ namespace Fuse.Controls.ScrollViewTest
 				Assert.AreEqual(0, CountElements(p));
 			}
 		}
+
+		[Test]
+		public void KeepsScrollPositionWhenAddedAgain()
+		{
+			var p = new UX.EachRecycleReroot();
+			using (var root = TestRootPanel.CreateWithChild(p, int2(100,200)))
+			{
+				Settle(root);
+				p.scroll.ScrollPosition = float2(0, 3000);
+				Settle(root);
+				Assert.AreEqual(4800f, p.scroll.MaxScroll.Y);
+
+				p.Children.Remove(p.holder);
+				root.StepFrame();
+				p.Children.Add(p.holder);
+				for (int i = 0; i < 6; ++i)
+				{
+					root.StepFrame();
+					Assert.AreEqual(4800f, p.scroll.MaxScroll.Y);
+					Assert.AreEqual(3000f, p.scroll.ScrollPosition.Y);
+				}
+			}
+		}
+
+		[Test]
+		public void FewerItemsWhileRemoved()
+		{
+			var p = new UX.EachRecycleReroot();
+			using (var root = TestRootPanel.CreateWithChild(p, int2(100,200)))
+			{
+				Settle(root);
+				p.scroll.ScrollPosition = float2(0, 3000);
+				Settle(root);
+
+				p.Children.Remove(p.holder);
+				root.StepFrame();
+				p.each.Count = 10;
+				p.Children.Add(p.holder);
+				Settle(root);
+
+				Assert.AreEqual(300f, p.scroll.MaxScroll.Y);
+			}
+		}
 	}
 }

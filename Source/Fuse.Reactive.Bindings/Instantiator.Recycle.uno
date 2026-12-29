@@ -68,11 +68,6 @@ namespace Fuse.Reactive
 			}
 
 			RecycleWarnWindow();
-			RecycleForget();
-			_recycleHint = 0;
-			_recycleLastFirst = 0;
-			_recycleTop = 0;
-			_recycleLastTotal = 0;
 			_recycleSettled = false;
 			_recycleRetries = 0;
 			Limit = Math.Max(Limit, 1 + 2 * _recycleOverscan);
@@ -80,7 +75,19 @@ namespace Fuse.Reactive
 				_recycleChanged = ScheduleRecycleUpdate;
 			_recycleHost.RecycleViewChanged += _recycleChanged;
 			UpdatedWindowItems += _recycleChanged;
-			UpdateManager.AddDeferredAction(RecycleStart);
+		}
+
+		void RecycleItemsRooted()
+		{
+			if (_recycleHost == null)
+				return;
+			RecycleStart();
+			var average = RecycleAverage;
+			if (_topSpacer == null || average <= 0)
+				return;
+			_recycleHost.SetRecycleSpacerLength(_topSpacer, Offset == 0 ? 0f : _recycleTop);
+			_recycleHost.SetRecycleSpacerLength(_bottomSpacer,
+				Math.Max(0, DataCount - Offset - _watcher.WindowItemCount) * average);
 		}
 
 		void RecycleUnrooted()
@@ -103,7 +110,6 @@ namespace Fuse.Reactive
 			_recycleUpdatePending = false;
 			_recycleChanged = null;
 			_recycleUpdateAction = null;
-			RecycleForget();
 		}
 
 		void RecycleStart()
