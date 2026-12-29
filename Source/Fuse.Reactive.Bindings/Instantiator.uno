@@ -146,6 +146,7 @@ namespace Fuse.Reactive
 			base.OnRooted();
 			RecycleRooted();
 			_watcher.Rooted();
+			RecycleItemsRooted();
 
 			if (_rootTemplates != null)
 				_rootTemplates.Subscribe(OnTemplatesChanged, OnTemplatesChanged);

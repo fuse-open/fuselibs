@@ -113,6 +113,7 @@
 
 ### Fuse.Reactive.Bindings
 - Fix a leak of every `Each` with `Recycle="true"`, which also kept its last row and the elements after it
+- An `Each` with `Recycle="true"` that is removed and added again, such as inside a tab, keeps its list height and scroll position instead of shrinking for a frame, which also fired `Scrolled To="End"` on every return
 
 ### Fuse.Scripting
 - Stop retaining removed JavaScript trees, HTTP requests, and modules (#1537)

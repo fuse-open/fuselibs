@@ -1,0 +1,11 @@
+<Panel ux:Class="UX.EachRecycleReroot" Width="100" Height="200">
+	<Panel ux:Name="holder">
+		<ScrollView ux:Name="scroll">
+			<StackPanel>
+				<Each ux:Name="each" Count="100" Recycle="true" Overscan="2">
+					<Panel Height="50" Color="#AAA"/>
+				</Each>
+			</StackPanel>
+		</ScrollView>
+	</Panel>
+</Panel>
