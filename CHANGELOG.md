@@ -8,6 +8,9 @@
 - Leave HarfBuzz, FreeType and ICU out of iOS and Android builds (#1526)
 - Use `UXParameter` for Cycle's Target constructor parameter (#1531)
 
+### Fuse.Controls.Navigation
+- A `Navigator` removed and added again, such as inside a tab, keeps showing its page instead of building a new one, so the page keeps its state and scroll position
+
 ### Fuse.Controls.Native
 - Fix VideoView crash on Android (#1538)
 - Android: moving or scrolling a native view no longer runs a layout pass on every frame

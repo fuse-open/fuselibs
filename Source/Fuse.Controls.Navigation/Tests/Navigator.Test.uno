@@ -890,5 +890,77 @@ namespace Fuse.Navigation.Test
 			}
 			return l;
 		}
+
+		static int ChildCount(Visual v)
+		{
+			int n = 0;
+			for (var c = v.FirstChild<Visual>(); c != null; c = c.NextSibling<Visual>())
+				n++;
+			return n;
+		}
+
+		[Test]
+		public void RerootKeepsPage()
+		{
+			var p = new UX.Navigator.Reroot();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				var page = p.nav.Active;
+				Assert.AreEqual("one", (string)page.Name);
+
+				for (int i = 0; i < 3; i++)
+				{
+					p.Children.Remove(p.holder);
+					root.StepFrame();
+					p.Children.Add(p.holder);
+					root.StepFrame();
+
+					Assert.AreEqual(page, p.nav.Active);
+					Assert.AreEqual(1, ChildCount(p.nav));
+					Assert.AreEqual(0, (p.nav as INavigation).GetPageState(page).Progress);
+				}
+			}
+		}
+
+		[Test]
+		public void RerootThenNavigate()
+		{
+			var p = new UX.Navigator.Reroot();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				var page = p.nav.Active;
+				p.Children.Remove(p.holder);
+				root.StepFrame();
+				p.Children.Add(p.holder);
+				root.StepFrame();
+
+				p.router.Goto(new Route("two"));
+				root.StepFrame();
+				Assert.AreEqual("two", (string)p.nav.Active.Name);
+				Assert.AreEqual(1, ChildCount(p.nav));
+
+				p.router.Goto(new Route("one"));
+				root.StepFrame();
+				Assert.AreEqual("one", (string)p.nav.Active.Name);
+				Assert.AreEqual(1, ChildCount(p.nav));
+			}
+		}
+
+		[Test]
+		public void RerootKeepsPageWithoutRouter()
+		{
+			var p = new UX.Navigator.RerootNoRouter();
+			using (var root = TestRootPanel.CreateWithChild(p))
+			{
+				var page = p.nav.Active;
+				p.Children.Remove(p.holder);
+				root.StepFrame();
+				p.Children.Add(p.holder);
+				root.StepFrame();
+
+				Assert.AreEqual(page, p.nav.Active);
+				Assert.AreEqual(1, ChildCount(p.nav));
+			}
+		}
 	}
 }
