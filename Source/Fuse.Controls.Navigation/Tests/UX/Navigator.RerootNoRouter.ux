@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.Navigator.RerootNoRouter">
+	<Panel ux:Name="holder">
+		<Navigator ux:Name="nav" DefaultPath="one" Transition="None">
+			<Page ux:Template="one" PrepareBusy="None"/>
+		</Navigator>
+	</Panel>
+</Panel>

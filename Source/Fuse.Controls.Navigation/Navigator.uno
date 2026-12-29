@@ -91,9 +91,13 @@ namespace Fuse.Controls
 
 			RootInteraction();
 
+			var keep = _current.Visual != null && _current.Visual.Parent == this &&
+				!_current.Visual.HasPendingRemove ? _current : null;
 			_current = new NavPage();
 			//the rooting of children could place them in invalid states, fix that now
-			CleanupChildren(null);
+			CleanupChildren(keep != null ? keep.Visual : null);
+			if (keep != null)
+				_current = keep;
 			Navigation.UpdateProgress(NavigationMode.Bypass);
 
 			Visual ignore;
@@ -105,7 +109,7 @@ namespace Fuse.Controls
 			}
 			else
 			{
-				if (DefaultPath != null)
+				if (DefaultPath != null && keep == null)
 				{
 					_current = new NavPage{ RouterPage = new RouterPage( DefaultPath ) };
 					((IRouterOutlet)this).Goto(_current.RouterPage, NavigationGotoMode.Bypass,
