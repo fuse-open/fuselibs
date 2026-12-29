@@ -1,0 +1,25 @@
+<App Background="#0f172a">
+	<JavaScript File="js/app.js" />
+
+	<ClientPanel>
+		<StackPanel Dock="Top" Background="#111c33" Padding="10,8" ItemSpacing="6">
+			<WrapPanel>
+				<Each Items="{scenarios}"><Chip Label="{label}" Active="{active}" Clicked="{pick}" Margin="0,0,6,4" /></Each>
+			</WrapPanel>
+			<StackPanel Height="64">
+				<Each Items="{log}">
+					<Text Value="{data()}" Color="#34d399" FontSize="11" TextWrapping="NoWrap" TextTruncation="Standard" />
+				</Each>
+			</StackPanel>
+		</StackPanel>
+
+		<Match Value="{scenario}">
+			<Case String="board"><BoardPage /></Case>
+			<Case String="shop"><ShopPage /></Case>
+			<Case String="inbox"><InboxPage /></Case>
+			<Case String="sorter"><SorterPage /></Case>
+			<Case String="physics"><PhysicsPage /></Case>
+			<Case String="reorder"><ReorderPage /></Case>
+		</Match>
+	</ClientPanel>
+</App>

@@ -1,0 +1,11 @@
+<Panel ux:Class="UX.Draggable.ClassTarget" Width="400" Height="400">
+	<Panel ux:Class="UX.DropZone" Width="100" Height="100" Color="#0f0" />
+	<Panel ux:Name="zones" />
+	<Panel>
+		<Panel ux:Name="box" Width="50" Height="50" Alignment="TopLeft" Color="#f00">
+			<Draggable ux:Name="drag"/>
+			<WhileDraggingOver ToTargetUxClass="UX.DropZone" ux:Name="over"/>
+			<Dropped ToTargetUxClass="UX.DropZone" TargetMissAction="Return" ux:Name="dropped"/>
+		</Panel>
+	</Panel>
+</Panel>

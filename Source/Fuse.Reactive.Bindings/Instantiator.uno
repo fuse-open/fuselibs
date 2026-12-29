@@ -80,6 +80,7 @@ namespace Fuse.Reactive
 		public bool Fresh;
 		public bool Quiet;
 		public bool RemoveAnimated;
+		public int ReusedFrame = -1;
 	}
 
 	struct TemplateMatch
@@ -170,6 +171,8 @@ namespace Fuse.Reactive
 		BusyTask _busyTask;
 		void ItemsWindowList<WindowItem>.IListener.DataChanged()
 		{
+			if (_held != null)
+				RecycleRelocateHeld();
 			if (_recycle)
 				ScheduleRecycleUpdate();
 		}
@@ -203,6 +206,8 @@ namespace Fuse.Reactive
 
 		internal override Node GetLastNodeInGroup()
 		{
+			if (!_heldBefore && HeldLastNode != null)
+				return HeldLastNode;
 			return GetLastNodeFromIndex(_watcher.WindowItemCount -1);
 		}
 
@@ -528,10 +533,17 @@ namespace Fuse.Reactive
 						return i + Offset;
 				}
 			}
+			if (IsHeld(child))
+				return _recyclePin;
 			return -1;
 		}
 
 		internal int DataCount { get { return _watcher.GetDataCount(); } }
+
+		internal bool IsDataNode(Node n)
+		{
+			return _dataMap.ContainsKey(n);
+		}
 
 		ContextDataResult ISubtreeDataProvider.TryGetDataProvider( Node n, DataType type, out object provider )
 		{
@@ -567,6 +579,8 @@ namespace Fuse.Reactive
 				windowIndex--;
 			}
 
+			if (_heldBefore && HeldLastNode != null)
+				return HeldLastNode;
 			return _topSpacer ?? this;
 		}
 		bool _pendingNew;
@@ -713,13 +727,15 @@ namespace Fuse.Reactive
  		{
 			bool reuse = false;
 			object oldData = null;
-			var av = GetAvailableNodes(f, item.Id, item.Fresh);
+			var av = RecycleTakeHeld(item, f) ?? GetAvailableNodes(f, item.Id, item.Fresh);
 			if (av != null)
 			{
 				item.Nodes = av.Nodes;
 				oldData = av.CurrentData;
 				av.Nodes = null;
+				av.Dispose();
 				reuse = true;
+				item.ReusedFrame = UpdateManager.FrameIndex;
 			}
 			else if (f.All)
 			{
@@ -886,6 +902,12 @@ namespace Fuse.Reactive
 			if (wi.Nodes == null || wi.Nodes.Count == 0)
 				return;
 
+			if (RecycleHold(wi, animate))
+			{
+				OnUpdatedWindowItems();
+				return;
+			}
+
 			if (animate && _recycle)
 			{
 				if (wi.Id == null || (_availableItemsById != null && _availableItemsById.ContainsKey(wi.Id)))
@@ -933,6 +955,11 @@ namespace Fuse.Reactive
 
 		void ItemsWindowList<WindowItem>.IListener.OnCurrentDataChanged(WindowItem wi, object oldData)
 		{
+			if (wi == _held)
+			{
+				BroadcastDataChange(wi, oldData);
+				return;
+			}
 			//check for new template
 			var tpl = GetDataTemplate(wi.CurrentData);
 			if (!tpl.Matches( wi.Template) )

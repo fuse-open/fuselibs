@@ -1,0 +1,18 @@
+<Panel ux:Class="UX.Each.OffsetShift">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable")
+		exports.items = Observable(0,1,2,3,4,5,6,7,8,9)
+		exports.remove = function() {
+			exports.items.removeAt(1)
+		}
+		exports.insert = function() {
+			exports.items.insertAt(0, 10)
+		}
+	</JavaScript>
+	<Each Items="{items}" Offset="3" Limit="3">
+		<Text Value="{= data() }"/>
+	</Each>
+
+	<FuseTest.Invoke Handler="{remove}" ux:Name="CallRemove"/>
+	<FuseTest.Invoke Handler="{insert}" ux:Name="CallInsert"/>
+</Panel>

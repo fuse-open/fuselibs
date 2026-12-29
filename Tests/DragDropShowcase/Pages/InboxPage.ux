@@ -1,0 +1,115 @@
+<DockPanel ux:Class="InboxPage">
+	<JavaScript File="../js/inbox.js" />
+
+	<DockPanel Dock="Top" Padding="10,6">
+		<Text Dock="Left" Value="{selectedLabel}" Color="#94a3b8" FontSize="11" Alignment="VerticalCenter" />
+		<Chip Dock="Right" Label="+10" Clicked="{refill}" />
+		<Chip Dock="Right" Label="{layoutLabel}" Clicked="{toggleLayout}" Margin="0,0,6,0" />
+	</DockPanel>
+
+	<Grid Dock="Bottom" ColumnCount="3" Height="76" Padding="3">
+		<Panel ux:Name="archiveZone" Margin="3">
+			<Rectangle ux:Name="archiveBg" Layer="Background" CornerRadius="10" Color="#14532d" />
+			<StackPanel Alignment="Center">
+				<Text Value="Archive" Color="#bbf7d0" FontSize="13" Alignment="HorizontalCenter" />
+				<Text Value="{archived}" Color="#fff" FontSize="12" Alignment="HorizontalCenter" />
+			</StackPanel>
+		</Panel>
+		<Panel ux:Name="snoozeZone" Margin="3">
+			<Rectangle ux:Name="snoozeBg" Layer="Background" CornerRadius="10" Color="#713f12" />
+			<StackPanel Alignment="Center">
+				<Text Value="Snooze" Color="#fde68a" FontSize="13" Alignment="HorizontalCenter" />
+				<Text Value="{snoozed}" Color="#fff" FontSize="12" Alignment="HorizontalCenter" />
+			</StackPanel>
+		</Panel>
+		<Panel ux:Name="deleteZone" Margin="3">
+			<Rectangle ux:Name="deleteBg" Layer="Background" CornerRadius="10" Color="#7f1d1d" />
+			<StackPanel Alignment="Center">
+				<Text Value="Delete" Color="#fecaca" FontSize="13" Alignment="HorizontalCenter" />
+				<Text Value="{deleted}" Color="#fff" FontSize="12" Alignment="HorizontalCenter" />
+			</StackPanel>
+		</Panel>
+	</Grid>
+
+	<ScrollView>
+		<StackPanel ItemSpacing="1">
+			<Each Items="{mails}">
+				<DockPanel ux:Name="row" Height="68">
+					<Rectangle ux:Name="rowBg" Layer="Background" Color="#f8fafc" />
+
+					<Draggable Handle="grip" DrawOnTop="true" Group="mail" Selected="{selected}" GroupLayout="{groupLayout}" StackOffset="0,5" />
+					<WhileFollowing>
+						<Change row.Opacity="0.85" Duration="0.15" />
+					</WhileFollowing>
+					<WhileTrue Value="{selected}">
+						<Change rowBg.Color="#dbeafe" />
+						<Change check.Color="#2563eb" />
+					</WhileTrue>
+					<Dropped To="archiveZone" AreaThreshold="0.4" TargetHitAction="Snap" TargetMissAction="Return">
+						<Callback Handler="{archive}" />
+					</Dropped>
+					<Dropped To="snoozeZone" AreaThreshold="0.4" TargetHitAction="Snap" TargetMissAction="Return">
+						<Callback Handler="{snooze}" />
+					</Dropped>
+					<Dropped To="deleteZone" AreaThreshold="0.4" TargetHitAction="Snap" TargetMissAction="Return">
+						<Callback Handler="{remove}" />
+					</Dropped>
+
+					<WhileDragging>
+						<Scale Factor="0.4" Duration="0.15" Easing="QuadraticOut" />
+						<Change rowBg.Color="#e0f2fe" Duration="0.15" />
+					</WhileDragging>
+					<WhileDraggingOver Target="archiveZone">
+						<Change archiveBg.Color="#16a34a" Duration="0.1" />
+					</WhileDraggingOver>
+					<WhileDraggingOver Target="snoozeZone">
+						<Change snoozeBg.Color="#ca8a04" Duration="0.1" />
+					</WhileDraggingOver>
+					<WhileDraggingOver Target="deleteZone">
+						<Change deleteBg.Color="#dc2626" Duration="0.1" />
+					</WhileDraggingOver>
+
+					<Panel ux:Name="grip" Dock="Left" Width="44" HitTestMode="LocalBounds">
+						<StackPanel Alignment="Center" ItemSpacing="3">
+							<Rectangle Width="16" Height="2" Color="#94a3b8" />
+							<Rectangle Width="16" Height="2" Color="#94a3b8" />
+							<Rectangle Width="16" Height="2" Color="#94a3b8" />
+						</StackPanel>
+					</Panel>
+
+					<Panel Dock="Left" Width="30" HitTestMode="LocalBounds" Clicked="{toggle}">
+						<Circle ux:Name="check" Width="18" Height="18" Color="#fff0" Alignment="Center">
+							<Stroke Width="2" Color="#2563eb" />
+						</Circle>
+					</Panel>
+
+					<StackPanel Dock="Right" Orientation="Horizontal" ItemSpacing="2" Padding="0,0,6,0">
+						<Panel Width="30" Height="30" HitTestMode="LocalBounds" Alignment="VerticalCenter">
+							<Clicked><Drop Source="row" Target="archiveZone" /></Clicked>
+							<Circle Layer="Background" Color="#dcfce7" />
+							<Text Value="A" Color="#166534" FontSize="12" Alignment="Center" />
+						</Panel>
+						<Panel Width="30" Height="30" HitTestMode="LocalBounds" Alignment="VerticalCenter">
+							<Clicked><Drop Source="row" Target="snoozeZone" /></Clicked>
+							<Circle Layer="Background" Color="#fef9c3" />
+							<Text Value="S" Color="#854d0e" FontSize="12" Alignment="Center" />
+						</Panel>
+						<Panel Width="30" Height="30" HitTestMode="LocalBounds" Alignment="VerticalCenter">
+							<Clicked><Drop Source="row" Target="deleteZone" /></Clicked>
+							<Circle Layer="Background" Color="#fee2e2" />
+							<Text Value="D" Color="#991b1b" FontSize="12" Alignment="Center" />
+						</Panel>
+					</StackPanel>
+
+					<StackPanel Padding="0,10,8,0" ItemSpacing="3" HitTestMode="LocalBounds" Clicked="{open}">
+						<DockPanel>
+							<Text Dock="Left" Value="{from}" Color="#0f172a" FontSize="14" />
+							<Text Dock="Right" Value="{time}" Color="#64748b" FontSize="11" />
+						</DockPanel>
+						<Text Value="{subject}" Color="#334155" FontSize="12" TextTruncation="Standard" />
+					</StackPanel>
+				</DockPanel>
+			</Each>
+		</StackPanel>
+	</ScrollView>
+</DockPanel>

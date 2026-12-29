@@ -1,0 +1,38 @@
+<Panel ux:Class="UX.Reorder.Recycle" Width="200" Height="200">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable");
+		var items = Observable();
+		for (var i = 0; i < 100; i++)
+			items.add({ id: "r" + i });
+		var log = Observable("");
+		function moved(args) {
+			log.value = args.from + ">" + args.to + ":" + args.value;
+			var item = items.getAt(args.from);
+			items.removeAt(args.from);
+			items.insertAt(args.to, item);
+		}
+		module.exports = {
+			items: items, moved: moved, log: log,
+			removeFirst: function() { items.removeAt(0); },
+			insertFirst: function() { items.insertAt(0, { id: "n" }); },
+			removeR2: function() {
+				for (var i = 0; i < items.length; i++)
+					if (items.getAt(i).id == "r2") { items.removeAt(i); return; }
+			}
+		};
+	</JavaScript>
+	<ScrollView ux:Name="scroll">
+		<StackPanel ux:Name="list">
+			<Reorder ux:Name="reorder" Reordered="{moved}" AutoScrollEdge="40" AutoScrollSpeed="600" />
+			<Each ux:Name="each" Items="{items}" IdentityKey="id" Recycle="true">
+				<Panel Height="50" HitTestMode="LocalBounds">
+					<Reorderable Value="{id}" />
+				</Panel>
+			</Each>
+		</StackPanel>
+	</ScrollView>
+	<Text ux:Name="log" Value="{log}" />
+	<FuseTest.Invoke Handler="{removeFirst}" ux:Name="CallRemoveFirst" />
+	<FuseTest.Invoke Handler="{insertFirst}" ux:Name="CallInsertFirst" />
+	<FuseTest.Invoke Handler="{removeR2}" ux:Name="CallRemoveR2" />
+</Panel>

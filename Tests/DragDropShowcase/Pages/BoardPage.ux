@@ -1,0 +1,11 @@
+<DockPanel ux:Class="BoardPage">
+	<JavaScript File="../js/board.js" />
+	<DockPanel Dock="Top" Padding="10,6">
+		<Text Dock="Left" Value="Hold a card and drag it. Doing takes at most 4" Color="#94a3b8" FontSize="11" Alignment="VerticalCenter" />
+		<Chip Dock="Right" Label="+ Task" Clicked="{addCard}" />
+	</DockPanel>
+	<TrashZone Dock="Bottom" />
+	<Grid ColumnCount="3" Padding="3,0">
+		<Each Items="{columns}"><BoardColumn /></Each>
+	</Grid>
+</DockPanel>

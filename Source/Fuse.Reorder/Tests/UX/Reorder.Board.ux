@@ -1,0 +1,59 @@
+<Panel ux:Class="UX.Reorder.Board" Width="400" Height="400">
+	<JavaScript>
+		var Observable = require("FuseJS/Observable");
+		var todo = Observable({ id: "a" }, { id: "b" }, { id: "c" });
+		var done = Observable({ id: "x" }, { id: "y" });
+		var empty = Observable();
+		var lists = { todo: todo, done: done, empty: empty };
+		var log = Observable("");
+		function moved(args) {
+			log.value = args.from + ">" + args.to + ":" + args.value + ":" + args.source + ">" + args.target;
+			var source = lists[args.source], target = lists[args.target];
+			var item = source.getAt(args.from);
+			source.removeAt(args.from);
+			target.insertAt(args.to, item);
+		}
+		module.exports = { todo: todo, done: done, empty: empty, moved: moved, log: log };
+	</JavaScript>
+	<Grid ColumnCount="3">
+		<ScrollView>
+			<StackPanel ux:Name="todoList" Alignment="Top">
+				<Reorder ux:Name="todoReorder" Group="board" Key="todo" Reordered="{moved}" />
+				<Each Items="{todo}" IdentityKey="id">
+					<Panel Height="50" HitTestMode="LocalBounds">
+						<Reorderable Value="{id}" />
+					</Panel>
+				</Each>
+			</StackPanel>
+		</ScrollView>
+		<Panel ux:Name="doneColumn">
+			<ScrollView>
+				<StackPanel ux:Name="doneList" Alignment="Top">
+					<Reorder ux:Name="doneReorder" Group="board" Key="done" Reordered="{moved}" />
+					<Each Items="{done}" IdentityKey="id">
+						<Panel Height="50" HitTestMode="LocalBounds">
+							<Reorderable Value="{id}" />
+						</Panel>
+					</Each>
+				</StackPanel>
+			</ScrollView>
+			<WhileReorderOver>
+				<Change doneColumn.Opacity="0.5" />
+			</WhileReorderOver>
+			<WhileReorderOver Refused="true">
+				<Change doneColumn.Opacity="0.25" />
+			</WhileReorderOver>
+		</Panel>
+		<ScrollView>
+			<StackPanel ux:Name="emptyList">
+				<Reorder ux:Name="emptyReorder" Group="board" Key="empty" Reordered="{moved}" />
+				<Each Items="{empty}" IdentityKey="id">
+					<Panel Height="50" HitTestMode="LocalBounds">
+						<Reorderable Value="{id}" />
+					</Panel>
+				</Each>
+			</StackPanel>
+		</ScrollView>
+	</Grid>
+	<Text ux:Name="log" Value="{log}" Alignment="Bottom" />
+</Panel>

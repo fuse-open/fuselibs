@@ -23,7 +23,8 @@
     "Fuse.iOS",
     "Fuse.iOS.Bindings",
     "Fuse.Nodes.Test",
-    "Fuse.Physics"
+    "Fuse.Physics",
+    "Fuse.Reorder"
   ],
   "references": [
     "Uno.Graphics.Utils",
@@ -61,6 +62,7 @@
     "Element.Bounds.uno:source",
     "Element.Children.uno:source",
     "Element.Drawing.uno:source",
+    "Element.DrawOnTop.uno:source",
     "Element.Effects.uno:source",
     "Element.ITreeRenderer.uno:source",
     "Element.HitTest.uno:source",

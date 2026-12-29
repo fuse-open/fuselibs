@@ -112,6 +112,84 @@ namespace Fuse.Layouts
 			Arrange(container, lp, true, padding);
 		}
 
+		internal void Place(Element container, List<Visual> order, List<float2> result)
+		{
+			result.Clear();
+			var padding = container.Padding;
+			var content = container.ActualSize - float2(padding.X + padding.Z, padding.Y + padding.W);
+			var majorAvail = (IsVert ? content.Y : content.X) + 0.5f;
+			var clp = LayoutParams.CreateEmpty();
+			clp.ConstrainMax(content, !IsVert, IsVert);
+			if (_hasItemWidth)
+				clp.SetX(ItemWidth);
+			if (_hasItemHeight)
+				clp.SetY(ItemHeight);
+
+			var count = order.Count;
+			var placements = new float4[count];
+			var minorSizes = new float[count];
+			var elementOnRow = new int[count];
+			var majorRest = new float[count];
+			float minorMaxSize = 0, minorUsed = 0, majorUsed = 0;
+			int majorStart = 0, currentRow = 0;
+			for (int i = 0; i < count; i++)
+			{
+				var e = order[i];
+				if (!AffectsLayout(e))
+					continue;
+				var eSize = e.GetMarginSize(clp);
+				eSize = float2(_hasItemWidth ? ItemWidth : eSize.X, _hasItemHeight ? ItemHeight : eSize.Y);
+				var cmajorSize = IsVert ? eSize.Y : eSize.X;
+				var cminorSize = IsVert ? eSize.X : eSize.Y;
+				placements[i].Z = cmajorSize;
+				placements[i].W = cminorSize;
+				if ((majorUsed + cmajorSize) > majorAvail && majorUsed > 0)
+				{
+					for (int j = majorStart; j < i; ++j)
+						minorSizes[j] = minorMaxSize;
+					minorUsed += minorMaxSize;
+					minorMaxSize = 0;
+					majorUsed = 0;
+					majorStart = i;
+					currentRow++;
+				}
+				placements[i].X = majorUsed;
+				placements[i].Y = minorUsed;
+				minorMaxSize = Math.Max(minorMaxSize, cminorSize);
+				majorUsed += cmajorSize;
+				elementOnRow[i] = currentRow;
+				majorRest[currentRow] = majorAvail - 0.5f - majorUsed;
+			}
+			for (int j = majorStart; j < count; ++j)
+				minorSizes[j] = minorMaxSize;
+
+			var saMin = IsVert ? AlignmentHelpers.GetHorizontalSimpleAlignOptional(RowAlignment) : AlignmentHelpers.GetVerticalSimpleAlignOptional(RowAlignment);
+			var saMaj = IsVert ? AlignmentHelpers.GetVerticalSimpleAlignOptional(RowAlignment) : AlignmentHelpers.GetHorizontalSimpleAlignOptional(RowAlignment);
+			for (int i = 0; i < count; i++)
+			{
+				var e = order[i] as Element;
+				if (e == null || !AffectsLayout(e))
+				{
+					result.Add(e != null ? e.ActualPosition : float2(0));
+					continue;
+				}
+				var placement = placements[i];
+				if (saMin == OptionalSimpleAlignment.End)
+					placement.Y += minorSizes[i] - placement.W;
+				else if (saMin == OptionalSimpleAlignment.Center)
+					placement.Y += (minorSizes[i] - placement.W) / 2;
+				if (saMaj == OptionalSimpleAlignment.End)
+					placement.X += majorRest[elementOnRow[i]];
+				else if (saMaj == OptionalSimpleAlignment.Center)
+					placement.X += majorRest[elementOnRow[i]] / 2;
+				if (IsVert)
+					placement = placement.YXWZ;
+				if (FlowDirection == FlowDirection.RightToLeft)
+					placement = float4(content.X - placement.X - placement.Z, placement.YZW);
+				result.Add(padding.XY + placement.XY + e.Margin.XY);
+			}
+		}
+
 		float2 Arrange(Visual container, LayoutParams lp,
 			bool doArrange, float4 padding = float4(0))
 		{

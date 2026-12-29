@@ -1,0 +1,157 @@
+<DockPanel ux:Class="ReorderPage">
+	<JavaScript File="../js/reorder.js" />
+
+	<DockPanel Dock="Top" Padding="10,6">
+		<StackPanel Dock="Left" Orientation="Horizontal" ItemSpacing="6">
+			<Chip Label="List" Active="{isList}" Clicked="{showList}" />
+			<Chip Label="Grid" Active="{isGrid}" Clicked="{showGrid}" />
+			<Chip Label="Row" Active="{isRow}" Clicked="{showRow}" />
+			<Chip Label="Board" Active="{isBoard}" Clicked="{showBoard}" />
+		</StackPanel>
+		<WhileTrue Value="{isGrid}">
+			<Chip Dock="Right" Label="{editLabel}" Active="{editing}" Clicked="{toggleEdit}" />
+		</WhileTrue>
+	</DockPanel>
+
+	<Panel>
+		<WhileTrue Value="{isList}">
+			<DockPanel>
+				<Text Dock="Top" Value="Drag a task by its grip, or use the arrows" Color="#94a3b8" FontSize="11" Margin="10,0,10,6" />
+				<ScrollView>
+					<StackPanel ItemSpacing="1">
+						<Reorder Reordered="{moveTask}" />
+						<Each Items="{tasks}" IdentityKey="id" Recycle="true">
+							<DockPanel ux:Name="row" Height="56">
+								<Rectangle ux:Name="rowBg" Layer="Background" Color="#f8fafc" />
+								<Reorderable Value="{id}" Handle="grip" />
+								<WhileReordering>
+									<Scale Factor="1.03" Duration="0.12" Easing="QuadraticOut" />
+									<Change rowBg.Color="#e0f2fe" Duration="0.12" />
+								</WhileReordering>
+								<WhileReorderActive>
+									<Change rowBg.Color="#f1f5f9" Duration="0.12" />
+								</WhileReorderActive>
+
+								<Panel ux:Name="grip" Dock="Left" Width="44" HitTestMode="LocalBounds">
+									<StackPanel Alignment="Center" ItemSpacing="3">
+										<Rectangle Width="16" Height="2" Color="#94a3b8" />
+										<Rectangle Width="16" Height="2" Color="#94a3b8" />
+										<Rectangle Width="16" Height="2" Color="#94a3b8" />
+									</StackPanel>
+								</Panel>
+
+								<StackPanel Dock="Right" Orientation="Horizontal" ItemSpacing="2" Padding="0,0,6,0">
+									<Panel Width="32" Height="32" HitTestMode="LocalBounds" Alignment="VerticalCenter">
+										<Clicked><ReorderMove Offset="-1" /></Clicked>
+										<Circle Layer="Background" Color="#e2e8f0" />
+										<Text Value="^" Color="#334155" FontSize="13" Alignment="Center" />
+									</Panel>
+									<Panel Width="32" Height="32" HitTestMode="LocalBounds" Alignment="VerticalCenter">
+										<Clicked><ReorderMove Offset="1" /></Clicked>
+										<Circle Layer="Background" Color="#e2e8f0" />
+										<Text Value="v" Color="#334155" FontSize="13" Alignment="Center" />
+									</Panel>
+								</StackPanel>
+
+								<Text Value="{title}" Color="#0f172a" FontSize="14" Alignment="VerticalCenter" />
+							</DockPanel>
+						</Each>
+					</StackPanel>
+				</ScrollView>
+			</DockPanel>
+		</WhileTrue>
+
+		<WhileTrue Value="{isGrid}">
+			<DockPanel>
+				<Text Dock="Top" Value="Tap Edit, then hold a tile and drag it" Color="#94a3b8" FontSize="11" Margin="10,0,10,6" />
+				<ScrollView>
+					<WrapPanel Padding="6" Alignment="TopCenter">
+						<Reorder Reordered="{moveTile}" Enabled="{editing}" />
+						<Each Items="{tiles}" IdentityKey="id" Reuse="Frame">
+							<Panel ux:Name="tile" Width="{width}" Height="108" Margin="4">
+								<Reorderable Value="{id}" HoldDuration="0.3" />
+								<Rectangle ux:Name="tileBg" Layer="Background" CornerRadius="12" Color="{color}" />
+								<Text Value="{label}" Color="#fff" FontSize="22" Alignment="Center" />
+								<WhileReordering>
+									<Scale Factor="1.1" Duration="0.12" Easing="QuadraticOut" />
+								</WhileReordering>
+								<WhileTrue Value="{editing}">
+									<Cycle Target="tileBg.Opacity" Low="0.75" High="1" Frequency="1" />
+								</WhileTrue>
+							</Panel>
+						</Each>
+					</WrapPanel>
+				</ScrollView>
+			</DockPanel>
+		</WhileTrue>
+		<WhileTrue Value="{isRow}">
+			<StackPanel>
+				<Text Value="Drag a card sideways by its top bar. Hold it near an edge to scroll" Color="#94a3b8" FontSize="11" Margin="10,0,10,6" />
+				<ScrollView AllowedScrollDirections="Horizontal" Height="200">
+					<StackPanel Orientation="Horizontal" ItemSpacing="8" Padding="10,0">
+						<Reorder Reordered="{moveDay}" />
+						<Each Items="{days}" IdentityKey="id" Reuse="Frame">
+							<DockPanel Width="120" Height="180">
+								<Rectangle Layer="Background" CornerRadius="12" Color="{color}" />
+								<Reorderable Value="{id}" Handle="bar" />
+								<WhileReordering>
+									<Scale Factor="1.06" Duration="0.12" Easing="QuadraticOut" />
+								</WhileReordering>
+								<Panel ux:Name="bar" Dock="Top" Height="36" HitTestMode="LocalBounds">
+									<Rectangle Width="36" Height="4" CornerRadius="2" Color="#ffffffaa" Alignment="Center" />
+								</Panel>
+								<Text Value="{label}" Color="#fff" FontSize="20" Alignment="Center" />
+							</DockPanel>
+						</Each>
+					</StackPanel>
+				</ScrollView>
+			</StackPanel>
+		</WhileTrue>
+		<WhileTrue Value="{isBoard}">
+			<DockPanel>
+				<Text Dock="Top" Value="Hold a card and drag it to any place in any column. Doing takes at most 4" Color="#94a3b8" FontSize="11" Margin="10,0,10,6" TextWrapping="Wrap" />
+				<ScrollView AllowedScrollDirections="Horizontal">
+					<StackPanel Orientation="Horizontal" ItemSpacing="8" Padding="10,0,10,10">
+						<Each Items="{columns}">
+							<DockPanel Width="170">
+								<Rectangle ux:Name="colBg" Layer="Background" CornerRadius="10" Color="#1e293b" />
+								<DockPanel Dock="Top" Padding="10,8">
+									<Text Dock="Left" Value="{name}" Color="#e2e8f0" FontSize="13" />
+									<Text Dock="Right" Value="{count}" Color="#94a3b8" FontSize="12" />
+								</DockPanel>
+								<ScrollView>
+									<StackPanel Padding="8,0,8,8" ItemSpacing="8">
+										<Reorder Group="board" Key="{key}" Accept="{hasRoom}" Reordered="{moveCard}" />
+										<Each Items="{cards}" IdentityKey="id" Reuse="Frame">
+											<Panel Height="64">
+												<Reorderable Value="{id}" HoldDuration="0.25" />
+												<Rectangle Layer="Background" CornerRadius="8" Color="#f8fafc" />
+												<StackPanel Padding="10,8" ItemSpacing="6">
+													<Text Value="{title}" Color="#0f172a" FontSize="12" TextWrapping="Wrap" MaxLines="2" />
+													<Panel Alignment="Left" Padding="6,1">
+														<Rectangle Layer="Background" CornerRadius="6" Color="#64748b" />
+														<Text Value="{tag}" Color="#fff" FontSize="9" />
+													</Panel>
+												</StackPanel>
+												<WhileReordering>
+													<Scale Factor="1.05" Duration="0.12" Easing="QuadraticOut" />
+													<Rotate Degrees="-3" Duration="0.12" Easing="QuadraticOut" />
+												</WhileReordering>
+											</Panel>
+										</Each>
+									</StackPanel>
+								</ScrollView>
+								<WhileReorderOver>
+									<Change colBg.Color="#334155" Duration="0.12" />
+								</WhileReorderOver>
+								<WhileReorderOver Refused="true">
+									<Change colBg.Color="#7f1d1d" Duration="0.12" />
+								</WhileReorderOver>
+							</DockPanel>
+						</Each>
+					</StackPanel>
+				</ScrollView>
+			</DockPanel>
+		</WhileTrue>
+	</Panel>
+</DockPanel>
