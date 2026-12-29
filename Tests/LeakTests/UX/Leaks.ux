@@ -29,4 +29,9 @@
 	<PageControl ux:Class="UX.Leaks.Nav" ux:Name="pc" Height="4"><Page><Clicked><GoBack NavigationContext="pc" /><NavigateTo Target="pg2" NavigationContext="pc" /></Clicked></Page><Page ux:Name="pg2" /><Fuse.Leaks.Test.LeakCounter /></PageControl>
 	<PageControl ux:Class="UX.Leaks.NavToggle" ux:Name="pc2" Height="4"><Page ux:Name="pa"><Clicked><NavigateToggle Target="pa" /></Clicked></Page><Fuse.Leaks.Test.LeakCounter /></PageControl>
 	<Panel ux:Class="UX.Leaks.FocusDelegate" Height="4"><Panel Focus.Delegate="this" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.ZoomPan" ux:Name="zp" Height="4"><Panel><InteractiveTransform ux:Name="zpt" /></Panel><ZoomGesture Target="zpt" /><RotateGesture Target="zpt" /><PanGesture Target="zpt" ConstrainElement="zp" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.ExclusiveTaps" Height="4"><Tapped Exclusive="true" /><DoubleTapped /><Clicked Exclusive="true" /><LongPressed Exclusive="true" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.UsedZoom" ux:Name="uz" HitTestMode="LocalBounds"><Panel><InteractiveTransform ux:Name="uzt" /></Panel><ZoomGesture Target="uzt" Minimum="1" Maximum="2" /><RotateGesture Target="uzt" StepDegrees="45" /><PanGesture Target="uzt" ConstrainElement="uz" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.UsedTaps" HitTestMode="LocalBounds"><Tapped Exclusive="true" /><DoubleTapped /><Clicked Exclusive="true" /><LongPressed Exclusive="true" /><WhilePressed Capture="true" /><Fuse.Leaks.Test.LeakCounter /></Panel>
+	<Panel ux:Class="UX.Leaks.UsedHold" HitTestMode="LocalBounds"><HoldPress Delay="0.1" Repeat="0.1" MinRepeat="0.02"><Scale Factor="2" Duration="0.1" /></HoldPress><Fuse.Leaks.Test.LeakCounter /></Panel>
 </Panel>

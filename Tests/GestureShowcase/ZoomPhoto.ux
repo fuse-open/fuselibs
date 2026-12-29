@@ -1,0 +1,15 @@
+<Panel ux:Class="ZoomPhoto" ClipToBounds="true" HitTestMode="LocalBounds" Color="#14141c">
+	<FileSource ux:Property="File" />
+	<Panel Alignment="BottomLeft" Color="#0009" Padding="8,4" Margin="8">
+		<Text Value="zoom {= round({Property trans.ZoomFactor} * 100)}%" Color="#fff" FontSize="13" />
+	</Panel>
+	<Image File="{ReadProperty File}" StretchMode="Uniform" ux:Name="image">
+		<InteractiveTransform ux:Name="trans" />
+	</Image>
+	<ZoomGesture Target="trans" Minimum="1" Maximum="5" />
+	<PanGesture Target="trans" Constraint="image" />
+	<DoubleTapped>
+		<Set Target="trans.ZoomFactor" Value="1" />
+		<Set Target="trans.Translation" Value="0,0" />
+	</DoubleTapped>
+</Panel>

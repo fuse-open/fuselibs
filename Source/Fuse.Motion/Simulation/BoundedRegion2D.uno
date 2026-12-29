@@ -280,9 +280,9 @@ namespace Fuse.Motion.Simulation
 
 					//in case we're moving out of the snap area don't modify it
 					var modOver = CalcOver(mod);
-					if (Math.Abs(next.X) < Math.Abs(modOver.X))
+					if (Math.Abs(over.X) < Math.Abs(modOver.X))
 						mod.X = next.X;
-					if (Math.Abs(next.Y) < Math.Abs(modOver.Y))
+					if (Math.Abs(over.Y) < Math.Abs(modOver.Y))
 						mod.Y = next.Y;
 					return mod;
 				}

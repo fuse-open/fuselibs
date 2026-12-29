@@ -1,0 +1,8 @@
+{
+  "Title": "Gesture Showcase",
+  "RootNamespace": "",
+  "Packages": ["Fuse", "FuseJS"],
+  "Includes": ["*.ux:UX", "*.js:Bundle", "Assets/*.jpg:Bundle"],
+  "iOS": { "BundleIdentifier": "com.apps.gestureshowcase" },
+  "Android": { "Package": "com.apps.gestureshowcase" }
+}

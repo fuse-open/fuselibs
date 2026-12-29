@@ -667,5 +667,23 @@ namespace Fuse.Controls.ScrollViewTest
 				Assert.AreEqual(160f, sv.ScrollPosition.Y, 1e-2f);
 			}
 		}
+
+		[Test]
+		public void ScrollsBackWhenContentShrinks()
+		{
+			var p = new UX.ScrollView.Shrink();
+			using (var root = TestRootPanel.CreateWithChild(p, int2(100,200)))
+			{
+				root.StepFrame();
+				p.scroll.ScrollPosition = float2(0, 3000);
+				root.StepFrame();
+
+				p.each.Count = 10;
+				root.StepFrame(5);
+
+				Assert.AreEqual(300f, p.scroll.MaxScroll.Y);
+				Assert.AreEqual(300f, p.scroll.ScrollPosition.Y, 1e-2f);
+			}
+		}
 	}
 }

@@ -1,0 +1,5 @@
+<Panel ux:Class="UX.Taps.OnlyTap">
+	<Panel HitTestMode="LocalBounds" Width="200" Height="200" Alignment="TopLeft" ux:Name="target">
+		<Tapped Exclusive="true"><FuseTest.CountAction ux:Name="tapped" /></Tapped>
+	</Panel>
+</Panel>

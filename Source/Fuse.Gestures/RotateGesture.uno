@@ -66,6 +66,7 @@ namespace Fuse.Gestures
 		protected override void OnUpdate()
 		{
 			Target.Rotation = Region.Position.X;
+			Impl.NotifyTransformed(Target);
 		}
 
 		void OnRotated(float angle)

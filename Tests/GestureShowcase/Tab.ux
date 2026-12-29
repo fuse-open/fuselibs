@@ -1,0 +1,10 @@
+<Panel ux:Class="Tab" HitTestMode="LocalBounds" Height="52">
+	<string ux:Property="Label" />
+	<bool ux:Property="On" />
+	<Text Value="{ReadProperty Label}" Alignment="Center" FontSize="15" Color="#99a" ux:Name="label" />
+	<Rectangle Alignment="Top" Height="3" Color="#5b5bd6" ux:Name="line" Opacity="0" />
+	<WhileTrue Value="{ReadProperty On}">
+		<Change label.Color="#5b5bd6" Duration="0.15" />
+		<Change line.Opacity="1" Duration="0.15" />
+	</WhileTrue>
+</Panel>

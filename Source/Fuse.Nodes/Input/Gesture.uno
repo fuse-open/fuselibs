@@ -314,10 +314,8 @@ namespace Fuse.Input
 
 			HandleRequest(Handler.OnPointerReleased( args ), args);
 			//there's no guarantee the capture was cancelled, but the down button is certainly gone
-			_down.Remove(args.PointIndex);
-			//TODO: There's currently no way to remove a PointIndex from the capture (for multi-touch)
-			//though a defect, this was the case before as well. It will likely come up if more multi-touch
-			//gestures are created (and the iOS issue is fixed where any release causes all touches to release)
+			if (_down.Remove(args.PointIndex) && _down.Count > 0)
+				Pointer.RemoveCapturePoint(this, args.PointIndex);
 		}
 
 		/**

@@ -19,6 +19,17 @@
 - `attract()` and `Attractor`: start from the right angle with `Unit="Degrees"`
 - `Cycle`: don't write NaN when `Low` and `High` are equal
 
+### Fuse.Gestures
+- `PanGesture` with a `ZoomGesture` or `RotateGesture` on the same `Target`: the content stays under the fingers while zooming and rotating
+- `PanGesture`: lifting one of two fingers keeps panning with the other, unless `SingleTouch` is `false`
+- `PanGesture` with `Constraint` or `ConstrainElement` glides when released while moving
+- `ZoomGesture` and `PanGesture`: a one-finger drag that they can't use, because the content isn't zoomed in or only zooms, now scrolls a surrounding `ScrollView`
+- `LongPressed` no longer triggers after the pointer has moved more than 25 points
+- Add `Tapped.Exclusive` and `Clicked.Exclusive`, to not trigger on a double tap or double click, and `LongPressed.Exclusive`, to not trigger `Clicked` when released
+- `HoldPress`: stop when the element is disabled, always trigger on a quick tap, keep to the rate set by `Repeat`, and don't trigger extra times when the pointer slides off and back. In a `ScrollView` it no longer triggers when the user scrolls
+- Add `HoldPress.MinRepeat`, to repeat faster the longer the pointer is held
+- A touch cancelled by the system no longer triggers `Tapped`, `Clicked` or `Released` on Android, and no longer leaves `WhilePressed` active on iOS
+
 ### Fuse.Controls.Native
 - Android: scrolling a native ScrollView cancels the taps, clicks and long presses it started on its items, and a touch that stops a moving list no longer taps an item
 - iOS: a touch that stops a moving native ScrollView no longer taps or clicks an item
@@ -87,6 +98,7 @@
 - `Type="Easing"`: keep the current speed when the target changes during the motion
 - `attract()`: don't throw when a new value removes the element that uses it
 - `spring()`: work again after its data is lost, and pass on that it was lost
+- Moving back from past the end follows the finger again instead of lagging behind it, in a `ScrollView`, a constrained `PanGesture` and a `ZoomGesture`. A `ScrollView` scrolled far down now also scrolls back when its content gets shorter, instead of staying past the end and showing nothing
 
 ### Fuse.Nodes
 - Fix an endless loop in `CancelInteractions` for elements with children, and cancel the interactions of all children

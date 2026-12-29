@@ -1,0 +1,16 @@
+<Panel ux:Class="UX.HoldPress.Basic">
+	<Panel ux:Name="button" HitTestMode="LocalBounds" Width="100" Height="100" Alignment="TopLeft">
+		<HoldPress Delay="0.5" Repeat="0.05"><FuseTest.CountAction ux:Name="hold" /></HoldPress>
+	</Panel>
+	<Panel HitTestMode="LocalBounds" Width="100" Height="100" Alignment="TopRight">
+		<HoldPress First="false" Delay="0.5" Repeat="0.4" MinRepeat="0.1"><FuseTest.CountAction ux:Name="faster" /></HoldPress>
+	</Panel>
+	<ScrollView ux:Name="scroll" Width="200" Height="200" Alignment="BottomLeft">
+		<StackPanel>
+			<Panel HitTestMode="LocalBounds" Height="200">
+				<HoldPress Delay="0.5" Repeat="0.05"><FuseTest.CountAction ux:Name="inList" /></HoldPress>
+			</Panel>
+			<Panel Height="1000" />
+		</StackPanel>
+	</ScrollView>
+</Panel>

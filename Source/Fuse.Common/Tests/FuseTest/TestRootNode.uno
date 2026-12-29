@@ -443,6 +443,12 @@ namespace FuseTest
 			StepFrame();
 		}
 
+		public void PointerCancel(float2 windowPoint, int pointIndex = 0)
+		{
+			Fuse.Input.Pointer.RaiseCancelled(CreatePointerEvent(windowPoint, pointIndex));
+			StepFrame();
+		}
+
 		public void PointerRelease()
 		{
 			PointerRelease(_pointerWindowPoint);

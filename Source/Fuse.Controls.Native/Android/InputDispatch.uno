@@ -52,7 +52,7 @@ namespace Fuse.Controls.Native.Android
 			{
 			case 3: // android.view.MotionEvent.ACTION_CANCEL:
 				for (var i = 0; i < data.Length; i++)
-					RaiseReleased(rootVisual, visual, data[i]);
+					RaiseCancelled(data[i]);
 				break;
 
 			case 0: // android.view.MotionEvent.ACTION_DOWN:
@@ -135,22 +135,18 @@ namespace Fuse.Controls.Native.Android
 			}
 		}
 
-		/*static readonly object _captureIdentiy = new object();
-		static void RaiseCancel(Visual visual, PointerEventData data)
+		static void RaiseCancelled(PointerEventData data)
 		{
 			DeactivatePointer(data.PointIndex);
 			try
 			{
-				if (Fuse.Input.Pointer.HardCapture(data.PointIndex, visual, _captureIdentiy, LostCallback))
-					Fuse.Input.Pointer.ReleaseHardCapture(data.PointIndex);
+				Fuse.Input.Pointer.RaiseCancelled(data);
 			}
 			catch (Exception e)
 			{
 				Fuse.AppBase.OnUnhandledExceptionInternal(e);
 			}
 		}
-
-		static void LostCallback() { }*/
 
 		static JavaMap _viewVisualMap;
 		static JavaMap ViewVisualMap

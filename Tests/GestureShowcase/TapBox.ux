@@ -1,0 +1,12 @@
+<Panel ux:Class="TapBox" Height="110" HitTestMode="LocalBounds" Margin="16,0">
+	<string ux:Property="Label" />
+	<string ux:Property="Counts" />
+	<StackPanel Alignment="Center" ItemSpacing="6">
+		<Text Value="{ReadProperty Label}" Alignment="Center" Color="#1c1c28" FontSize="16" />
+		<Text Value="{ReadProperty Counts}" Alignment="Center" Color="#5b5bd6" FontSize="15" />
+	</StackPanel>
+	<Rectangle CornerRadius="14" Color="#fff" ux:Name="bg" />
+	<WhilePressed Capture="true">
+		<Change bg.Color="#dcdcff" Duration="0.08" />
+	</WhilePressed>
+</Panel>
