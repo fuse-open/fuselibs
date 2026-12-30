@@ -1,0 +1,9 @@
+<Panel ux:Class="TrashZone" Height="52" Margin="6,4,6,6">
+	<Rectangle ux:Name="bg" Layer="Background" CornerRadius="10" Color="#3f1d1d" />
+	<Text ux:Name="label" Value="Drop a card here to delete it" Color="#fca5a5" FontSize="12" Alignment="Center" />
+	<WhileDroppingBy SourceUxClass="TaskCard">
+		<Change bg.Color="#dc2626" Duration="0.1" />
+		<Change label.Color="#ffffff" Duration="0.1" />
+	</WhileDroppingBy>
+	<Dropped ByUxClass="TaskCard" Handler="{deleteCard}" />
+</Panel>

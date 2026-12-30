@@ -1,0 +1,91 @@
+<DockPanel ux:Class="SorterPage">
+	<JavaScript File="../js/sorter.js" />
+
+	<StackPanel Dock="Top" Padding="10,6" ItemSpacing="6">
+		<Text Value="Drag each piece into its slot. Slots are rotated, scaled and partly clipped." Color="#94a3b8" FontSize="11" TextWrapping="Wrap" />
+		<StackPanel Orientation="Horizontal" ItemSpacing="6">
+			<Chip Label="Solve">
+				<Clicked>
+					<Callback Handler="{solving}" />
+					<Drop Source="circle" Target="circleSlot" />
+					<Drop Source="square" Target="squareSlot" />
+					<Drop Source="diamond" Target="diamondSlot" />
+					<Drop Source="bar" Target="barSlot" />
+				</Clicked>
+			</Chip>
+			<Chip Label="Reset">
+				<Clicked>
+					<Set circleDrag.Translation="0,0" />
+					<Set squareDrag.Translation="0,0" />
+					<Set diamondDrag.Translation="0,0" />
+					<Set barDrag.Translation="0,0" />
+					<Callback Handler="{reset}" />
+				</Clicked>
+			</Chip>
+			<Text Value="Hide circle slot" Color="#94a3b8" FontSize="11" Alignment="VerticalCenter" />
+			<Switch Value="{hideCircleSlot}" Alignment="VerticalCenter" />
+		</StackPanel>
+		<Text Value="Placed: {placed} / 4" Color="#e2e8f0" FontSize="13" />
+	</StackPanel>
+
+	<Panel Width="360" Height="440" Alignment="TopCenter">
+		<Panel ux:Name="circle" Width="70" Height="70" X="20" Y="330" Alignment="TopLeft">
+			<Draggable ux:Name="circleDrag" />
+			<Dropped To="circleSlot" AreaThreshold="0.6" TargetHitAction="Snap" TargetMissAction="Return" />
+			<WhileDragging><Scale Factor="1.1" Duration="0.1" /></WhileDragging>
+			<WhileDraggingOver Target="circleSlot"><Change circleOutline.Color="#22c55e" Duration="0.1" /></WhileDraggingOver>
+			<Circle Color="#f97316" />
+		</Panel>
+		<Panel ux:Name="square" Width="70" Height="70" X="105" Y="330" Alignment="TopLeft">
+			<Draggable ux:Name="squareDrag" />
+			<Dropped To="squareSlot" AreaThreshold="0.6" TargetHitAction="Snap" TargetMissAction="Return" />
+			<WhileDragging><Scale Factor="1.1" Duration="0.1" /></WhileDragging>
+			<WhileDraggingOver Target="squareSlot"><Change squareOutline.Color="#22c55e" Duration="0.1" /></WhileDraggingOver>
+			<Rectangle Color="#3b82f6" CornerRadius="6" />
+		</Panel>
+		<Panel ux:Name="diamond" Width="60" Height="60" X="195" Y="335" Alignment="TopLeft">
+			<Rotation Degrees="45" />
+			<Draggable ux:Name="diamondDrag" />
+			<Dropped To="diamondSlot" AreaThreshold="0.6" TargetHitAction="Snap" TargetMissAction="Return" />
+			<WhileDragging><Scale Factor="1.1" Duration="0.1" /></WhileDragging>
+			<WhileDraggingOver Target="diamondSlot"><Change diamondOutline.Color="#22c55e" Duration="0.1" /></WhileDraggingOver>
+			<Rectangle Color="#a855f7" />
+		</Panel>
+		<Panel ux:Name="bar" Width="40" Height="90" X="290" Y="320" Alignment="TopLeft">
+			<Draggable ux:Name="barDrag" />
+			<Dropped To="barSlot" AreaThreshold="0.5" TargetHitAction="Snap" TargetMissAction="Return" />
+			<WhileDragging><Scale Factor="1.1" Duration="0.1" /></WhileDragging>
+			<WhileDraggingOver Target="barSlot"><Change barOutline.Color="#22c55e" Duration="0.1" /></WhileDraggingOver>
+			<Rectangle Color="#eab308" CornerRadius="4" />
+		</Panel>
+
+		<Panel ux:Name="circleSlot" Width="90" Height="90" X="10" Y="20" Alignment="TopLeft">
+			<WhileTrue Value="{hideCircleSlot}"><Change circleSlot.Visibility="Hidden" /></WhileTrue>
+			<Dropped By="circle"><Callback Handler="{circleIn}" /></Dropped>
+			<Circle ux:Name="circleOutline" Color="#334155" />
+		</Panel>
+
+		<Panel ux:Name="squareHolder" Width="110" Height="110" X="120" Y="10" Alignment="TopLeft">
+			<Scaling Factor="0.75" />
+			<Panel ux:Name="squareSlot" Width="100" Height="100" Alignment="Center">
+				<Dropped By="square"><Callback Handler="{squareIn}" /></Dropped>
+				<Rectangle ux:Name="squareOutline" Color="#334155" CornerRadius="8" />
+			</Panel>
+		</Panel>
+
+		<Panel ux:Name="diamondSlot" Width="80" Height="80" X="255" Y="20" Alignment="TopLeft">
+			<Rotation Degrees="45" />
+			<Dropped By="diamond"><Callback Handler="{diamondIn}" /></Dropped>
+			<Rectangle ux:Name="diamondOutline" Color="#334155" />
+		</Panel>
+
+		<Panel Width="200" Height="70" X="80" Y="150" Alignment="TopLeft" ClipToBounds="true">
+			<Rectangle Layer="Background" Color="#1e293b" CornerRadius="6" />
+			<Panel ux:Name="barSlot" Width="50" Height="140" Alignment="TopCenter">
+				<Dropped By="bar"><Callback Handler="{barIn}" /></Dropped>
+				<Rectangle ux:Name="barOutline" Color="#334155" CornerRadius="4" />
+			</Panel>
+		</Panel>
+		<Text Value="Bar slot continues below the shelf, but that hidden half does not count" Color="#64748b" FontSize="10" X="60" Y="226" Width="240" Alignment="TopLeft" TextWrapping="Wrap" />
+	</Panel>
+</DockPanel>

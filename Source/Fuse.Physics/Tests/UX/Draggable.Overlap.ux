@@ -1,0 +1,20 @@
+<Panel ux:Class="UX.Draggable.Overlap" Width="400" Height="400">
+	<Panel ux:Name="big" Width="100" Height="100" Alignment="TopLeft"/>
+	<Panel ux:Name="shifted" Width="100" Height="100" X="50" Y="50" Alignment="TopLeft"/>
+	<Panel ux:Name="touching" Width="100" Height="100" X="100" Alignment="TopLeft"/>
+	<Panel ux:Name="inner" Width="20" Height="20" X="40" Y="40" Alignment="TopLeft"/>
+	<Panel ux:Name="corner" Width="10" Height="10" Alignment="TopLeft"/>
+	<Panel ux:Name="diamond" Width="100" Height="100" Alignment="TopLeft">
+		<Rotation Degrees="45"/>
+	</Panel>
+	<Panel ux:Name="scaled" Width="50" Height="50" Alignment="TopLeft" TransformOrigin="TopLeft">
+		<Scaling Factor="2"/>
+	</Panel>
+	<Panel ux:Name="far" Width="50" Height="50" X="75" Y="75" Alignment="TopLeft"/>
+	<Panel ux:Name="clipper" Width="100" Height="50" X="200" Y="200" Alignment="TopLeft" ClipToBounds="true">
+		<Panel ux:Name="clipped" Width="100" Height="100" Alignment="TopLeft"/>
+	</Panel>
+	<Panel ux:Name="hiddenProbe" Width="20" Height="20" X="240" Y="270" Alignment="TopLeft"/>
+	<Panel ux:Name="visibleProbe" Width="20" Height="20" X="240" Y="210" Alignment="TopLeft"/>
+	<Panel ux:Name="invisible" Width="100" Height="100" Alignment="TopLeft" Visibility="Hidden"/>
+</Panel>

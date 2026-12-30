@@ -1,0 +1,36 @@
+<Panel ux:Class="TaskCard" ux:Name="card" Height="66">
+	<Draggable HoldDuration="0.3" DrawOnTop="true" />
+	<Dropped ToTargetUxClass="BoardColumn" Data="{id}" AreaThreshold="0.3" TargetHitAction="Return" TargetMissAction="Return" />
+	<Dropped ToTargetUxClass="TrashZone" TargetHitAction="Snap" TargetMissAction="Return" />
+	<DragStarted Handler="{dragStarted}" />
+
+	<WhileDragging>
+		<Scale Factor="1.06" Duration="0.15" Easing="QuadraticOut" />
+		<Rotate Degrees="-4" Duration="0.15" Easing="QuadraticOut" />
+		<Change shadow.Opacity="1" Duration="0.15" />
+	</WhileDragging>
+	<WhileDraggingOver ToTargetUxClass="BoardColumn" DeactivateOnDrop="true">
+		<Change tagPill.Color="#16a34a" Duration="0.1" />
+	</WhileDraggingOver>
+	<WhileDraggingOver ToTargetUxClass="BoardColumn" Refused="true" DeactivateOnDrop="true">
+		<Change tagPill.Color="#dc2626" Duration="0.1" />
+	</WhileDraggingOver>
+	<WhileDraggingOver ToTargetUxClass="TrashZone">
+		<Change bg.Color="#fecaca" Duration="0.1" />
+	</WhileDraggingOver>
+
+	<StackPanel Padding="8,6" ItemSpacing="4">
+		<Text Value="{title}" Color="#0f172a" FontSize="12" TextWrapping="Wrap" MaxLines="2" />
+		<DockPanel>
+			<Panel Dock="Left" Padding="6,1">
+				<Rectangle ux:Name="tagPill" Layer="Background" CornerRadius="6" Color="#64748b" />
+				<Text Value="{tag}" Color="#fff" FontSize="9" />
+			</Panel>
+			<Panel Dock="Right" Width="26" Height="18" HitTestMode="LocalBounds" Clicked="{moveNext}">
+				<Text Value="&gt;" Color="#2563eb" FontSize="12" Alignment="Center" />
+			</Panel>
+		</DockPanel>
+	</StackPanel>
+	<Rectangle ux:Name="bg" Layer="Background" CornerRadius="8" Color="#f8fafc" />
+	<Rectangle ux:Name="shadow" Layer="Background" CornerRadius="9" Color="#0006" Opacity="0" Margin="-2,-1,-2,-5" />
+</Panel>

@@ -1,0 +1,11 @@
+<Panel ux:Class="UX.Draggable.GroupScale" Width="400" Height="400">
+	<Panel ux:Name="a" Width="100" Height="50" Alignment="TopLeft" Color="#f00">
+		<Draggable Group="g" Selected="true" />
+		<WhileDragging><Scale Factor="0.5" /></WhileDragging>
+	</Panel>
+	<Panel ux:Name="b" Width="100" Height="50" Y="60" Alignment="TopLeft" Color="#f00">
+		<Draggable Group="g" Selected="true" />
+		<WhileDragging><Scale Factor="0.5" /></WhileDragging>
+		<WhileFollowing ux:Name="bFollowing" />
+	</Panel>
+</Panel>
