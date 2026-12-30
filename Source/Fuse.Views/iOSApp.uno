@@ -50,6 +50,8 @@ namespace Fuse
 			{
 				Fuse.AppBase.OnUnhandledExceptionInternal(e);
 			}
+
+			MobileBootstrapping.UpdateFrameRate();
 		}
 
 		protected override void OnUpdate()

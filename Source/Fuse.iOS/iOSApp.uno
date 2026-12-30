@@ -86,6 +86,8 @@ namespace Fuse
 			{
 				Fuse.AppBase.OnUnhandledExceptionInternal(e);
 			}
+
+			MobileBootstrapping.UpdateFrameRate();
 		}
 
 		void PropagateBackground()

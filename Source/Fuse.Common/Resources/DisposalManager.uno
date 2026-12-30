@@ -42,7 +42,7 @@ namespace Fuse.Resources
 				return;
 
 			if( on )
-				UpdateManager.AddAction( Update );
+				UpdateManager.AddBackgroundAction( Update );
 			else
 				UpdateManager.RemoveAction( Update );
 
