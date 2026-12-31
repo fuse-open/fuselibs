@@ -20,6 +20,7 @@
 - `Cycle`: don't write NaN when `Low` and `High` are equal
 
 ### Fuse.Controls.Native
+- Android: a native `Text` whose value gets longer is no longer truncated, cut off or invisible
 - Android: scrolling a native ScrollView cancels the taps, clicks and long presses it started on its items, and a touch that stops a moving list no longer taps an item
 - iOS: a touch that stops a moving native ScrollView no longer taps or clicks an item
 - iOS: a drag that starts on a `Draggable` or another Fuse gesture inside a native ScrollView goes to that gesture instead of racing the scroll, and scrolls that start on Fuse panels are no longer held back by them

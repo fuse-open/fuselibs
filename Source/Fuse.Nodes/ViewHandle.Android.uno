@@ -558,7 +558,7 @@ namespace Fuse.Controls.Native
 			var handle = NativeHandle;
 			var w = lp.HasX ? lp.X : (lp.HasMaxX ? lp.MaxX : 0.0f);
 			var h = lp.HasY ? lp.Y : (lp.HasMaxY ? lp.MaxY : 0.0f);
-			Measure(handle, (int)(w * density), (int)(h * density), lp.HasX, lp.HasY, lp.HasMaxX, lp.HasMaxY);
+			Measure(handle, (int)Math.Floor(w * density + 0.5f), (int)Math.Floor(h * density + 0.5f), lp.HasX, lp.HasY, lp.HasMaxX, lp.HasMaxY);
 			var res = float2(GetMeasuredWidth(handle) / density, GetMeasuredHeight(handle) / density);
 			return res;
 		}
@@ -569,6 +569,7 @@ namespace Fuse.Controls.Native
 			int wSpec = hasX ? android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY) : (hasMaxX ? android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.AT_MOST) : 0);
 			int hSpec = hasY ? android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY) : (hasMaxY ? android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.AT_MOST) : 0);
 			android.view.View view = (android.view.View)handle;
+			view.forceLayout();
 			view.measure(wSpec, hSpec);
 		@}
 
