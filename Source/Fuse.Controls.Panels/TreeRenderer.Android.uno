@@ -159,8 +159,8 @@ namespace Fuse.Controls
 		void ITreeRenderer.Placed(Element e)
 		{
 			var density = e.Viewport.PixelsPerPoint;
-			var actualPosition = (int2)(e.ActualPosition * density);
-			var actualSize = (int2)(e.ActualSize * density);
+			var actualPosition = (int2)Math.Floor(e.ActualPosition * density + 0.5f);
+			var actualSize = (int2)Math.Floor(e.ActualSize * density + 0.5f);
 			_elements[e].UpdateViewRect(actualPosition.X, actualPosition.Y, actualSize.X, actualSize.Y);
 
 			UpdateGradient(e, _elements[e]);

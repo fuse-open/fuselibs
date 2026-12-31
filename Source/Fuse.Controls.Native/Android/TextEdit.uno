@@ -431,7 +431,7 @@ namespace Fuse.Controls.Native.Android
 				var measuredSize = new int[2];
 				var w = lp.HasX ? lp.X : (lp.HasMaxX ? lp.MaxX : 0.0f);
 				var h = lp.HasY ? lp.Y : (lp.HasMaxY ? lp.MaxY : 0.0f);
-				Measure(handle, (int)(w * density), (int)(h * density), lp.HasX, lp.HasY, lp.HasMaxX, lp.HasMaxY, measuredSize);
+				Measure(handle, (int)Math.Floor(w * density + 0.5f), (int)Math.Floor(h * density + 0.5f), lp.HasX, lp.HasY, lp.HasMaxX, lp.HasMaxY, measuredSize);
 				return float2(measuredSize[0] / density, measuredSize[1] / density);
 			}
 			else
