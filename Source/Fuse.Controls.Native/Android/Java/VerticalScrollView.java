@@ -30,6 +30,7 @@ public class VerticalScrollView extends android.widget.ScrollView {
 	private ObjectAnimator mAnimator;
 	private FuseScrollView.OnOverScrollListener mOverScrollListener;
 	private int mMaxYOverscrollDistance;
+	private boolean mFlung;
 
 	public VerticalScrollView(Context context) {
 		super(context);
@@ -107,6 +108,7 @@ public class VerticalScrollView extends android.widget.ScrollView {
 		switch (ev.getActionMasked()) {
 			case MotionEvent.ACTION_DOWN:
 				this.mStart = ev.getY();
+				this.mFlung = false;
 
 				break;
 			case MotionEvent.ACTION_MOVE:
@@ -148,7 +150,22 @@ public class VerticalScrollView extends android.widget.ScrollView {
 				break;
 		}
 
-		return isVerticalScroll(ev) && super.onTouchEvent(ev);
+		boolean handled = isVerticalScroll(ev) && super.onTouchEvent(ev);
+		int action = ev.getActionMasked();
+		if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && !mFlung && isPastEnd())
+			fling(0);
+		return handled;
+	}
+
+	@Override
+	public void fling(int velocityY) {
+		mFlung = true;
+		super.fling(velocityY);
+	}
+
+	private boolean isPastEnd() {
+		int range = Math.max(childView().getMeasuredHeight() - getHeight(), 0);
+		return getScrollY() < 0 || getScrollY() > range;
 	}
 
 	private float calculateDamping() {
