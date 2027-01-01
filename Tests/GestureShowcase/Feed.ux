@@ -1,0 +1,12 @@
+<ScrollView ux:Class="Feed">
+	<string ux:Property="Title" />
+	<StackPanel ItemSpacing="12" Padding="0,0,0,24">
+		<Hint Title="{ReadProperty Title}" Try="One finger on a photo scrolls the list. Pinch a photo to zoom: then one finger moves the photo, and the list stays still. Double tap resets it. At the end of the list, drag past the end and back: the list should follow your finger." />
+		<ZoomPhoto Height="260" File="Assets/photo2.jpg" />
+		<Text Value="Scroll here" Alignment="Center" Color="#667" />
+		<ZoomPhoto Height="260" File="Assets/photo3.jpg" />
+		<Text Value="And here" Alignment="Center" Color="#667" />
+		<ZoomPhoto Height="260" File="Assets/photo1.jpg" />
+		<Panel Height="300"><Text Value="End of the list" Alignment="Center" Color="#99a" /></Panel>
+	</StackPanel>
+</ScrollView>

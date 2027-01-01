@@ -1,0 +1,8 @@
+<Panel ux:Class="UX.ElasticOverflow.Zoom" Width="400" Height="400">
+	<Panel HitTestMode="LocalBounds">
+		<Panel Color="#f00">
+			<InteractiveTransform ux:Name="trans"/>
+		</Panel>
+		<ZoomGesture Target="trans" Maximum="2"/>
+	</Panel>
+</Panel>

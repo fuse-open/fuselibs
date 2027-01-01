@@ -615,6 +615,13 @@ namespace Fuse.Input
 			return true;
 		}
 
+		internal static void RemoveCapturePoint(object identity, int pointIndex)
+		{
+			var c = GetCapture(identity);
+			if (c != null)
+				c.PointIndex.Remove(pointIndex);
+		}
+
 		internal static bool RaisePressed(Visual root, PointerEventData data)
 		{
 			var target = RoutePointerEvent(data, root);
@@ -642,6 +649,13 @@ namespace Fuse.Input
 				ProcessPointerEnterLeave(null, data);
 
 			return e.IsHandled;
+		}
+
+		internal static void RaiseCancelled(PointerEventData data)
+		{
+			LoseCapture(data.PointIndex);
+			_pointersDown.Remove(data.PointIndex);
+			ProcessPointerEnterLeave(null, data);
 		}
 
 		internal static bool RaiseWheelMoved(Visual root, PointerEventData data)

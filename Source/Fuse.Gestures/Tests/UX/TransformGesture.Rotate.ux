@@ -1,0 +1,8 @@
+<Panel ux:Class="UX.TransformGesture.Rotate" Width="400" Height="400" Alignment="TopLeft" HitTestMode="LocalBounds">
+	<Panel Width="200" Height="100" Alignment="TopLeft" Margin="50,80,0,0" ux:Name="content">
+		<InteractiveTransform ux:Name="trans" />
+	</Panel>
+	<ZoomGesture Target="trans" />
+	<RotateGesture Target="trans" />
+	<PanGesture Target="trans" />
+</Panel>

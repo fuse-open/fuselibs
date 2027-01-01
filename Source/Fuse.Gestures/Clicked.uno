@@ -54,15 +54,32 @@ namespace Fuse.Gestures
 		*/
 		public event ClickedHandler Handler;
 
+		bool _isExclusive;
+		/**
+			Whether a double click prevents this trigger.
+
+			By default `Clicked` triggers on every click, also on both clicks of a @DoubleClicked. When `true` it waits 0.3 seconds for a possible second click, and triggers only if there is none.
+
+			This must be set before the trigger is rooted. The default is `false`.
+		*/
+		public bool Exclusive { get; set; }
+
 		protected override void OnRooted()
 		{
 			base.OnRooted();
-			Clicker.ClickedEvent += OnClicked;
+			_isExclusive = Exclusive;
+			if (_isExclusive)
+				Clicker.SingleClickedEvent += OnClicked;
+			else
+				Clicker.ClickedEvent += OnClicked;
 		}
 
 		protected override void OnUnrooted()
 		{
-			Clicker.ClickedEvent -= OnClicked;
+			if (_isExclusive)
+				Clicker.SingleClickedEvent -= OnClicked;
+			else
+				Clicker.ClickedEvent -= OnClicked;
 			base.OnUnrooted();
 		}
 

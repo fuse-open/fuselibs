@@ -58,6 +58,16 @@ namespace Fuse.Gestures
 		*/
 		public event TappedHandler Handler;
 
+		bool _isExclusive;
+		/**
+			Whether a double tap prevents this trigger.
+
+			By default `Tapped` triggers on every tap, also on both taps of a @DoubleTapped. When `true` it waits 0.3 seconds for a possible second tap, and triggers only if there is none.
+
+			This must be set before the trigger is rooted. The default is `false`.
+		*/
+		public bool Exclusive { get; set; }
+
 		public Tapped() {}
 
 		public Tapped(TappedHandler handler)
@@ -68,12 +78,19 @@ namespace Fuse.Gestures
 		protected override void OnRooted()
 		{
 			base.OnRooted();
-			Clicker.TappedEvent += OnTapped;
+			_isExclusive = Exclusive;
+			if (_isExclusive)
+				Clicker.SingleTappedEvent += OnTapped;
+			else
+				Clicker.TappedEvent += OnTapped;
 		}
 
 		protected override void OnUnrooted()
 		{
-			Clicker.TappedEvent -= OnTapped;
+			if (_isExclusive)
+				Clicker.SingleTappedEvent -= OnTapped;
+			else
+				Clicker.TappedEvent -= OnTapped;
 			base.OnUnrooted();
 		}
 

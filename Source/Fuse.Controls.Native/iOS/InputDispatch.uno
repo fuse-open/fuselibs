@@ -44,7 +44,7 @@ namespace Fuse.Controls.Native.iOS
 			for (var i = 0; i < count; i++)
 			{
 				var uiTouch = NSArrayObjectAtIndex(touches, i);
-				RaiseCancelled(rootInfo.RootVisual, NewPointerEventData(uiTouch, rootInfo.RootView));
+				RaiseCancelled(NewPointerEventData(uiTouch, rootInfo.RootView));
 				DeactivateTouch(uiTouch);
 			}
 		}
@@ -254,11 +254,11 @@ namespace Fuse.Controls.Native.iOS
 			}
 		}
 
-		static void RaiseCancelled(Visual visual, PointerEventData data)
+		static void RaiseCancelled(PointerEventData data)
 		{
 			try
 			{
-				Fuse.Input.Pointer.LoseCapture(data.PointIndex);
+				Fuse.Input.Pointer.RaiseCancelled(data);
 			}
 			catch(Exception e)
 			{

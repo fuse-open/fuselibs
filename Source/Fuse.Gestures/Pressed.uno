@@ -1,3 +1,4 @@
+using Uno;
 using Uno.Platform;
 
 using Fuse.Input;
@@ -171,16 +172,20 @@ namespace Fuse.Gestures
 
 	public delegate void HoldPressHandler(object sender, HoldPressArgs args);
 
-	/** Triggers when a pointer is pressed on a @Visual.
+	/** Triggers repeatedly while a pointer is held down on a @Visual.
 
-		The `HoldPress` trigger is a repeating trigger that will continue to pulse as long as a @Visual is being held.
+		It triggers when the pointer is pressed, again after `Delay`, and then every `Repeat` seconds until the pointer is released. Set `MinRepeat` to repeat faster the longer the pointer is held.
+
+		Moving the pointer off the visual pauses it, and moving back continues. It stops when the visual is disabled, when another gesture such as scrolling takes over, or when a @LongPressed on the same visual triggers.
+
+		A @Clicked on the same visual also triggers when the pointer is released, so a button that uses `HoldPress` normally doesn't need one.
 
 		# Example
-		In this example, a panel will scale and call a JS callback `pressed` for every 0.2 seconds, when pressed:
+		In this example, holding the panel calls the JavaScript function `increase` repeatedly, faster and faster:
 		```xml
-			<Panel Background="#F00">
-				<HoldPress First="true" Handler="{pressed}" Delay="0.5" Repeat="0.2">
-					<Scale Target="rect" Vector="1.2" Duration="0.2" />
+			<Panel Width="60" Height="60" Color="#F00">
+				<HoldPress Handler="{increase}" Delay="0.5" Repeat="0.2" MinRepeat="0.05">
+					<Scale Factor="1.2" Duration="0.05" />
 				</HoldPress>
 			</Panel>
 		```
@@ -189,16 +194,24 @@ namespace Fuse.Gestures
 	{
 		public event HoldPressHandler Handler;
 
+		const double _scrollWait = 0.1;
+		const double _speedUp = 0.85;
+
 		bool _first = true;
-		double _startTime;
 		double _delay = 0.5;
 		double _repeat = 0.5;
-		int _triggerCount = 0;
-		bool _running = false;
+
+		bool _active, _running;
+		int _triggerCount;
+		double _pressTime, _nextTime, _interval;
 		Fuse.Input.PointerEventArgs _args;
 
 		/**
-			indicates that on finger down it triggers the action immediately
+			Whether to trigger when the pointer is pressed, before waiting for `Delay`.
+
+			Inside a @ScrollView this waits up to 0.1 seconds, so that it doesn't trigger when the user scrolls.
+
+			The default is `true`.
 		*/
 		public bool First
 		{
@@ -207,7 +220,7 @@ namespace Fuse.Gestures
 		}
 
 		/**
-			is how long to wait before triggering after the finger is pressed
+			How many seconds the pointer must be held before it starts repeating.
 		*/
 		public double Delay
 		{
@@ -216,13 +229,22 @@ namespace Fuse.Gestures
 		}
 
 		/**
-			how often to trigger
+			The number of seconds between repeats. It triggers at most once per frame.
 		*/
 		public double Repeat
 		{
 			get { return _repeat; }
 			set { _repeat = value; }
 		}
+
+		/**
+			The shortest number of seconds between repeats.
+
+			When this is lower than `Repeat`, each repeat comes a little sooner than the one before, until the time between them is `MinRepeat`.
+
+			The default is `0`, which always repeats every `Repeat` seconds.
+		*/
+		public double MinRepeat { get; set; }
 
 		protected override void OnRooted()
 		{
@@ -233,6 +255,7 @@ namespace Fuse.Gestures
 		protected override void OnUnrooted()
 		{
 			Clicker.PressingEvent -= OnPressed;
+			_active = false;
 			StopTimer();
 			_args = null;
 			base.OnUnrooted();
@@ -243,15 +266,45 @@ namespace Fuse.Gestures
 			if (!Accept(args))
 				return;
 			_args = args;
-			if (clickCount > 0)
-				StartTimer();
-			else
+
+			if (clickCount == 0)
+			{
 				StopTimer();
+				if (_active && First && _triggerCount == 0 && args is PointerReleasedArgs && Parent.IsContextEnabled)
+					DoPulse();
+				return;
+			}
+
+			var now = Time.FrameTime;
+			if (args is PointerPressedArgs)
+			{
+				_active = true;
+				_triggerCount = 0;
+				_interval = Repeat;
+				_pressTime = now;
+				_nextTime = now + (First ? (IsInsideScrollView() ? _scrollWait : 0) : Delay);
+			}
+			else if (_triggerCount > 0 || !First)
+			{
+				_nextTime = now + (_triggerCount > (First ? 1 : 0) ? _interval : Delay);
+			}
+
+			if (_active)
+				StartTimer();
+		}
+
+		bool IsInsideScrollView()
+		{
+			for (var v = Parent; v != null; v = v.Parent)
+			{
+				if (v is INativeGestureParent)
+					return true;
+			}
+			return false;
 		}
 
 		void StartTimer()
 		{
-			_startTime = Uno.Diagnostics.Clock.GetSeconds();
 			if (!_running)
 			{
 				UpdateManager.AddAction(Update);
@@ -264,39 +317,41 @@ namespace Fuse.Gestures
 			if (_running)
 			{
 				UpdateManager.RemoveAction(Update);
-				_triggerCount = 0;
 				_running = false;
 			}
 		}
 
 		void Update()
 		{
-			var now = Uno.Diagnostics.Clock.GetSeconds();
-			if (First && _triggerCount == 0)
-				DoPulse(now);
-			else
+			if (!Parent.IsContextEnabled)
 			{
-				var time = now - _startTime;
-				if ((!First && _triggerCount == 0) || (First &&_triggerCount == 1))
-				{
-					if (time > Delay)
-						DoPulse(now);
-				}
-				else
-				{
-					if (time > Repeat)
-						DoPulse(now);
-				}
+				_active = false;
+				StopTimer();
+				return;
 			}
+
+			if (Time.FrameTime >= _nextTime)
+				DoPulse();
 		}
 
-		void DoPulse(double now)
+		void DoPulse()
 		{
+			_triggerCount++;
+			if (First && _triggerCount == 1)
+			{
+				_nextTime = _pressTime + Delay;
+			}
+			else
+			{
+				_nextTime += _interval;
+				if (MinRepeat > 0 && _interval > MinRepeat)
+					_interval = Math.Max(MinRepeat, _interval * _speedUp);
+			}
+			_nextTime = Math.Max(_nextTime, Time.FrameTime);
+
 			Pulse();
 			if (Handler != null)
 				Handler(this, new HoldPressArgs(_args, Parent));
-			_startTime = now;
-			_triggerCount++;
 		}
 	}
 }

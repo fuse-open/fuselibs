@@ -13,9 +13,9 @@ namespace Fuse.Leaks.Test
 	{
 		public const int Cycles = 10;
 
-		public static int CountKept(Func<Node> make, bool expectDiagnostics = false)
+		public static int CountKept(Func<Node> make, bool expectDiagnostics = false, Action<TestRootPanel> use = null)
 		{
-			var run = new Run(make);
+			var run = new Run(make, use);
 			LeakCounter.Reset();
 			InPool(run.All);
 			if (expectDiagnostics)
@@ -34,18 +34,26 @@ namespace Fuse.Leaks.Test
 			Assert.IsTrue(kept <= countersPerCase, "Kept " + kept + " counters (" + countersPerCase + " per case, " + Cycles + " cycles)");
 		}
 
+		public static void AssertFreedAfterUse(Func<Node> make, Action<TestRootPanel> use)
+		{
+			var kept = CountKept(make, false, use);
+			Assert.IsTrue(kept <= 1, "Kept " + kept + " counters after use (" + Cycles + " cycles)");
+		}
+
 		class Run
 		{
 			readonly Func<Node> _make;
+			readonly Action<TestRootPanel> _use;
 			Panel _parent;
 			TestRootPanel _root;
 
 			public int Kept;
 			public readonly List<string> Diagnostics = new List<string>();
 
-			public Run(Func<Node> make)
+			public Run(Func<Node> make, Action<TestRootPanel> use)
 			{
 				_make = make;
+				_use = use;
 			}
 
 			RecordDiagnosticGuard _guard;
@@ -95,8 +103,15 @@ namespace Fuse.Leaks.Test
 				_parent.Children.Add(node);
 				_root.IncrementFrame();
 				_root.IncrementFrame();
+				if (_use != null)
+					_use(_root);
 				_parent.Children.Remove(node);
 				_root.IncrementFrame();
+				if (_use != null)
+				{
+					_root.PointerRelease(float2(100), 0);
+					_root.PointerRelease(float2(100), 1);
+				}
 			}
 		}
 

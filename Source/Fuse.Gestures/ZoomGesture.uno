@@ -15,6 +15,8 @@ namespace Fuse.Gestures
 
 		This is triggered by dragging two pointers (fingers) over the device. Either moving towards each other (pinching) to reduce the zoom, or moving away from each other to increase the zoom.
 
+		The content zooms around its own center. When a @PanGesture has the same `Target` it zooms around the point between the fingers instead.
+
 		For testing on desktop this can be simulated by holding down Ctrl, pressing the mouse button, and moving cursor up or down.
 		Note that this desktop feature is for testing, so the specifics of how this works should not be relied upon.
 
@@ -85,6 +87,7 @@ namespace Fuse.Gestures
 		protected override void OnUpdate()
 		{
 			Target.SetZoomFactor(Math.Exp(Region.Position.X), null);
+			Impl.NotifyTransformed(Target);
 		}
 
 		float _maximum = float.PositiveInfinity;

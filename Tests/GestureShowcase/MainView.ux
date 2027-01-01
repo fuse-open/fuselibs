@@ -1,0 +1,75 @@
+<App Background="#eef0f6">
+	<JavaScript File="MainView.js" />
+	<ClientPanel>
+		<DockPanel>
+			<Grid Dock="Bottom" ColumnCount="5" Color="#fff">
+				<Tab Label="Photo" On="{= {tab} == 'photo'}" Clicked="{toPhoto}" />
+				<Tab Label="List" On="{= {tab} == 'list'}" Clicked="{toList}" />
+				<Tab Label="Rotate" On="{= {tab} == 'free'}" Clicked="{toFree}" />
+				<Tab Label="Taps" On="{= {tab} == 'taps'}" Clicked="{toTaps}" />
+				<Tab Label="OpenGL" On="{= {tab} == 'gl'}" Clicked="{toGl}" />
+			</Grid>
+			<PageControl Active="{tab}" Interaction="None">
+				<Page Name="photo">
+					<DockPanel>
+						<Hint Dock="Top" Title="Photo" Try="Pinch on a letter: it should stay under your fingers. Lift one finger and keep moving. Flick to glide. Double tap resets." />
+						<ZoomPhoto File="Assets/photo1.jpg" />
+					</DockPanel>
+				</Page>
+				<Page Name="list"><Feed Title="Photos in a list" /></Page>
+				<Page Name="free">
+					<DockPanel>
+						<Hint Dock="Top" Title="Zoom and rotate" Try="Two fingers zoom, turn and move together. The card should stay stuck to your fingers. No limits here, so it doesn't glide. Double tap resets." />
+						<Panel ClipToBounds="true" HitTestMode="LocalBounds">
+							<Panel Width="240" Height="160">
+								<InteractiveTransform ux:Name="card" />
+								<Circle Width="30" Height="30" Alignment="TopLeft" Margin="14" Color="#ffd166" />
+								<Circle Width="30" Height="30" Alignment="BottomRight" Margin="14" Color="#06d6a0" />
+								<Text Value="Turn me" Color="#fff" FontSize="24" Alignment="Center" />
+								<Rectangle CornerRadius="16" Color="#5b5bd6" />
+							</Panel>
+							<ZoomGesture Target="card" Minimum="0.4" Maximum="6" />
+							<RotateGesture Target="card" />
+							<PanGesture Target="card" />
+							<DoubleTapped>
+								<Set Target="card.ZoomFactor" Value="1" /><Set Target="card.Rotation" Value="0" /><Set Target="card.Translation" Value="0,0" />
+							</DoubleTapped>
+						</Panel>
+					</DockPanel>
+				</Page>
+				<Page Name="taps">
+					<ScrollView>
+						<StackPanel ItemSpacing="14">
+							<Hint Title="Taps" Try="Do the same on both boxes: tap, double tap, long press. The second box waits a moment, then a double tap or long press counts alone. Then press, move your finger away while holding: no long press. Scroll slowly starting on a box: nothing should count." />
+							<TapBox Label="Normal: all of them count" Counts="{a.text}">
+								<Tapped><Callback Handler="{a.tap}" /></Tapped>
+								<DoubleTapped><Callback Handler="{a.dbl}" /></DoubleTapped>
+								<Clicked><Callback Handler="{a.click}" /></Clicked>
+								<LongPressed><Callback Handler="{a.hold}" /></LongPressed>
+							</TapBox>
+							<TapBox Label="Exclusive: one or the other" Counts="{b.text}">
+								<Tapped Exclusive="true"><Callback Handler="{b.tap}" /></Tapped>
+								<DoubleTapped><Callback Handler="{b.dbl}" /></DoubleTapped>
+								<Clicked Exclusive="true"><Callback Handler="{b.click}" /></Clicked>
+								<LongPressed Exclusive="true"><Callback Handler="{b.hold}" /></LongPressed>
+							</TapBox>
+							<Hint Title="Hold" Try="Tap + quickly: always one step. Hold it: it counts faster and faster. Hold - : it stops at 0. Scroll starting on a button: the number should not change." />
+							<Panel Height="80" Margin="16,0">
+								<Panel Alignment="Center" Width="280">
+									<HoldButton Label="-" Alignment="Left" IsEnabled="{= {amount} &gt; 0}"><HoldPress Handler="{less}" Delay="0.4" Repeat="0.25" MinRepeat="0.04" /></HoldButton>
+									<Text Value="{amount}" Alignment="Center" FontSize="28" Color="#1c1c28" />
+									<HoldButton Label="+" Alignment="Right"><HoldPress Handler="{more}" Delay="0.4" Repeat="0.25" MinRepeat="0.04" /></HoldButton>
+								</Panel>
+							</Panel>
+							<Panel Height="48" Margin="16,0" HitTestMode="LocalBounds" Clicked="{clear}">
+								<Text Value="Reset counters" Color="#5b5bd6" Alignment="Center" />
+							</Panel>
+							<Panel Height="700" />
+						</StackPanel>
+					</ScrollView>
+				</Page>
+				<Page Name="gl"><GraphicsView><Feed Title="The same list in OpenGL" /></GraphicsView></Page>
+			</PageControl>
+		</DockPanel>
+	</ClientPanel>
+</App>

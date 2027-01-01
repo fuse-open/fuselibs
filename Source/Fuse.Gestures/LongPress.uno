@@ -16,7 +16,9 @@ namespace Fuse.Gestures
 
 	/** Triggers when a pointer is held down for a period of time.
 
-		Being @LongPressed does not prevent other gestures, like @Clicked, from also triggering on the visual.
+		Moving the pointer away from where it was pressed cancels the long press.
+
+		Being @LongPressed does not prevent other gestures, like @Clicked, from also triggering on the visual. Set `Exclusive="true"` to not trigger @Clicked when the pointer is released after a long press.
 	*/
 	public class LongPressed : ClickerTrigger
 	{
@@ -25,15 +27,28 @@ namespace Fuse.Gestures
 		*/
 		public event LongPressedHandler Handler;
 
+		bool _isExclusive;
+		/**
+			Whether a long press prevents @Clicked from triggering on the same visual when the pointer is released.
+
+			This must be set before the trigger is rooted. The default is `false`.
+		*/
+		public bool Exclusive { get; set; }
+
 		protected override void OnRooted()
 		{
 			base.OnRooted();
+			_isExclusive = Exclusive;
+			if (_isExclusive)
+				Clicker.ExclusiveLongPressCount++;
 			Clicker.LongPressedEvent += OnLongPressed;
 		}
 
 		protected override void OnUnrooted()
 		{
 			Clicker.LongPressedEvent -= OnLongPressed;
+			if (_isExclusive)
+				Clicker.ExclusiveLongPressCount--;
 			base.OnUnrooted();
 		}
 

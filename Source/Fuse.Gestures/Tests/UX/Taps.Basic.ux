@@ -1,0 +1,10 @@
+<Panel ux:Class="UX.Taps.Basic">
+	<Panel HitTestMode="LocalBounds" Width="200" Height="200" Alignment="TopLeft">
+		<Tapped><FuseTest.CountAction ux:Name="tapped" /></Tapped>
+		<DoubleTapped><FuseTest.CountAction ux:Name="doubleTapped" /></DoubleTapped>
+		<Clicked><FuseTest.CountAction ux:Name="clicked" /></Clicked>
+		<LongPressed><FuseTest.CountAction ux:Name="longPressed" /></LongPressed>
+		<WhilePressed ux:Name="pressed" />
+		<WhilePressed ux:Name="captured" Capture="true" />
+	</Panel>
+</Panel>

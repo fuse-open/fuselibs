@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.TransformGesture.Basic" Width="400" Height="400" Alignment="TopLeft" HitTestMode="LocalBounds" ux:Name="wrap">
+	<Panel ux:Name="content">
+		<InteractiveTransform ux:Name="trans" />
+	</Panel>
+	<ZoomGesture Target="trans" Minimum="1" Maximum="4" ux:Name="zoom" />
+	<PanGesture Target="trans" ConstrainElement="wrap" ux:Name="pan" />
+</Panel>

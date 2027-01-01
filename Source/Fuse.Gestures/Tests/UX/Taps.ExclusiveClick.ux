@@ -1,0 +1,7 @@
+<Panel ux:Class="UX.Taps.ExclusiveClick">
+	<Panel HitTestMode="LocalBounds" Width="200" Height="200" Alignment="TopLeft" ux:Name="target">
+		<Clicked Exclusive="true"><FuseTest.CountAction ux:Name="clicked" /></Clicked>
+		<DoubleClicked><FuseTest.CountAction ux:Name="doubleClicked" /></DoubleClicked>
+		<LongPressed Exclusive="true"><FuseTest.CountAction ux:Name="longPressed" /></LongPressed>
+	</Panel>
+</Panel>

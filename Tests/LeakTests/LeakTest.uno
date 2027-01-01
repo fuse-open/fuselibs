@@ -99,6 +99,16 @@ namespace Fuse.Leaks.Test
 
 		[Test]
 		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void ZoomPan() { LeakCheck.AssertFreed(NewZoomPan); }
+		static Node NewZoomPan() { return new UX.Leaks.ZoomPan(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
+		public void ExclusiveTaps() { LeakCheck.AssertFreed(NewExclusiveTaps); }
+		static Node NewExclusiveTaps() { return new UX.Leaks.ExclusiveTaps(); }
+
+		[Test]
+		[Ignore("Needs the C++ backend (reference counting)", "DOTNET")]
 		public void CanGoBack() { LeakCheck.AssertFreed(NewCanGoBack); }
 		static Node NewCanGoBack() { return new UX.Leaks.CanGoBack(); }
 

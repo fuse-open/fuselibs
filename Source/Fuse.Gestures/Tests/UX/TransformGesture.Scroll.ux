@@ -1,0 +1,14 @@
+<ScrollView ux:Class="UX.TransformGesture.Scroll" SnapMinTransform="false" SnapMaxTransform="false">
+	<StackPanel>
+		<Panel Height="400" HitTestMode="LocalBounds" ux:Name="wrap">
+			<Panel><InteractiveTransform ux:Name="trans" /></Panel>
+			<ZoomGesture Target="trans" Minimum="1" />
+			<PanGesture Target="trans" ConstrainElement="wrap" />
+		</Panel>
+		<Panel Height="400" HitTestMode="LocalBounds">
+			<Panel><InteractiveTransform ux:Name="zoomOnly" /></Panel>
+			<ZoomGesture Target="zoomOnly" />
+		</Panel>
+		<Panel Height="2000" />
+	</StackPanel>
+</ScrollView>

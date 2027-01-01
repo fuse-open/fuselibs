@@ -1,0 +1,9 @@
+<Panel ux:Class="UX.ScrollView.Shrink" Width="100" Height="200">
+	<ScrollView ux:Name="scroll">
+		<StackPanel>
+			<Each ux:Name="each" Count="100">
+				<Panel Height="50" Color="#AAA"/>
+			</Each>
+		</StackPanel>
+	</ScrollView>
+</Panel>

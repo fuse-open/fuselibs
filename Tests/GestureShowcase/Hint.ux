@@ -1,0 +1,6 @@
+<StackPanel ux:Class="Hint" Padding="16,12" ItemSpacing="4" Color="#fff">
+	<string ux:Property="Title" />
+	<string ux:Property="Try" />
+	<Text Value="{ReadProperty Title}" FontSize="20" Color="#1c1c28" />
+	<Text Value="{ReadProperty Try}" FontSize="14" Color="#667" TextWrapping="Wrap" />
+</StackPanel>

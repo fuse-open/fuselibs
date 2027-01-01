@@ -101,9 +101,13 @@ namespace Fuse.Gestures
 	class Clicker : IGesture
 	{
 		public event ClickerEventHandler TappedEvent;
+		public event ClickerEventHandler SingleTappedEvent;
 		public event ClickerEventHandler ClickedEvent;
+		public event ClickerEventHandler SingleClickedEvent;
 		public event ClickerEventHandler LongPressedEvent;
 		public event ClickerEventHandler PressingEvent;
+
+		public int ExclusiveLongPressCount;
 
 		float _maxTapDistanceMoved = 25;
 		float _maxTapTimeHeld = 0.3f;
@@ -158,6 +162,9 @@ namespace Fuse.Gestures
 		{
 			_gesture.Dispose();
 			_gesture = null;
+			_pendingTap = null;
+			_pendingClick = null;
+			ReleaseUpdate();
 		}
 
 		float2 _startCoord;
@@ -169,7 +176,10 @@ namespace Fuse.Gestures
 
 		int _tapCount, _clickCount;
 		double _lastUpTime;
-		bool _maybeTap;
+		bool _maybeTap, _maybeLongPress;
+		bool _ignoreClick;
+		bool _isDown;
+		PointerEventArgs _pendingTap, _pendingClick;
 		bool _hasUpdate;
 		bool _hovering;
 
@@ -182,6 +192,8 @@ namespace Fuse.Gestures
 			var delta = args.Timestamp - _lastUpTime;
 			if (delta > _maxDoubleInterval)
 			{
+				FirePendingTap();
+				FirePendingClick();
 				_tapCount = 0;
 				_clickCount = 0;
 			}
@@ -190,17 +202,17 @@ namespace Fuse.Gestures
 			_startCoord = args.WindowPoint;
 			_startTime = args.Timestamp;
 			_maybeTap = true;
+			_maybeLongPress = true;
+			_ignoreClick = false;
+			_isDown = true;
 			_lastArgs = args;
 			return GestureRequest.Capture;
 		}
 
 		void IGesture.OnCaptureChanged(PointerEventArgs args, CaptureType how, CaptureType prev)
 		{
-			if (LongPressedEvent != null && !_hasUpdate)
-			{
-				_hasUpdate = true;
-				UpdateManager.AddAction(Update);
-			}
+			if (LongPressedEvent != null)
+				RequireUpdate();
 
 			if (PressingEvent != null)
 				PressingEvent(args, 1);
@@ -214,6 +226,8 @@ namespace Fuse.Gestures
 			var deltaTime = args.Timestamp - _startTime;
 			if (distance > _maxTapDistanceMoved || deltaTime > _maxTapTimeHeld)
 				_maybeTap = false;
+			if (distance > _maxTapDistanceMoved)
+				_maybeLongPress = false;
 
 			//give up capture if it can no longer be our gesture
 			if (!NeedCapture())
@@ -233,9 +247,9 @@ namespace Fuse.Gestures
 
 		bool NeedCapture()
 		{
-			return (_maybeTap && TappedEvent !=null) ||
-				ClickedEvent != null ||
-				LongPressedEvent != null ||
+			return (_maybeTap && (TappedEvent != null || SingleTappedEvent != null)) ||
+				ClickedEvent != null || SingleClickedEvent != null ||
+				(_maybeLongPress && LongPressedEvent != null) ||
 				PressingEvent != null;
 		}
 
@@ -247,22 +261,30 @@ namespace Fuse.Gestures
 				_tapCount++;
 				if (TappedEvent != null)
 					TappedEvent(args, _tapCount);
+				_pendingTap = _tapCount == 1 && SingleTappedEvent != null ? args : null;
+				if (_pendingTap != null)
+					RequireUpdate();
 			}
 			else
 			{
 				_tapCount = 0;
+				FirePendingTap();
 			}
 
 			var hoverNow = _visual.GetHitWindowPoint(args.WindowPoint) != null;
-			if (hoverNow)
+			if (hoverNow && !_ignoreClick)
 			{
 				_clickCount++;
 				if (ClickedEvent != null)
 					ClickedEvent(args, _clickCount);
+				_pendingClick = _clickCount == 1 && SingleClickedEvent != null ? args : null;
+				if (_pendingClick != null)
+					RequireUpdate();
 			}
 			else
 			{
 				_clickCount = 0;
+				FirePendingClick();
 			}
 
 			if (_hovering && PressingEvent != null)
@@ -276,22 +298,64 @@ namespace Fuse.Gestures
 
 		void Update()
 		{
-			var elapsed = Time.FrameTime - _startTime;
-			if (LongPressedEvent != null && elapsed > _longPressTimeout)
+			if (_isDown && _maybeLongPress && LongPressedEvent != null &&
+				Time.FrameTime - _startTime > _longPressTimeout)
 			{
+				_maybeLongPress = false;
+				_ignoreClick = ExclusiveLongPressCount > 0;
 				LongPressedEvent(_lastArgs, 0);
-				Pointer.ReleaseCapture(this);
-				DoneCapture();
+				StopPressing();
 			}
+
+			if (!_isDown && HasPending && Time.FrameTime - _lastUpTime > _maxDoubleInterval)
+			{
+				FirePendingTap();
+				FirePendingClick();
+			}
+
+			if (!HasPending && !(_isDown && _maybeLongPress && LongPressedEvent != null))
+				ReleaseUpdate();
+		}
+
+		bool HasPending { get { return _pendingTap != null || _pendingClick != null; } }
+
+		void FirePendingClick()
+		{
+			var args = _pendingClick;
+			_pendingClick = null;
+			if (args != null && SingleClickedEvent != null)
+				SingleClickedEvent(args, 1);
+		}
+
+		void FirePendingTap()
+		{
+			var args = _pendingTap;
+			_pendingTap = null;
+			if (args != null && SingleTappedEvent != null)
+				SingleTappedEvent(args, 1);
 		}
 
 		void DoneCapture()
 		{
-			ReleaseUpdate();
+			_isDown = false;
+			if (!HasPending)
+				ReleaseUpdate();
+			StopPressing();
+		}
 
+		void StopPressing()
+		{
 			if (_hovering && PressingEvent != null)
 				PressingEvent(_lastArgs, 0);
 			_hovering = false;
+		}
+
+		void RequireUpdate()
+		{
+			if (_hasUpdate)
+				return;
+			_hasUpdate = true;
+			UpdateManager.AddAction(Update);
 		}
 
 		void ReleaseUpdate()

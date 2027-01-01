@@ -13,7 +13,11 @@ namespace Fuse.Gestures
 	/**
 		A @TransformGesture that provides panning (2D translation).
 
-		This is triggered by two pointers (fingers) on the device moving together.
+		This is triggered by one or two pointers (fingers) moving on the device. Set `SingleTouch="false"` to require two.
+
+		With a @ZoomGesture or @RotateGesture on the same `Target`, the content stays under the fingers while it zooms and rotates.
+
+		With `Constraint` or `ConstrainElement` the content keeps gliding when released while moving. A one-finger drag in a direction the content can't pan, because it isn't zoomed in, is left to other gestures, such as a surrounding @ScrollView.
 
 		For testing on desktop this can be triggered by holding down Shift, pressing the mouse button and moving. (This desktop feature is intended only for testing, so the specifics of how this works should not be relied upon.)
 	*/
@@ -36,7 +40,8 @@ namespace Fuse.Gestures
 				if (value != _allowSingleTouch)
 				{
 					_allowSingleTouch = value;
-					Impl.SingleTouch = _allowSingleTouch;
+					if (Impl != null)
+						Impl.SingleTouch = _allowSingleTouch;
 				}
 			}
 		}
@@ -45,30 +50,44 @@ namespace Fuse.Gestures
 		{
 			base.OnRooted();
 			Impl.SingleTouch = _allowSingleTouch;
+			Impl.SingleTouchFilter = FilterSingleTouch;
 			Impl.Translated += OnTranslated;
+			Impl.Transformed += OnTransformed;
 		}
 
 		protected override void OnUnrooted()
 		{
+			Impl.Transformed -= OnTransformed;
 			Impl.Translated -= OnTranslated;
+			Impl.SingleTouchFilter = null;
+			Impl.SingleTouch = false;
 			base.OnUnrooted();
 		}
 
-		float2 _startTranslation;
-		FastMatrix _startTransform;
-		float4x4 _invTransform;
+		const float _velocityPeriod = 0.05f;
+		const double _restTime = 0.1;
 
-		float2 _screenPrevTranslation, _screenStartTranslation;
+		bool _hasStarted;
+		float2 _focus;
+		float _zoom = 1, _rotation;
+
+		float2 _velocity, _pendingMove;
+		double _sampleTime, _moveTime;
+
 		protected override void OnStarted()
 		{
-			_startTranslation = Target.Translation;
-			_startTransform = FastMatrix.Identity();
-			Target.AppendRotationScale(_startTransform);
-			_invTransform = Matrix.Invert(_startTransform.Matrix );
-			_screenStartTranslation = _screenPrevTranslation =
-				Vector.Transform(_startTranslation, _startTransform.Matrix ).XY;
+			if (!Region.IsUser)
+			{
+				_velocity = _pendingMove = float2(0);
+				_sampleTime = _moveTime = Impl.Timestamp;
+			}
 
-			Region.Position = _screenStartTranslation;
+			_hasStarted = true;
+			_focus = WindowToTarget(Impl.WindowCenter);
+			_zoom = Target.ZoomFactor;
+			_rotation = Target.Rotation;
+
+			Region.Position = Rotate(Target.Translation, _rotation) * _zoom;
 			UpdateConstraint();
 			Region.StartUser();
 			CheckNeedUpdate();
@@ -76,7 +95,9 @@ namespace Fuse.Gestures
 
 		protected override void OnEnded()
 		{
-			Region.EndUser();
+			SampleVelocity();
+			var glide = HasConstraint && !Impl.IsForcedEnd && Impl.Timestamp - _moveTime < _restTime;
+			Region.EndUser(glide ? _velocity : float2(0));
 			CheckNeedUpdate();
 		}
 
@@ -87,61 +108,135 @@ namespace Fuse.Gestures
 			Region.MaxPosition = c.ZW;
 		}
 
-		void OnTranslated(float2 dist)
+		void OnTranslated()
 		{
+			var focus = WindowToTarget(Impl.WindowCenter);
+			if (Impl.Timestamp != _moveTime)
+				SampleVelocity();
+			_pendingMove += focus - _focus;
+			_moveTime = Impl.Timestamp;
+
+			var step = FollowTransform(focus);
 			UpdateConstraint();
-
-			var screen = _screenStartTranslation + dist;
-			var step = screen - _screenPrevTranslation;
 			Region.StepUser(step);
-			_screenPrevTranslation = screen;
+			ApplyPosition();
+		}
 
-			Target.Translation = Vector.Transform(Region.Position, _invTransform).XY;
+		void OnTransformed(InteractiveTransform target)
+		{
+			if (!_hasStarted || target != Target)
+				return;
+
+			var step = FollowTransform(_focus);
+			UpdateConstraint();
+			if (Region.IsUser)
+			{
+				Region.StepUser(step);
+			}
+			else
+			{
+				Region.Adjust(step);
+				if (Region.IsStatic)
+					Region.Velocity = float2(0);
+				CheckNeedUpdate();
+			}
+			ApplyPosition();
 		}
 
 		protected override void OnUpdate()
 		{
-			Target.Translation = Vector.Transform(Region.Position, _invTransform).XY;
+			UpdateConstraint();
+			ApplyPosition();
 		}
 
-		//TODO: this is invalid if the image is rotated!!!
+		float2 FollowTransform(float2 focus)
+		{
+			var zoom = Target.ZoomFactor;
+			var rotation = Target.Rotation;
+			var scale = _zoom != 0 ? zoom / _zoom : 1;
+			var position = focus - Rotate(_focus - Region.Position, rotation - _rotation) * scale;
+
+			_focus = focus;
+			_zoom = zoom;
+			_rotation = rotation;
+			return position - Region.Position;
+		}
+
+		void ApplyPosition()
+		{
+			var zoom = Target.ZoomFactor;
+			if (zoom != 0)
+				Target.Translation = Rotate(Region.Position, -Target.Rotation) / zoom;
+		}
+
+		void SampleVelocity()
+		{
+			var elapsed = _moveTime - _sampleTime;
+			if (elapsed <= 0)
+				return;
+
+			var alpha = 1 - Math.Exp((float)-elapsed / _velocityPeriod);
+			_velocity = Math.Lerp(_velocity, _pendingMove / (float)elapsed, alpha);
+			_pendingMove = float2(0);
+			_sampleTime = _moveTime;
+		}
+
+		static float2 Rotate(float2 v, float angle)
+		{
+			var s = Math.Sin(angle);
+			var c = Math.Cos(angle);
+			return float2(v.X * c - v.Y * s, v.X * s + v.Y * c);
+		}
+
+		float2 WindowToTarget(float2 point)
+		{
+			var visual = Target.Parent;
+			if (visual == null)
+				return point;
+
+			if (visual.Parent != null)
+				point = visual.Parent.WindowToLocal(point);
+			var element = visual as Element;
+			if (element != null)
+				point -= element.ActualPosition + element.TransformOrigin.GetOffset(element).XY;
+			return point;
+		}
+
+		float2 FilterSingleTouch(float2 move)
+		{
+			if (!HasConstraint)
+				return move;
+			var room = TranslationConstraint.ZW;
+			return float2(room.X > 0.5f ? move.X : 0, room.Y > 0.5f ? move.Y : 0);
+		}
+
+		bool HasConstraint
+		{
+			get { return _constrainElement != null || _sizeConstraint != null; }
+		}
+
 		internal float4 TranslationConstraint
 		{
 			get
 			{
-				var hasSize = false;
+				if (!HasConstraint)
+					return float4(float.NegativeInfinity,float.NegativeInfinity, float.PositiveInfinity, float.PositiveInfinity);
+
 				var size = float2(0);
 				var trimSize = float2(0);
-
 				if (_constrainElement != null)
-				{
 					size = _constrainElement.ActualSize;
-					hasSize = true;
-				}
 				if (_sizeConstraint != null)
 				{
 					size = _sizeConstraint.ContentSize;
 					trimSize = _sizeConstraint.TrimSize;
-					hasSize = true;
 				}
 
-				if (hasSize)
-				{
-					// transform original bounds to find...
-					var trans = FastMatrix.Identity();
-					Target.AppendRotationScale(trans);
-					var rect = new Rect(-size/2, size);
-					var bounds = Rect.Transform(rect, trans.Matrix);
-
-					//...extent over the original size..
-					var full = bounds.Maximum;
-					var over = Math.Max(float2(0), full - (size + trimSize) / 2);
-
-					var c = float4(-over,over);
-					return c;
-				}
-
-				return float4(float.NegativeInfinity,float.NegativeInfinity, float.PositiveInfinity, float.PositiveInfinity);
+				var s = Math.Abs(Math.Sin(Target.Rotation));
+				var c = Math.Abs(Math.Cos(Target.Rotation));
+				var extent = float2(size.X * c + size.Y * s, size.X * s + size.Y * c) * Math.Abs(Target.ZoomFactor);
+				var over = Math.Max(float2(0), (extent - size - trimSize) / 2);
+				return float4(-over, over);
 			}
 		}
 

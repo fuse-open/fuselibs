@@ -1,0 +1,11 @@
+<Panel ux:Class="HoldButton" Width="72" Height="56" HitTestMode="LocalBounds">
+	<string ux:Property="Label" />
+	<Text Value="{ReadProperty Label}" Alignment="Center" FontSize="28" Color="#fff" />
+	<Rectangle CornerRadius="14" Color="#5b5bd6" ux:Name="bg" />
+	<WhilePressed Capture="true">
+		<Change bg.Color="#3f3fae" Duration="0.05" />
+	</WhilePressed>
+	<WhileDisabled>
+		<Change bg.Color="#c3c3d6" Duration="0.1" />
+	</WhileDisabled>
+</Panel>
