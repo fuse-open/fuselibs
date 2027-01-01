@@ -45,6 +45,8 @@ namespace Fuse.Controls.Native
 			if (!_valid)
 			{
 				GL.BindTexture(GLTextureTarget.Texture2D, _textureHandle);
+				if defined(METAL)
+					GL.TexParameter(GLTextureTarget.Texture2D, GLTextureParameterName.MaxLevel, (GLTextureParameterValue)0);
 				if defined(Android)
 				{
 					Upload(

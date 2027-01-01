@@ -43,7 +43,7 @@ namespace Fuse
 		extern(iOS) static ObjC.Object CreateContext()
 		@{
 		#if @(METAL:defined)
-			return [[MGLContext alloc] initWithAPI:kMGLRenderingAPIOpenGLES2 sharegroup:[MGLContext currentContext].sharegroup];
+			return [[MGLContext alloc] initWithAPI:kMGLRenderingAPIOpenGLES3 sharegroup:[MGLContext currentContext].sharegroup];
 		#else
 			return [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES2 sharegroup:[EAGLContext currentContext].sharegroup];
 		#endif

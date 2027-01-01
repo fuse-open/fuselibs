@@ -57,6 +57,8 @@
     "**.uno:source",
     "Internal/DesktopFonts.stuff:stuff",
     "Internal/FontListParser.java:java:Android",
-    "Internal/ByteBufferInputStream.java:java:Android"
+    "Internal/ByteBufferInputStream.java:java:Android",
+    "iOS/PixelBufferTexture.h:objcheader:iOS",
+    "iOS/PixelBufferTexture.mm:objcsource:iOS"
   ]
 }

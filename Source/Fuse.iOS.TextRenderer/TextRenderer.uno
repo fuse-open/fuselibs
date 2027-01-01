@@ -264,7 +264,10 @@ namespace Fuse.iOS.Bindings
 				var textureHandle = GL.CreateTexture();
 				GL.BindTexture(GLTextureTarget.Texture2D, textureHandle);
 				GL.PixelStore(GLPixelStoreParameter.UnpackAlignment, 1);
-				GL.TexImage2D(GLTextureTarget.Texture2D, 0, GLPixelFormat.Rgba, pixelSize.X, pixelSize.Y, 0, GLPixelFormat.Bgra, GLPixelType.UnsignedByte, textureBuffer);
+				if defined(METAL)
+					GL.TexParameter(GLTextureTarget.Texture2D, GLTextureParameterName.MaxLevel, (GLTextureParameterValue)0);
+				var internalFormat = defined(METAL) ? GLPixelFormat.Bgra : GLPixelFormat.Rgba;
+				GL.TexImage2D(GLTextureTarget.Texture2D, 0, internalFormat, pixelSize.X, pixelSize.Y, 0, GLPixelFormat.Bgra, GLPixelType.UnsignedByte, textureBuffer);
 				extern(textureBuffer) "free($0)";
 				textureBuffer = IntPtr.Zero;
 				GL.BindTexture(GLTextureTarget.Texture2D, GLTextureHandle.Zero);

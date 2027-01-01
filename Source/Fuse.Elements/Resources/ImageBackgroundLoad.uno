@@ -75,19 +75,24 @@ namespace Fuse.Resources
 				if (_makeTexture)
 				{
 					_tex = TextureLoader.Load2D(_filename, _bytes);
+					if defined(METAL)
+						OpenGL.GL.Flush();
 					_pixelSize = _tex.Size;
 				}
 				else
 					_pixelSize = PixelSizeOf(_bytes);
 				if (_diskCache)
 					File.WriteAllBytes(_filename, _bytes);
-				if defined(OpenGL)
+				if defined(OpenGL && !METAL)
 					if (_makeTexture)
 						OpenGL.GL.Finish();
 				UpdateManager.PostAction(UIDoneCallback);
 			}
 			catch (Exception e)
 			{
+				if defined(METAL)
+					if (_makeTexture)
+						OpenGL.GL.Flush();
 				_exception = e;
 				UpdateManager.AddOnceAction(UIFailCallback);
 			}
@@ -95,6 +100,9 @@ namespace Fuse.Resources
 
 		void UIDoneCallback()
 		{
+			if defined(METAL)
+				if (_makeTexture)
+					OpenGL.GL.Flush();
 			if (_done != null)
 				_done(_tex, _bytes, _pixelSize, _orientation);
 		}

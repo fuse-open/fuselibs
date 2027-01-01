@@ -5,6 +5,7 @@
 ### Common
 - Adapt Fuse sources to Uno native runtime changes (#1552)
 - Upgrade Uno and macOS dependencies (#1545)
+- iOS: `GraphicsView` content, including text, images, `Video` and camera photos, now renders when building with `-DMETAL`
 - Leave HarfBuzz, FreeType and ICU out of iOS and Android builds (#1526)
 - Use `UXParameter` for Cycle's Target constructor parameter (#1531)
 
