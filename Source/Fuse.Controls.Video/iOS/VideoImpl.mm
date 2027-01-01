@@ -1,7 +1,11 @@
-#import <CoreVideo/CVOpenGLESTextureCache.h>
 #import <AVFoundation/AVFoundation.h>
 #import <iOS/VideoImpl.h>
+#if @(METAL:defined)
+#import <iOS/PixelBufferTexture.h>
+#else
+#import <CoreVideo/CVOpenGLESTextureCache.h>
 #import <OpenGLES/ES2/glext.h>
+#endif
 
 #include <cstdlib>
 
@@ -17,8 +21,12 @@ namespace FuseVideoImpl
 		AVPlayerItem * PlayerItem;
 		AVPlayerItemVideoOutput * PlayerItemVideoOutput;
 		AVURLAsset * Asset;
+	#if @(METAL:defined)
+		PixelBufferTexture * Textures[3];
+	#else
 		CVOpenGLESTextureRef TextureHandle;
 		CVOpenGLESTextureCacheRef TextureCacheHandle;
+	#endif
 		uDelegate * ErrorHandler;
 		uDelegate * LoadedHandler;
 		int Width, Height;
@@ -68,6 +76,10 @@ namespace FuseVideoImpl
 	void cleanup(void * videoState)
 	{
 		VideoState * vs = (VideoState*)videoState;
+	#if @(METAL:defined)
+		for (auto i = 0; i < 3; i++)
+			vs->Textures[i] = nil;
+	#else
 		if (vs->TextureHandle)
 		{
 			CFRelease(vs->TextureHandle);
@@ -75,6 +87,16 @@ namespace FuseVideoImpl
 		}
 		// Periodic texture cache flush every frame
 		CVOpenGLESTextureCacheFlush(vs->TextureCacheHandle, 0);
+	#endif
+	}
+
+	int getTextureName(VideoState * vs)
+	{
+	#if @(METAL:defined)
+		return (int)vs->Textures[0].name;
+	#else
+		return CVOpenGLESTextureGetName(vs->TextureHandle);
+	#endif
 	}
 
 	void * allocateVideoState()
@@ -90,8 +112,10 @@ namespace FuseVideoImpl
 
 		VideoState * vs = (VideoState*)videoState;
 
+	#if !@(METAL:defined)
 		if (vs->TextureCacheHandle)
 			CFRelease(vs->TextureCacheHandle);
+	#endif
 
 		if (vs->Player)
 		{
@@ -127,9 +151,7 @@ namespace FuseVideoImpl
 		if (errorCallback != NULL)
 			uRetain(errorCallback);
 
-	#if @(METAL:defined)
-		U_ERROR("VideoImpl: Not supported on Metal");
-	#else
+	#if !@(METAL:defined)
 		#if COREVIDEO_USE_EAGLCONTEXT_CLASS_IN_API
 		CVReturn err = CVOpenGLESTextureCacheCreate(kCFAllocatorDefault, NULL, [EAGLContext currentContext], NULL, &(vs->TextureCacheHandle));
 		#else
@@ -150,7 +172,11 @@ namespace FuseVideoImpl
 
 				if (status == AVKeyValueStatusLoaded)
 				{
+				#if @(METAL:defined)
+					NSDictionary* settings = [NSDictionary dictionaryWithObjectsAndKeys: [NSNumber numberWithInt:kCVPixelFormatType_32BGRA],(id)kCVPixelBufferPixelFormatTypeKey,[NSNumber numberWithBool:YES],(id)kCVPixelBufferMetalCompatibilityKey,nil];
+				#else
 					NSDictionary* settings = [NSDictionary dictionaryWithObjectsAndKeys: [NSNumber numberWithInt:kCVPixelFormatType_32BGRA],(id)kCVPixelBufferPixelFormatTypeKey,nil];
+				#endif
 					vs->PlayerItemVideoOutput = [[AVPlayerItemVideoOutput alloc] initWithPixelBufferAttributes:settings];
 					vs->PlayerItem = [[AVPlayerItem alloc] initWithAsset: vs->Asset];
 					[vs->PlayerItem addOutput:vs->PlayerItemVideoOutput];
@@ -242,12 +268,30 @@ namespace FuseVideoImpl
 		VideoState * vs = (VideoState*)videoState;
 
 		if(![vs->PlayerItemVideoOutput hasNewPixelBufferForItemTime: [vs->PlayerItem currentTime]])
-			return CVOpenGLESTextureGetName(vs->TextureHandle);
+			return getTextureName(vs);
 
 		CVPixelBufferRef pixelBuffer = [vs->PlayerItemVideoOutput copyPixelBufferForItemTime: [vs->PlayerItem currentTime] itemTimeForDisplay:nil];
 		if(pixelBuffer == NULL)
-			return CVOpenGLESTextureGetName(vs->TextureHandle);
+			return getTextureName(vs);
 
+	#if @(METAL:defined)
+		PixelBufferTexture * texture = [[PixelBufferTexture alloc] initWithPixelBuffer:pixelBuffer];
+
+		if (texture == nil)
+		{
+			auto textureName = getTextureName(vs);
+			CVBufferRelease(pixelBuffer);
+			if (vs->ErrorHandler)
+			{
+				@{Uno.Action:of(vs->ErrorHandler):call()};
+			}
+			return textureName;
+		}
+
+		vs->Textures[2] = vs->Textures[1];
+		vs->Textures[1] = vs->Textures[0];
+		vs->Textures[0] = texture;
+	#else
 		size_t width = CVPixelBufferGetWidth(pixelBuffer);
 		size_t height = CVPixelBufferGetHeight(pixelBuffer);
 
@@ -280,9 +324,10 @@ namespace FuseVideoImpl
 		glBindTexture(CVOpenGLESTextureGetTarget(vs->TextureHandle), CVOpenGLESTextureGetName(vs->TextureHandle));
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	#endif
 
 		CVBufferRelease(pixelBuffer);
-		return CVOpenGLESTextureGetName(vs->TextureHandle);
+		return getTextureName(vs);
 	}
 
 	int getRotation(void * videoState)

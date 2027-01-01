@@ -182,7 +182,8 @@ namespace Fuse.Controls.iOS
 				_texture = null;
 				_textureRef.Release();
 				_textureRef = IntPtr.Zero;
-				_textureCacheRef.Release();
+				if (_textureCacheRef != IntPtr.Zero)
+					_textureCacheRef.Release();
 				_textureCacheRef = IntPtr.Zero;
 			}
 		}
@@ -226,11 +227,24 @@ namespace Fuse.Controls.iOS
 		}
 
 		[Foreign(Language.ObjC)]
+		[extern(METAL) Require("source.include", "iOS/PixelBufferTexture.h")]
 		[Require("source.include", "CoreVideo/CVOpenGLESTextureCache.h")]
 		[Require("source.include", "OpenGLES/ES2/glext.h")]
 		[Require("source.include", "CoreMedia/CoreMedia.h")]
 		static void UploadTexture(IntPtr sampleBuffer, Action<int,int,int,IntPtr,IntPtr> onResolve, Action<string> onReject)
 		@{
+		#if @(METAL:defined)
+			CVPixelBufferRef pixelBuffer = CMSampleBufferGetImageBuffer((CMSampleBufferRef)sampleBuffer);
+			PixelBufferTexture* texture = [[PixelBufferTexture alloc] initWithPixelBuffer:pixelBuffer];
+
+			if (texture == nil) {
+				onReject(@"Failed to create texture from image");
+				return;
+			}
+
+			glFlush();
+			onResolve((int)texture.name, (int)CVPixelBufferGetWidth(pixelBuffer), (int)CVPixelBufferGetHeight(pixelBuffer), (void*)CFBridgingRetain(texture), NULL);
+		#else
 			CMSampleBufferRef bufferRef = (CMSampleBufferRef)sampleBuffer;
 			CVImageBufferRef imageBuffer = CMSampleBufferGetImageBuffer(bufferRef);
 			CVPixelBufferRef pixelBuffer = (CVPixelBufferRef)imageBuffer;
@@ -238,15 +252,11 @@ namespace Fuse.Controls.iOS
 			CVOpenGLESTextureRef textureHandle;
 			CVOpenGLESTextureCacheRef textureCacheHandle;
 
-		#if @(METAL:defined)
-			U_ERROR("NativePhoto: Not supported on Metal");
-		#else
 			#if COREVIDEO_USE_EAGLCONTEXT_CLASS_IN_API
 			CVReturn err = CVOpenGLESTextureCacheCreate(kCFAllocatorDefault, NULL, [EAGLContext currentContext], NULL, &textureCacheHandle);
 			#else
 			CVReturn err = CVOpenGLESTextureCacheCreate(kCFAllocatorDefault, NULL, (__bridge void *)[EAGLContext currentContext], NULL, &textureCacheHandle);
 			#endif
-		#endif
 
 			if (err != kCVReturnSuccess) {
 				onReject([NSString stringWithFormat:@"Failed to create CVOpenGLESTextureCache, error code: %d", err]);
@@ -281,6 +291,7 @@ namespace Fuse.Controls.iOS
 			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
 			onResolve(CVOpenGLESTextureGetName(textureHandle), (uint32_t)width, (uint32_t)height, textureHandle, textureCacheHandle);
+		#endif
 		@}
 	}
 

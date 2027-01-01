@@ -14,6 +14,8 @@ namespace Fuse.Controls.Native.iOS
 	[extern(!METAL) Require("source.include", "GLKit/GLKit.h")]
 	[extern(!METAL) Require("source.include", "OpenGLES/EAGL.h")]
 	[extern(METAL) Require("source.include", "MetalANGLE/MGLKit.h")]
+	[extern(METAL) Require("source.include", "OpenGLES/ES2/gl.h")]
+	[extern(METAL) Require("source.include", "QuartzCore/CAMetalLayer.h")]
 	[Require("source.include", "Context.h")]
 	[Require("source.include", "iOS/ContainerView.h")]
 	[Require("source.include", "iOS/Helpers.h")]
@@ -84,6 +86,8 @@ namespace Fuse.Controls.Native.iOS
 			[view setBackgroundColor: [UIColor colorWithRed:0.0f green: 0.0f blue:0.0f alpha:0.0f]];
 		#if @(METAL:defined)
 			[view setDrawableDepthFormat:MGLDrawableDepthFormat16];
+			for (CALayer* layer in [[view layer] sublayers])
+				[layer setOpaque:NO];
 		#else
 			[view setDrawableDepthFormat:GLKViewDrawableDepthFormat16];
 		#endif
@@ -112,10 +116,35 @@ namespace Fuse.Controls.Native.iOS
 		#endif
 
 			[glkView setContext:ctx];
+		#if @(METAL:defined)
+			CALayer* glLayer = [glkView layer];
+			[CATransaction begin];
+			[CATransaction setDisableActions:YES];
+			for (CALayer* layer in [glLayer sublayers])
+			{
+				if (![layer isKindOfClass:[CAMetalLayer class]] || CGRectEqualToRect([layer frame], [glLayer bounds]))
+					continue;
+				CGSize size = [glLayer bounds].size;
+				CGFloat scale = [layer contentsScale];
+				[layer setFrame:[glLayer bounds]];
+				[(CAMetalLayer*)layer setDrawableSize:CGSizeMake(size.width * scale, size.height * scale)];
+			}
+			[CATransaction commit];
+			[MGLContext setCurrentContext:ctx forLayer:(MGLLayer*)glLayer];
+			for (CALayer* layer in [glLayer sublayers])
+			{
+				if ([layer isKindOfClass:[CAMetalLayer class]] && ![(CAMetalLayer*)layer framebufferOnly])
+					[(CAMetalLayer*)layer setFramebufferOnly:YES];
+			}
+		#endif
 			[glkView bindDrawable];
 
 			int w = (int)[glkView drawableWidth];
 			int h = (int)[glkView drawableHeight];
+
+		#if @(METAL:defined)
+			glViewport(0, 0, w, h);
+		#endif
 
 			if (w < 1 || h < 1)
 			{
@@ -151,7 +180,11 @@ namespace Fuse.Controls.Native.iOS
 		#if @(METAL:defined)
 			MGLKView* glkView = (MGLKView*)handle;
 
-			// FIXME: No deleteDrawable method in MGLKView?
+			if ([MGLContext currentLayer] == (MGLLayer*)[glkView layer])
+			{
+				uContext* uno = [uContext sharedContext];
+				[MGLContext setCurrentContext:[uno glContext] forLayer:[uno backgroundLayer]];
+			}
 		#else
 			GLKView* glkView = (GLKView*)handle;
 
