@@ -325,6 +325,117 @@ namespace Fuse.Controls.Test
 			}
 		}
 
+		class CaptureResults
+		{
+			public readonly List<string> Paths = new List<string>();
+			public readonly List<string> Errors = new List<string>();
+
+			public void Resolve(string path) { Paths.Add(path); }
+			public void Reject(Exception e) { Errors.Add(e.Message); }
+
+			public void DeleteFiles()
+			{
+				foreach (var path in Paths)
+					if (File.Exists(path))
+						File.Delete(path);
+			}
+		}
+
+		[Test]
+		public extern(DOTNET) void CaptureBackToBack()
+		{
+			var results = new CaptureResults();
+			var panel = new Panel { Width = 20, Height = 10, Color = float4(1, 0, 0, 1) };
+			try
+			{
+				using (var root = TestRootPanel.CreateWithChild(panel, int2(50)))
+				{
+					for (var i = 0; i < 3; i++)
+						panel.Capture(results.Resolve, results.Reject);
+					using (var fb = root.CaptureDraw()) { }
+
+					Assert.AreEqual(3, results.Paths.Count + results.Errors.Count);
+					for (var i = 0; i < results.Paths.Count; i++)
+					{
+						Assert.IsTrue(File.Exists(results.Paths[i]));
+						Assert.AreEqual(i, results.Paths.IndexOf(results.Paths[i]));
+					}
+				}
+			}
+			finally
+			{
+				results.DeleteFiles();
+			}
+		}
+
+		[Test]
+		public extern(DOTNET) void CaptureUndrawn()
+		{
+			var results = new CaptureResults();
+			var empty = new Panel { Width = 20, Height = 10 };
+			var transparent = new Panel { Width = 20, Height = 10, Color = float4(1, 0, 0, 1), Opacity = 0.5f };
+			var outside = new Panel { Width = 20, Height = 10, Color = float4(1, 0, 0, 1), Offset = float2(500, 0) };
+			var frozen = new Panel { Width = 20, Height = 10, Color = float4(1, 0, 0, 1), IsFrozen = true };
+			var parent = new Panel();
+			var panels = new[] { empty, transparent, outside, frozen };
+			foreach (var p in panels)
+				parent.Children.Add(p);
+			try
+			{
+				using (var root = TestRootPanel.CreateWithChild(parent, int2(50)))
+				{
+					using (var fb = root.CaptureDraw()) { }
+					root.StepFrame();
+					Assert.IsTrue(frozen.TestHasFreezePrepared);
+
+					for (var i = 0; i < panels.Length; i++)
+					{
+						panels[i].Capture(results.Resolve, results.Reject);
+						using (var fb = root.CaptureDraw()) { }
+						Assert.AreEqual(i + 1, results.Paths.Count + results.Errors.Count);
+					}
+				}
+			}
+			finally
+			{
+				results.DeleteFiles();
+			}
+		}
+
+		[Test]
+		public void CaptureRejected()
+		{
+			var results = new CaptureResults();
+			var panel = new Panel { Width = 20, Height = 10, Color = float4(1, 0, 0, 1) };
+			panel.Capture(results.Resolve, results.Reject);
+			Assert.AreEqual(1, results.Errors.Count);
+			Assert.AreEqual("Panel is not rooted", results.Errors[0]);
+
+			using (var root = TestRootPanel.CreateWithChild(panel, int2(50)))
+			{
+				panel.Visibility = Visibility.Hidden;
+				panel.Capture(results.Resolve, results.Reject);
+				Assert.AreEqual(2, results.Errors.Count);
+				Assert.AreEqual("Panel is not visible", results.Errors[1]);
+
+				panel.Visibility = Visibility.Visible;
+				panel.Capture(results.Resolve, results.Reject);
+				Assert.AreEqual(2, results.Errors.Count);
+				panel.Visibility = Visibility.Hidden;
+				Assert.AreEqual(3, results.Errors.Count);
+				Assert.AreEqual("Panel is not visible", results.Errors[2]);
+
+				panel.Visibility = Visibility.Visible;
+				panel.Capture(results.Resolve, results.Reject);
+				panel.Capture(results.Resolve, results.Reject);
+				Assert.AreEqual(3, results.Errors.Count);
+				root.Children.Remove(panel);
+				Assert.AreEqual(5, results.Errors.Count);
+				Assert.AreEqual("Panel is not rooted", results.Errors[4]);
+			}
+			Assert.AreEqual(0, results.Paths.Count);
+		}
+
 		[Test]
 		public extern(DOTNET) void CaptureSavePngWritesValidPng()
 		{

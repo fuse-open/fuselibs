@@ -86,6 +86,7 @@ namespace Fuse.Controls
 			child.ResetState();
 			parentView.InsertChild(viewGroup, index);
 			_elements[e] = viewGroup;
+			child.Wrapper = viewGroup;
 		}
 
 		void INativeEffectsTreeRenderer.EffectsChanged(Element e)

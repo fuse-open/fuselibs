@@ -22,6 +22,9 @@ namespace Fuse.Controls.Native
 
 		public readonly Java.Object NativeHandle;
 
+		[WeakReference]
+		internal ViewHandle Wrapper;
+
 		int2 _size = int2(0);
 		internal int2 Size
 		{

@@ -1,9 +1,11 @@
 using Uno;
+using Uno.Collections;
 using Uno.IO;
 using Uno.Graphics;
 using Uno.Compiler.ExportTargetInterop;
 using Uno.Runtime.InteropServices;
 using Uno.Threading;
+using Fuse.Controls.Native;
 using Fuse.Scripting;
 using Fuse.Drawing;
 using OpenGL;
@@ -20,100 +22,279 @@ namespace Fuse.Controls
 	[extern(CPlusPlus) Require("template", "png")]
 	public partial class Panel
 	{
-		string _imagePath;
-		Action<string> _callback;
+		class CaptureRequest
+		{
+			public readonly Action<string> Resolve;
+			public readonly Action<Exception> Reject;
+
+			public CaptureRequest(Action<string> resolve, Action<Exception> reject)
+			{
+				Resolve = resolve;
+				Reject = reject;
+			}
+		}
+
+		List<CaptureRequest> _captures;
+		bool _isCaptureScheduled;
+		bool _isCaptureListening;
 
 		static Panel()
 		{
-			ScriptClass.Register(typeof(Panel), new ScriptPromise<Panel, string, string>("capture", ExecutionThread.Any, Save));
+			ScriptClass.Register(typeof(Panel), new ScriptPromise<Panel, string, string>("capture", ExecutionThread.MainThread, Save));
 		}
 
 		static Future<string> Save(Context context, Panel panel, object[] args)
 		{
 			var p = new Promise<string>();
-			panel.Capture(p.Resolve);
+			panel.Capture(p.Resolve, p.Reject);
 			return p;
 		}
 
-		public void Capture(Action<string> resolve) {
-			_callback = resolve;
-			SetupImagePath();
-			_captureNextFrame = true;
-			InvalidateVisual();
+		public void Capture(Action<string> resolve)
+		{
+			Capture(resolve, null);
 		}
 
-		private void SetupImagePath()
+		public void Capture(Action<string> resolve, Action<Exception> reject)
+		{
+			if (_captures == null)
+				_captures = new List<CaptureRequest>();
+			_captures.Add(new CaptureRequest(resolve, reject));
+
+			if (!IsRootingCompleted)
+				RejectCaptures();
+			else if (!IsVisible)
+				RejectCaptures("Panel is not visible");
+			ScheduleCaptures();
+		}
+
+		void ScheduleCaptures()
+		{
+			if (_captures == null || !IsVisible || !IsRootingStarted)
+				return;
+
+			if (!IsNativeView)
+			{
+				if (!_isCaptureListening)
+				{
+					_isCaptureListening = true;
+					Internal.DrawManager.Prepared += CaptureBeforeDraw;
+				}
+				InvalidateVisual();
+				UpdateManager.PerformNextFrame(InvalidateVisual);
+			}
+			else if (!_isCaptureScheduled)
+			{
+				_isCaptureScheduled = true;
+				UpdateManager.PerformNextFrame(CaptureNative, UpdateStage.Draw);
+			}
+		}
+
+		protected override void OnIsVisibleChanged()
+		{
+			base.OnIsVisibleChanged();
+			if (_captures == null)
+				return;
+
+			if (!IsVisible)
+				RejectCaptures("Panel is not visible");
+			else
+				ScheduleCaptures();
+		}
+
+		bool IsNativeView
+		{
+			get { return defined(Android || iOS) ? ViewHandle != null : false; }
+		}
+
+		static string CreateImagePath()
 		{
 			if defined(Android)
-				_imagePath = Path.Combine(Directory.GetUserDirectory(UserDirectory.Data), Guid.NewGuid().ToString() + ".png");
-			if defined(iOS)
-				_imagePath = Path.Combine(Directory.GetUserDirectory(UserDirectory.Cache), Guid.NewGuid().ToString() + ".png");
-			if defined(CIL)
-				_imagePath = Path.Combine(Directory.GetUserDirectory(UserDirectory.Cache), Guid.NewGuid().ToString() + ".png");
+				return Path.Combine(Directory.GetUserDirectory(UserDirectory.Data), Guid.NewGuid().ToString() + ".png");
+			else if defined(iOS || CIL)
+				return Path.Combine(Directory.GetUserDirectory(UserDirectory.Cache), Guid.NewGuid().ToString() + ".png");
+			else
+				throw new NotSupportedException("Panel.Capture");
+		}
+
+		void CaptureBeforeDraw(DrawContext dc)
+		{
+			if (_captures == null || !IsRootingCompleted)
+				StopCaptureListener();
+			else if (IsDrawnBy(dc.Viewport))
+				PerformCaptures(dc);
+		}
+
+		bool IsDrawnBy(IRenderViewport viewport)
+		{
+			for (Visual v = this; v != null; v = v.Parent)
+				if (v == viewport)
+					return true;
+			return false;
+		}
+
+		void StopCaptureListener()
+		{
+			if (!_isCaptureListening)
+				return;
+			_isCaptureListening = false;
+			Internal.DrawManager.Prepared -= CaptureBeforeDraw;
+		}
+
+		void Resolve(CaptureRequest request, string path)
+		{
+			if (request.Resolve == null)
+				return;
+			try
+			{
+				request.Resolve(path);
+			}
+			catch (Exception e)
+			{
+				Fuse.Diagnostics.UnknownException("Panel.Capture callback failed", e, this);
+			}
+		}
+
+		void Reject(CaptureRequest request, Exception error)
+		{
+			if (request.Reject == null)
+				return;
+			try
+			{
+				request.Reject(error);
+			}
+			catch (Exception e)
+			{
+				Fuse.Diagnostics.UnknownException("Panel.Capture callback failed", e, this);
+			}
+		}
+
+		void RejectCaptures(string message = "Panel is not rooted")
+		{
+			StopCaptureListener();
+			var captures = _captures;
+			_captures = null;
+			if (captures == null)
+				return;
+
+			foreach (var c in captures)
+			{
+				if (c.Reject != null)
+					continue;
+				if (_captures == null)
+					_captures = new List<CaptureRequest>();
+				_captures.Add(c);
+			}
+
+			foreach (var c in captures)
+				Reject(c, new Exception(message));
+		}
+
+		void CaptureNative()
+		{
+			_isCaptureScheduled = false;
+			if (_captures != null && IsRootingCompleted && IsVisible && IsNativeView)
+				PerformCaptures(null);
+		}
+
+		void PerformCaptures(DrawContext dc)
+		{
+			StopCaptureListener();
+			var captures = _captures;
+			_captures = null;
+
+			foreach (var c in captures)
+			{
+				string path = null;
+				try
+				{
+					path = CreateImagePath();
+					if (dc != null)
+						ScreenshotContent(dc, path);
+					else
+						ScreenshotView(path);
+				}
+				catch (Exception e)
+				{
+					Reject(c, e);
+					continue;
+				}
+
+				Resolve(c, path);
+			}
 		}
 
 		protected override void DrawWithChildren(DrawContext dc)
 		{
-			if (_captureNextFrame)
-			{
-				ScreenshotContent(dc);
-				if (_callback != null)
-					_callback(_imagePath);
-
-				_captureNextFrame = false;
-			}
+			if (_captures != null)
+				PerformCaptures(dc);
 			base.DrawWithChildren(dc);
 		}
 
-		bool _captureNextFrame;
-		bool TryGetCaptureRect(out Recti rect)
+		Recti GetCaptureRect()
 		{
 			var bounds = RenderBoundsWithEffects;
-			if (bounds.IsInfinite || bounds.IsEmpty)
-			{
-				rect = new Recti(0,0,0,0);
-				return false;
-			}
-
-			var scaled = Rect.Scale(bounds.FlatRect, AbsoluteZoom);
+			var local = bounds.IsInfinite || bounds.IsEmpty ? new Rect(float2(0), ActualSize) : bounds.FlatRect;
+			var scaled = Rect.Scale(local, AbsoluteZoom);
 			int2 origin = (int2)Math.Floor(scaled.LeftTop);
 			int2 size = (int2)Math.Ceil(scaled.Size);
-			rect = new Recti(origin.X, origin.Y, origin.X + size.X, origin.Y + size.Y);
-			return true;
+			if (size.X <= 0 || size.Y <= 0)
+				throw new Exception("Panel has no size");
+			return new Recti(origin.X, origin.Y, origin.X + size.X, origin.Y + size.Y);
 		}
 
-		void ScreenshotContent(DrawContext dc)
+		void ScreenshotView(string path)
+		{
+			if defined(Android || iOS)
+			{
+				var rect = GetCaptureRect();
+				if defined(iOS)
+					Fuse.Controls.Native.iOS.ViewCapture.SavePng(ViewHandle, (float2)rect.Minimum / AbsoluteZoom, rect.Size, AbsoluteZoom, path);
+				else
+					Fuse.Controls.Native.Android.ViewCapture.SavePng(ViewHandle.Wrapper ?? ViewHandle, (float2)rect.Minimum, rect.Size, path);
+			}
+		}
+
+		void ScreenshotContent(DrawContext dc, string path)
 		{
 			if defined(OPENGL)
 			{
-				Recti rect;
-				if (!TryGetCaptureRect(out rect))
-				{
-					rect = dc.Scissor;
-				}
-
+				var rect = GetCaptureRect();
 				var size = rect.Size;
 
+				if (size.X > texture2D.MaxSize || size.Y > texture2D.MaxSize)
+					throw new Exception("Panel is too large to capture: " + size.X + "x" + size.Y + " pixels, the limit is " + texture2D.MaxSize);
+
 				var fb = new framebuffer(size, Format.RGBA8888, FramebufferFlags.None);
-				var cc = new OrthographicFrustum
+				try
 				{
-					Origin = float2(rect.Minimum.X, rect.Minimum.Y) / AbsoluteZoom,
-					Size = float2(size.X, size.Y) / AbsoluteZoom,
-					LocalFromWorld = WorldTransformInverse
-				};
+					var cc = new OrthographicFrustum
+					{
+						Origin = float2(rect.Minimum.X, rect.Minimum.Y) / AbsoluteZoom,
+						Size = float2(size.X, size.Y) / AbsoluteZoom,
+						LocalFromWorld = WorldTransformInverse
+					};
 
-				dc.PushRenderTargetFrustum(fb, cc);
+					var buffer = new byte[size.X * size.Y * 4];
+					dc.PushRenderTargetFrustum(fb, cc);
+					try
+					{
+						dc.Clear(float4(1, 1, 1, 1));
+						base.DrawWithChildren(dc);
 
-				dc.Clear(float4(1, 1, 1, 1));
-				base.DrawWithChildren(dc);
-
-				var buffer = new byte[size.X * size.Y * 4];
-				GL.PixelStore(GLPixelStoreParameter.PackAlignment, 1);
-				GL.ReadPixels(0, 0, size.X, size.Y, GLPixelFormat.Rgba, GLPixelType.UnsignedByte, buffer);
-
-				dc.PopRenderTargetFrustum();
-				SavePng(buffer, size.X, size.Y, _imagePath);
-				fb.Dispose();
+						GL.PixelStore(GLPixelStoreParameter.PackAlignment, 1);
+						GL.ReadPixels(0, 0, size.X, size.Y, GLPixelFormat.Rgba, GLPixelType.UnsignedByte, buffer);
+					}
+					finally
+					{
+						dc.PopRenderTargetFrustum();
+					}
+					SavePng(buffer, size.X, size.Y, path);
+				}
+				finally
+				{
+					fb.Dispose();
+				}
 			}
 		}
 

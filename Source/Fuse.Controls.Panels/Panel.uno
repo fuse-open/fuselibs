@@ -75,12 +75,14 @@ namespace Fuse.Controls
 			base.OnRooted();
 			SurfaceRooted(false);
 			FreezeRooted();
+			ScheduleCaptures();
 		}
 
 		protected override void OnUnrooted()
 		{
 			FreezeUnrooted();
 			SurfaceUnrooted();
+			RejectCaptures();
 			base.OnUnrooted();
 		}
 	}

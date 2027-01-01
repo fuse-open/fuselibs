@@ -40,6 +40,8 @@
 - Android: Take `LineSpacing` in points instead of pixels
 
 ### Fuse.Controls.Panels
+- Android and iOS: `Panel.capture()` now works for native panels, not only inside a `GraphicsView`
+- `Panel.capture()`: calls made back to back each get their own picture instead of some never finishing, and the promise is rejected when the panel is hidden, removed or too large
 - Android and iOS: Draw a `GraphicsView` again that was removed and added while a frame was scheduled
 - Desktop: Pin pixel buffer with `GCHandle` in `Panel.Capture` `SavePng` to prevent GC relocation hazards and ensure `Bitmap` disposal
 - iOS: `Resize` now resizes every native view, such as a plain `Panel` or `Text`. Android: gradients follow `Resize`

@@ -817,6 +817,18 @@ public class ViewGroup extends FrameLayout {
 		_silhouetteDirty = true;
 	}
 
+	@Override
+	protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+		if (!ViewCapture.isSoftwareCapture(canvas))
+			return super.drawChild(canvas, child, drawingTime);
+
+		if (!ViewCapture.beginChild(canvas, child))
+			return false;
+		boolean more = super.drawChild(canvas, child, drawingTime);
+		ViewCapture.endChild(canvas, child);
+		return more;
+	}
+
 	private void renderContent(int w, int h, int pad, boolean applyMask) {
 		int bw = w + 2 * pad;
 		int bh = h + 2 * pad;

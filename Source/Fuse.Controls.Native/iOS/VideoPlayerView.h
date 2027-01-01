@@ -20,5 +20,6 @@ typedef void (^ErrorCallback)(NSString*);
 	@property (nonatomic, strong) ErrorCallback onErrorCallback;
 
 	- (void)contentDidFinishPlaying:(NSNotification *)notification;
+	+ (NSArray<CALayer *> *)addFrameLayersInView:(UIView *)view;
 
 @end
