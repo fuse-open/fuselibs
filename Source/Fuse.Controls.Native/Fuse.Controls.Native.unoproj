@@ -55,6 +55,7 @@
     "Android/Java/HorizontalScrollView.java:java:Android",
     "Android/Java/VerticalScrollView.java:java:Android",
     "Android/Java/ViewGroup.java:java:Android",
+    "Android/Java/ViewCapture.java:java:Android",
     "Android/Java/TextInnerShadow.java:java:Android",
     "Android/Java/StrokedTextView.java:java:Android",
     "Android/Java/CanvasViewGroup.java:java:Android",
