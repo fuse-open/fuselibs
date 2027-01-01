@@ -398,5 +398,88 @@ namespace Fuse.Text.Edit.Test
 				}
 			}
 		}
+
+		[Test]
+		public void MoveToLineStartAndEnd()
+		{
+			var cc = MockCaretContext("first\nsecond\nthird");
+			// Line 0 ("first"): carets 0..5
+			Assert.AreEqual((CaretIndex)0, cc.MoveToLineStart((CaretIndex)3));
+			Assert.AreEqual((CaretIndex)5, cc.MoveToLineEnd((CaretIndex)2));
+			// Line 1 ("second"): carets 6..12
+			Assert.AreEqual((CaretIndex)6, cc.MoveToLineStart((CaretIndex)9));
+			Assert.AreEqual((CaretIndex)12, cc.MoveToLineEnd((CaretIndex)7));
+			// Line 2 ("third"): carets 13..18
+			Assert.AreEqual((CaretIndex)13, cc.MoveToLineStart((CaretIndex)16));
+			Assert.AreEqual((CaretIndex)18, cc.MoveToLineEnd((CaretIndex)13));
+
+			var empty = MockCaretContext("");
+			Assert.AreEqual(empty.LeftMost(), empty.MoveToLineStart(empty.LeftMost()));
+			Assert.AreEqual(empty.RightMost(), empty.MoveToLineEnd(empty.LeftMost()));
+		}
+
+		[Test]
+		public void MoveWordLeftAndRight()
+		{
+			var cc = MockCaretContext("foo   bar_1(x, y)\nbaz");
+			// Walk forward from start
+			var c = cc.LeftMost();
+			c = cc.MoveWordRight(c); Assert.AreEqual(3, cc.GetCharIndex(c));  // "foo|"
+			c = cc.MoveWordRight(c); Assert.AreEqual(11, cc.GetCharIndex(c)); // "   bar_1|"
+			c = cc.MoveWordRight(c); Assert.AreEqual(12, cc.GetCharIndex(c)); // "(|"
+			c = cc.MoveWordRight(c); Assert.AreEqual(13, cc.GetCharIndex(c)); // "x|"
+			c = cc.MoveWordRight(c); Assert.AreEqual(14, cc.GetCharIndex(c)); // ",|"
+			c = cc.MoveWordRight(c); Assert.AreEqual(16, cc.GetCharIndex(c)); // " y|"
+			c = cc.MoveWordRight(c); Assert.AreEqual(17, cc.GetCharIndex(c)); // ")|"
+			c = cc.MoveWordRight(c); Assert.AreEqual(18, cc.GetCharIndex(c)); // "\n|" (start of "baz")
+			c = cc.MoveWordRight(c); Assert.AreEqual(21, cc.GetCharIndex(c)); // "baz|"
+			c = cc.MoveWordRight(c); Assert.AreEqual(21, cc.GetCharIndex(c)); // clamp at end
+
+			// Walk backward from end
+			c = cc.MoveWordLeft(c); Assert.AreEqual(18, cc.GetCharIndex(c)); // "|baz"
+			c = cc.MoveWordLeft(c); Assert.AreEqual(17, cc.GetCharIndex(c)); // ")|" (cross newline)
+			c = cc.MoveWordLeft(c); Assert.AreEqual(16, cc.GetCharIndex(c)); // "|)"
+			c = cc.MoveWordLeft(c); Assert.AreEqual(15, cc.GetCharIndex(c)); // "|y"
+			c = cc.MoveWordLeft(c); Assert.AreEqual(13, cc.GetCharIndex(c)); // "|,"
+			c = cc.MoveWordLeft(c); Assert.AreEqual(12, cc.GetCharIndex(c)); // "|x"
+			c = cc.MoveWordLeft(c); Assert.AreEqual(11, cc.GetCharIndex(c)); // "|("
+			c = cc.MoveWordLeft(c); Assert.AreEqual(6, cc.GetCharIndex(c));  // "|bar_1"
+			c = cc.MoveWordLeft(c); Assert.AreEqual(0, cc.GetCharIndex(c));  // "|foo"
+			c = cc.MoveWordLeft(c); Assert.AreEqual(0, cc.GetCharIndex(c));  // clamp at start
+		}
+
+		[Test]
+		public void MoveWordAcrossWindowsLineBreak()
+		{
+			var cc = MockCaretContext("one\r\ntwo");
+			var c = cc.MoveWordRight(cc.LeftMost());
+			Assert.AreEqual(3, cc.GetCharIndex(c)); // "one|"
+			c = cc.MoveWordRight(c);
+			Assert.AreEqual(5, cc.GetCharIndex(c)); // "|two"
+			c = cc.MoveWordRight(c);
+			Assert.AreEqual(8, cc.GetCharIndex(c)); // "two|"
+			c = cc.MoveWordLeft(c);
+			Assert.AreEqual(5, cc.GetCharIndex(c));
+			c = cc.MoveWordLeft(c);
+			Assert.AreEqual(3, cc.GetCharIndex(c));
+			c = cc.MoveWordLeft(c);
+			Assert.AreEqual(0, cc.GetCharIndex(c));
+		}
+
+		[Test]
+		public void GetSelectedTextAndCharIndexRoundTrip()
+		{
+			var cc = MockCaretContext("hello\nworld");
+			Assert.AreEqual("hello", cc.GetSelectedText((CaretIndex)0, (CaretIndex)5));
+			Assert.AreEqual("hello", cc.GetSelectedText((CaretIndex)5, (CaretIndex)0));
+			Assert.AreEqual("lo\nwo", cc.GetSelectedText((CaretIndex)3, (CaretIndex)8));
+			Assert.AreEqual("", cc.GetSelectedText((CaretIndex)4, (CaretIndex)4));
+
+			for (int i = 0; i <= 11; ++i)
+			{
+				var ci = cc.GetCaretIndex(i);
+				Assert.AreEqual(i, cc.GetCharIndex(ci));
+			}
+		}
 	}
 }

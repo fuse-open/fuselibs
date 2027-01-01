@@ -11,12 +11,14 @@ namespace Fuse
 		{
 			try
 			{
+				if (Keyboard.RaiseKeyPressed(args.Key, args.IsMetaKeyPressed, args.IsControlKeyPressed, args.IsShiftKeyPressed, args.IsAltKeyPressed))
+					args.Handled = true;
+
 				if (!args.Handled && args.Key == Uno.Platform.Key.Tab)
 				{
 					Focus.Move(args.IsShiftKeyPressed ? FocusNavigationDirection.Up : FocusNavigationDirection.Down);
+					args.Handled = true;
 				}
-
-				Keyboard.RaiseKeyPressed(args.Key, args.IsMetaKeyPressed, args.IsControlKeyPressed, args.IsShiftKeyPressed, args.IsAltKeyPressed);
 			}
 			catch (Exception e)
 			{
