@@ -112,6 +112,8 @@ namespace Fuse.Controls.Native.iOS
 		#endif
 
 			[glkView setContext:ctx];
+			// The drawable gets the size of the view when the view is laid out
+			[glkView layoutIfNeeded];
 			[glkView bindDrawable];
 
 			int w = (int)[glkView drawableWidth];
