@@ -38,6 +38,7 @@
 - Deliver each touch once on iOS. A touch on a native view inside another one with input handling was raised twice, which cancelled drags and other gestures
 - Stop a native ScrollView from scrolling once a Fuse gesture inside it takes over, such as a `Draggable` drag
 - Android: Take `LineSpacing` in points instead of pixels
+- iOS: Draw a `GraphicsView` at its new size right after the size has changed
 
 ### Fuse.Controls.Panels
 - Android and iOS: Draw a `GraphicsView` again that was removed and added while a frame was scheduled
