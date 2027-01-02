@@ -81,6 +81,12 @@ namespace Fuse.iOS.Bindings
 			_layoutMin = useMin;
 
 			PixelBounds = UsedRectForTextContainer(LayoutManager, TextContainer);
+			// Text without a width limit has nothing to be aligned in, so give it the room there is
+			if (width == 0 && !useMin && control.TextAlignment != TextAlignment.Left && PixelBounds.Size.X < size.X)
+			{
+				SetNSTextContainerWidth(TextContainer, size.X);
+				PixelBounds = UsedRectForTextContainer(LayoutManager, TextContainer);
+			}
 			return true;
 		}
 
@@ -112,6 +118,13 @@ namespace Fuse.iOS.Bindings
 				result.lineBreakMode = NSLineBreakByTruncatingTail;
 			}
 			return result;
+		@}
+
+		[Foreign(Language.ObjC)]
+		public static void SetNSTextContainerWidth(ObjC.Object textContainer, float width)
+		@{
+			NSTextContainer* tc = (NSTextContainer*)textContainer;
+			tc.size = CGSizeMake(width, tc.size.height);
 		@}
 
 		[Foreign(Language.ObjC)]
