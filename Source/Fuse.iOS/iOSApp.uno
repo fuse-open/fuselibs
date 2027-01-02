@@ -43,6 +43,7 @@ namespace Fuse
 
 			MobileBootstrapping.Init();
 
+			AppRoot.ClearColor = Background;
 			RootViewport = new NativeRootViewport(new ViewHandle(AppRoot.Handle));
 
 			Time.Init(Uno.Diagnostics.Clock.GetSeconds());
@@ -66,16 +67,19 @@ namespace Fuse
 			get { return RootVisual; }
 		}
 
+		public override float4 Background
+		{
+			get { return base.Background; }
+			set
+			{
+				base.Background = value;
+				//not in the first tick, as the launch screen goes away before that
+				AppRoot.ClearColor = value;
+			}
+		}
+
 		void OnTick(object sender, Uno.Platform.TimerEventArgs args)
 		{
-			try
-			{
-				PropagateBackground();
-			}
-			catch (Exception e)
-			{
-				Fuse.AppBase.OnUnhandledExceptionInternal(e);
-			}
 			Time.Set(Uno.Diagnostics.Clock.GetSeconds());
 
 			try
@@ -86,11 +90,6 @@ namespace Fuse
 			{
 				Fuse.AppBase.OnUnhandledExceptionInternal(e);
 			}
-		}
-
-		void PropagateBackground()
-		{
-			Fuse.AppRoot.ClearColor = Background;
 		}
 
 		protected override void OnUpdate()

@@ -73,6 +73,9 @@
 - Fix a leak of every row that has a `SwipingAnimation`, `Swiped`, `WhileSwiping` or `WhileSwipeActive` pointing at its `SwipeGesture`, such as swipe-to-archive rows in a list that is removed and added again
 - Remove the pointer-moved handler when a gesture is removed (#1532)
 
+### Fuse.iOS
+- Show the `Background` of the `App` as soon as the launch screen goes away
+
 ### Fuse.LocalNotifications
 - Use `UNUserNotificationCenter` on iOS instead of the deprecated `UILocalNotification` API, and deliver taps that launch the app
 - Add `cancelScheduled()`, and pass `fromNotificationBar` as the second argument of `receivedMessage`
