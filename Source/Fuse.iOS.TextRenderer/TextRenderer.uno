@@ -70,7 +70,7 @@ namespace Fuse.iOS.Bindings
 			//OPT: This storage, along with the style and its bits, could be shared between the
 			//two TextLayout in TextRenderer, they will always be the same
 			_textStorage = CreateNSTextStorage(
-				control.Value,
+				control.LineSpacing < 0 ? BreakLinesOnly(control.Value) : control.Value,
 				_font,
 				_textColor,
 				_style);
@@ -145,6 +145,17 @@ namespace Fuse.iOS.Bindings
 				default: break;
 			}
 			s.lineSpacing = lineSpacing;
+		@}
+
+		// iOS moves lines closer together only inside a paragraph. A line break ends the paragraph,
+		// a line separator doesn't.
+		[Foreign(Language.ObjC)]
+		public static string BreakLinesOnly(string value)
+		@{
+			return [value stringByReplacingOccurrencesOfString:@"\\r\\n?|\\n"
+				withString:@"\u2028"
+				options:NSRegularExpressionSearch
+				range:NSMakeRange(0, value.length)];
 		@}
 
 		[Foreign(Language.ObjC)]
